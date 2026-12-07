@@ -1,0 +1,153 @@
+#ifndef AL_THREADS_H
+#define AL_THREADS_H
+
+#include <bit>
+#include <cstdint>
+#include <stdexcept>
+#include <type_traits>
+
+#ifdef _WIN32
+#include <windows.h>
+
+#elif defined(__STDC_NO_THREADS__) || !__has_include(<threads.h>)
+
+#include <pthread.h>
+
+#else
+
+#include <threads.h>
+#endif
+
+
+#if !defined(_WIN32)
+extern "C" {
+int mew4g_tls_create(int* key, void (*dtor)(void*));
+void* mew4g_tls_get(int key);
+int mew4g_tls_set(int key, void* value);
+int mew4g_tls_delete(int key);
+}
+#endif
+
+namespace al {
+
+template<typename T>
+class tss {
+    static_assert(sizeof(T) <= sizeof(void*));
+    static_assert(std::is_trivially_destructible_v<T> && std::is_trivially_copy_constructible_v<T>);
+
+    [[nodiscard]]
+    static auto to_ptr(const T &value) noexcept -> void*
+    {
+        if constexpr(std::is_pointer_v<T>)
+        {
+            if constexpr(std::is_const_v<std::remove_pointer_t<T>>)
+                return const_cast<void*>(static_cast<const void*>(value)); /* NOLINT(*-const-cast) */
+            else
+                return static_cast<void*>(value);
+        }
+        else if constexpr(sizeof(T) == sizeof(void*))
+            return std::bit_cast<void*>(value);
+        else if constexpr(std::is_integral_v<T>)
+            return std::bit_cast<void*>(static_cast<std::uintptr_t>(value));
+    }
+
+    [[nodiscard]]
+    static auto from_ptr(void *ptr) noexcept -> T
+    {
+        if constexpr(std::is_pointer_v<T>)
+            return static_cast<T>(ptr);
+        else if constexpr(sizeof(T) == sizeof(void*))
+            return std::bit_cast<T>(ptr);
+        else if constexpr(std::is_integral_v<T>)
+            return static_cast<T>(std::bit_cast<std::uintptr_t>(ptr));
+    }
+
+#ifdef _WIN32
+    DWORD mTss{TLS_OUT_OF_INDEXES};
+
+public:
+    tss() : mTss{TlsAlloc()}
+    {
+        if(mTss == TLS_OUT_OF_INDEXES)
+            throw std::runtime_error{"al::tss::tss()"};
+    }
+    explicit tss(const T &init) : tss{}
+    {
+        if(TlsSetValue(mTss, to_ptr(init)) == FALSE)
+            throw std::runtime_error{"al::tss::tss(T)"};
+    }
+    ~tss() { TlsFree(mTss); }
+
+    void set(const T &value) const
+    {
+        if(TlsSetValue(mTss, to_ptr(value)) == FALSE)
+            throw std::runtime_error{"al::tss::set(T)"};
+    }
+
+    [[nodiscard]]
+    auto get() const noexcept -> T { return from_ptr(TlsGetValue(mTss)); }
+
+#elif defined(__STDC_NO_THREADS__) || !__has_include(<threads.h>)
+
+    pthread_key_t mTss{};
+
+public:
+    tss()
+    {
+        if(const auto res = pthread_key_create(&mTss, nullptr); res != 0)
+            throw std::runtime_error{"al::tss::tss()"};
+    }
+    explicit tss(const T &init) : tss{}
+    {
+        if(const auto res = pthread_setspecific(mTss, to_ptr(init)); res != 0)
+            throw std::runtime_error{"al::tss::tss(T)"};
+    }
+    ~tss() { pthread_key_delete(mTss); }
+
+    void set(const T &value) const
+    {
+        if(const auto res = pthread_setspecific(mTss, to_ptr(value)); res != 0)
+            throw std::runtime_error{"al::tss::set(T)"};
+    }
+
+    [[nodiscard]]
+    auto get() const noexcept -> T { return from_ptr(pthread_getspecific(mTss)); }
+
+#else
+
+    // mew4g: C11 tss_* would drag musl's pthread key implementation into the
+    // runtime; this runtime provides thread-local keys backed by SDL_TLS.
+    int mTss{-1};
+
+public:
+    tss()
+    {
+        if(mew4g_tls_create(&mTss, nullptr) != 0)
+            throw std::runtime_error{"al::tss::tss()"};
+    }
+    explicit tss(const T &init) : tss{}
+    {
+        if(mew4g_tls_set(mTss, to_ptr(init)) != 0)
+            throw std::runtime_error{"al::tss::tss(T)"};
+    }
+    ~tss() { mew4g_tls_delete(mTss); }
+
+    void set(const T &value) const
+    {
+        if(mew4g_tls_set(mTss, to_ptr(value)) != 0)
+            throw std::runtime_error{"al::tss::set(T)"};
+    }
+
+    [[nodiscard]]
+    auto get() const noexcept -> T { return from_ptr(mew4g_tls_get(mTss)); }
+#endif /* _WIN32 */
+
+    tss(const tss&) = delete;
+    tss(tss&&) = delete;
+    void operator=(const tss&) = delete;
+    void operator=(tss&&) = delete;
+};
+
+} // namespace al
+
+#endif /* AL_THREADS_H */

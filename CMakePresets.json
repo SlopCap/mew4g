@@ -1,0 +1,54 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Debug (32-bit, gcc-14)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_C_COMPILER": "gcc-14",
+        "CMAKE_CXX_COMPILER": "g++-14"
+      }
+    },
+    {
+      "name": "musl",
+      "displayName": "Static i386 musl + libc++ (bring-up)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-musl",
+      "toolchainFile": "${sourceDir}/cmake/i386-musl.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "MUSL_SYSROOT": "${sourceDir}/toolchain/i386-musl",
+        "LIBCXX_INCLUDE": "${sourceDir}/build/libcxx-musl/include"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default"
+    },
+    {
+      "name": "musl",
+      "configurePreset": "musl"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "default",
+      "configurePreset": "default",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "musl",
+      "configurePreset": "musl",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

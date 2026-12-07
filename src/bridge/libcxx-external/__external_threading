@@ -1,0 +1,218 @@
+// libc++ external threading API for the static-musl runtime.
+//
+// libc++ is built with _LIBCPP_HAS_THREAD_API_EXTERNAL and includes this header
+// through <__external_threading>. Everything here is routed to the runtime's
+// SDL-based layer (src/core/sync.h and src/core/sdl_thread.cpp): threads,
+// mutexes, condition variables, call_once and TLS keys. No musl pthread
+// primitive is used.
+
+#ifndef _LIBCPP___EXTERNAL_THREADING
+#define _LIBCPP___EXTERNAL_THREADING
+
+#include <__config>
+#include <__chrono/convert_to_timespec.h>
+#include <__chrono/duration.h>
+#include <ctime>
+#include <errno.h>
+#include <sched.h>
+
+extern "C" {
+
+struct Mew4gThread;
+
+Mew4gThread* mew4g_thread_create(const char* name, void* (*fn)(void*), void* arg,
+                                 unsigned long stack_size, int detached);
+int mew4g_thread_join(Mew4gThread* t, void** result);
+void mew4g_thread_detach(Mew4gThread* t);
+unsigned long long mew4g_thread_current_id(void);
+unsigned long long mew4g_thread_id(const Mew4gThread* t);
+
+// Layouts must match src/core/sync.h: one pointer for the lazily created SDL
+// object and an int for the TLS key.
+typedef struct Mew4gMutexAbi { void* p; } Mew4gMutexAbi;
+typedef struct Mew4gCondAbi { void* p; } Mew4gCondAbi;
+typedef struct Mew4gOnceAbi { void* p; } Mew4gOnceAbi;
+typedef int Mew4gTlsKeyAbi;
+
+int mew4g_mutex_init(Mew4gMutexAbi* m, int recursive);
+int mew4g_mutex_destroy(Mew4gMutexAbi* m);
+int mew4g_mutex_lock(Mew4gMutexAbi* m);
+int mew4g_mutex_trylock(Mew4gMutexAbi* m);
+int mew4g_mutex_unlock(Mew4gMutexAbi* m);
+
+int mew4g_cond_init(Mew4gCondAbi* c);
+int mew4g_cond_destroy(Mew4gCondAbi* c);
+int mew4g_cond_signal(Mew4gCondAbi* c);
+int mew4g_cond_broadcast(Mew4gCondAbi* c);
+int mew4g_cond_wait(Mew4gCondAbi* c, Mew4gMutexAbi* m);
+int mew4g_cond_timedwait(Mew4gCondAbi* c, Mew4gMutexAbi* m, const struct timespec* abs);
+
+int mew4g_once(Mew4gOnceAbi* o, void (*fn)(void));
+
+int mew4g_tls_create(Mew4gTlsKeyAbi* key, void (*dtor)(void*));
+void* mew4g_tls_get(Mew4gTlsKeyAbi key);
+int mew4g_tls_set(Mew4gTlsKeyAbi key, void* value);
+
+} // extern "C"
+
+_LIBCPP_BEGIN_NAMESPACE_STD
+
+using __libcpp_timespec_t _LIBCPP_NODEBUG = ::timespec;
+
+//
+// Mutex
+//
+typedef ::Mew4gMutexAbi __libcpp_mutex_t;
+#define _LIBCPP_MUTEX_INITIALIZER { nullptr }
+
+typedef ::Mew4gMutexAbi __libcpp_recursive_mutex_t;
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_recursive_mutex_init(__libcpp_recursive_mutex_t* __m) {
+  return ::mew4g_mutex_init(__m, 1);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int
+__libcpp_recursive_mutex_lock(__libcpp_recursive_mutex_t* __m) {
+  return ::mew4g_mutex_lock(__m);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI bool
+__libcpp_recursive_mutex_trylock(__libcpp_recursive_mutex_t* __m) {
+  return ::mew4g_mutex_trylock(__m) == 0;
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int
+__libcpp_recursive_mutex_unlock(__libcpp_recursive_mutex_t* __m) {
+  return ::mew4g_mutex_unlock(__m);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_recursive_mutex_destroy(__libcpp_recursive_mutex_t* __m) {
+  return ::mew4g_mutex_destroy(__m);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int __libcpp_mutex_lock(__libcpp_mutex_t* __m) {
+  return ::mew4g_mutex_lock(__m);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_mutex_trylock(__libcpp_mutex_t* __m) {
+  return ::mew4g_mutex_trylock(__m) == 0;
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int __libcpp_mutex_unlock(__libcpp_mutex_t* __m) {
+  return ::mew4g_mutex_unlock(__m);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_mutex_destroy(__libcpp_mutex_t* __m) {
+  return ::mew4g_mutex_destroy(__m);
+}
+
+//
+// Condition Variable
+//
+typedef ::Mew4gCondAbi __libcpp_condvar_t;
+#define _LIBCPP_CONDVAR_INITIALIZER { nullptr }
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_condvar_signal(__libcpp_condvar_t* __cv) {
+  return ::mew4g_cond_signal(__cv);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_condvar_broadcast(__libcpp_condvar_t* __cv) {
+  return ::mew4g_cond_broadcast(__cv);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int
+__libcpp_condvar_wait(__libcpp_condvar_t* __cv, __libcpp_mutex_t* __m) {
+  return ::mew4g_cond_wait(__cv, __m);
+}
+
+_LIBCPP_NO_THREAD_SAFETY_ANALYSIS inline _LIBCPP_HIDE_FROM_ABI int
+__libcpp_condvar_timedwait(__libcpp_condvar_t* __cv, __libcpp_mutex_t* __m, __libcpp_timespec_t* __ts) {
+  return ::mew4g_cond_timedwait(__cv, __m, __ts);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_condvar_destroy(__libcpp_condvar_t* __cv) {
+  return ::mew4g_cond_destroy(__cv);
+}
+
+//
+// Execute once
+//
+typedef ::Mew4gOnceAbi __libcpp_exec_once_flag;
+#define _LIBCPP_EXEC_ONCE_INITIALIZER { nullptr }
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_execute_once(__libcpp_exec_once_flag* __flag, void (*__init_routine)()) {
+  return ::mew4g_once(__flag, __init_routine);
+}
+
+//
+// Thread id
+//
+typedef unsigned long long __libcpp_thread_id;
+
+inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_thread_id_equal(__libcpp_thread_id __t1, __libcpp_thread_id __t2) {
+  return __t1 == __t2;
+}
+
+inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_thread_id_less(__libcpp_thread_id __t1, __libcpp_thread_id __t2) {
+  return __t1 < __t2;
+}
+
+//
+// Thread
+//
+typedef ::Mew4gThread* __libcpp_thread_t;
+
+#define _LIBCPP_NULL_THREAD ((__libcpp_thread_t()))
+
+inline _LIBCPP_HIDE_FROM_ABI __libcpp_thread_id __libcpp_thread_get_id(const __libcpp_thread_t* __t) {
+  return ::mew4g_thread_id(*__t);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI bool __libcpp_thread_isnull(const __libcpp_thread_t* __t) { return *__t == nullptr; }
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_thread_create(__libcpp_thread_t* __t, void* (*__func)(void*), void* __arg) {
+  *__t = ::mew4g_thread_create("mew4g-std-thread", __func, __arg, 0, 0);
+  return *__t ? 0 : EAGAIN;
+}
+
+inline _LIBCPP_HIDE_FROM_ABI __libcpp_thread_id __libcpp_thread_get_current_id() {
+  return ::mew4g_thread_current_id();
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_thread_join(__libcpp_thread_t* __t) {
+  return ::mew4g_thread_join(*__t, nullptr) ? 0 : EINVAL;
+}
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_thread_detach(__libcpp_thread_t* __t) {
+  ::mew4g_thread_detach(*__t);
+  return 0;
+}
+
+inline _LIBCPP_HIDE_FROM_ABI void __libcpp_thread_yield() { sched_yield(); }
+
+inline _LIBCPP_HIDE_FROM_ABI void __libcpp_thread_sleep_for(const chrono::nanoseconds& __ns) {
+  __libcpp_timespec_t __ts = std::__convert_to_timespec<__libcpp_timespec_t>(__ns);
+  while (nanosleep(&__ts, &__ts) == -1 && errno == EINTR)
+    ;
+}
+
+//
+// Thread local storage
+//
+#define _LIBCPP_TLS_DESTRUCTOR_CC /* nothing */
+
+typedef ::Mew4gTlsKeyAbi __libcpp_tls_key;
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_tls_create(__libcpp_tls_key* __key, void (*__at_exit)(void*)) {
+  return ::mew4g_tls_create(__key, __at_exit);
+}
+
+inline _LIBCPP_HIDE_FROM_ABI void* __libcpp_tls_get(__libcpp_tls_key __key) { return ::mew4g_tls_get(__key); }
+
+inline _LIBCPP_HIDE_FROM_ABI int __libcpp_tls_set(__libcpp_tls_key __key, void* __p) {
+  return ::mew4g_tls_set(__key, __p);
+}
+
+_LIBCPP_END_NAMESPACE_STD
+
+#endif // _LIBCPP___EXTERNAL_THREADING

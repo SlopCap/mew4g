@@ -1,0 +1,205 @@
+#pragma once
+
+// ---------------------------------------------------------------------------
+// mew4g build-time configuration.
+//
+// Everything in this file is read at compile time. The runtime no longer takes
+// command-line options. Runtime environment overrides are MEW4G_FORCE_VK,
+// MEW4G_FORCE_VULKAN, MEW4G_FORCE_GL, MEW4G_FORCE_OPENGL, MEW4G_PE_PATH,
+// MEW4G_PRIMARY_DISPLAY and MEW4G_UNCAP_FPS.
+// Edit this file and rebuild.
+// ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Guest executable
+// ---------------------------------------------------------------------------
+
+// The PE to run, as a path below MEW4G_GAMEDIR_HOST (the game root): use
+// "Binaries/Game.exe" for an executable in a subdirectory, never a bare name
+// with the subdirectory set as MEW4G_GAMEDIR_HOST. This is baked in at build
+// time: mew4g no longer takes the executable as a command-line argument. Any
+// arguments passed on the command line are forwarded to the guest as-is.
+// Arguments following .exe are prepended to those arguments. A name that is
+// not below the game root is resolved from the startup directory and then
+// MEW4G_PE_PATH, and an absolute path is used as-is. The executable's
+// directory below C:\gamedir becomes the guest's initial current directory,
+// matching a Windows launch; the mount root stays the whole game tree.
+#define MEW4G_EXE "Game.exe"
+
+// Reserve less guest address space so DXVK and its driver have room for assets.
+#define MEW4G_ARENA_SIZE 0x60000000u
+
+// ---------------------------------------------------------------------------
+// Prefix (the Windows drive_c/windows/registry.yaml tree)
+// ---------------------------------------------------------------------------
+
+// Fields handed to SDL_GetPrefPath(org, app). The returned directory is the
+// prefix. Set either value to nullptr or "" to skip SDL_GetPrefPath entirely;
+// the prefix then falls back to <startup cwd>/MEW4G_PREFIX_FALLBACK_DIR.
+#define MEW4G_PREF_PATH_ORG "mew4g"
+#define MEW4G_PREF_PATH_APP "mew4g"
+
+// Where the prefix lives.
+//   MEW4G_PREFIX_MODE_SDL        SDL_GetPrefPath(org, app), falling back to
+//                                <startup cwd>/<MEW4G_PREFIX_FALLBACK_DIR>.
+//   MEW4G_PREFIX_MODE_USERFILES  always <startup cwd>/<MEW4G_PREFIX_FALLBACK_DIR>,
+//                                ignoring the org/app fields above.
+#define MEW4G_PREFIX_MODE_SDL       0
+#define MEW4G_PREFIX_MODE_USERFILES 1
+
+#define MEW4G_PREFIX_MODE MEW4G_PREFIX_MODE_SDL
+
+// userfiles directory (relative to the startup working directory). It is the
+// active prefix in MEW4G_PREFIX_MODE_USERFILES and the fallback in
+// MEW4G_PREFIX_MODE_SDL.
+#define MEW4G_PREFIX_FALLBACK_DIR "userfiles"
+
+// ---------------------------------------------------------------------------
+// VFS
+// ---------------------------------------------------------------------------
+
+// Host directory mounted as C:\gamedir: the game root, so every game file,
+// including the executable's subdirectories, must live below it. Relative to
+// the startup working directory: use "." for the directory mew4g was started
+// from, or ".." for its parent. An empty string disables the mount. MEW4G_EXE
+// is the executable's path below this root, and that path's directory becomes
+// the guest's initial current directory.
+#define MEW4G_GAMEDIR_HOST "."
+
+// ---------------------------------------------------------------------------
+// Fullscreen scaling
+// ---------------------------------------------------------------------------
+
+// Fullscreen windows can either stretch the guest swap chain to cover the
+// whole display (possibly changing its aspect ratio) or keep the guest aspect
+// ratio and add black bars - pillarbox when the guest is narrower than the
+// display, letterbox when it is wider.
+#define MEW4G_FULLSCREEN_SCALING_STRETCH   0
+#define MEW4G_FULLSCREEN_SCALING_LETTERBOX 1
+
+// Active mode. This applies to the Vulkan (DXVK) and OpenGL swap chains, which
+// present through the SDL window, and to software/GDI windows.
+#define MEW4G_FULLSCREEN_SCALING MEW4G_FULLSCREEN_SCALING_LETTERBOX
+
+// ---------------------------------------------------------------------------
+// Runtime behaviour
+// ---------------------------------------------------------------------------
+
+// Log level used at startup: trace|debug|info|warn|error|none.
+#define MEW4G_LOG_LEVEL "info"
+
+// Frame rate cap in frames per second, applied to both the DXVK (Vulkan) and
+// the WGL/OpenGL present paths. 0 or less leaves the frame rate uncapped.
+// This is a hard cap on presents; the guest's own vsync setting still applies
+// on top of it, so an in-game 30 FPS cap plus a 60 FPS limit yields 30 FPS.
+// MEW4G_UNCAP_FPS=1 bypasses this limiter, not game pacing or vsync.
+#define MEW4G_FRAME_LIMIT 0
+
+// Collect a startup/exit profiler trace.
+#define MEW4G_PROFILE 0
+
+// Comma/semicolon separated DLL overrides. A name listed here is not registered
+// as a builtin, so the loader resolves the real PE from the game search path.
+// Syntax: "d3d9", "d3d9=native", "d3d9=builtin".
+#define MEW4G_DLL_OVERRIDES ""
+
+// Expose SDL gamepads as a virtual gamepad/joystick.
+#define MEW4G_VIRTUAL_GAMEPAD 0
+
+// Also enumerate SDL gamepads through DirectInput. XInput is the default path:
+// UE3 switches away from it as soon as a DirectInput joystick is enumerated.
+#define MEW4G_DINPUT_GAMEPAD 0
+
+// Use the built-in msvcrt implementation even when the prefix has a real
+// msvcrt.dll.
+#define MEW4G_BUILTIN_MSVCRT 0
+
+// Answer MessageBox calls with IDOK instead of showing a window.
+#define MEW4G_NO_MESSAGE_BOX 0
+
+// Disable the automatic OpenGL fallback. When 1, mew4g stays on Vulkan (DXVK)
+// even when the probe finds no accelerated device, i.e. the only available
+// provider is a CPU/software one (llvmpipe, lavapipe). That is usually better
+// than dropping to WineD3D, which needs a d3d9.dll/wined3d.dll pair and may
+// fail anyway when the host has no usable GL driver.
+// MEW4G_FORCE_GL still selects the OpenGL backend explicitly, bypassing both
+// the probe and this switch.
+#define MEW4G_DISABLE_GL_FALLBACK 0
+
+// Alternate executable for the OpenGL backend. Whenever mew4g runs through
+// WineD3D - either because the Vulkan probe found no accelerated device or
+// because MEW4G_FORCE_GL was set - it boots this executable instead of
+// MEW4G_EXE. Games that ship one executable per D3D version (a DX9 build next
+// to the DX10/11 one) need the DX9 one here. A name without a path is looked up
+// next to the original executable, then in the startup directory. Empty keeps
+// the same executable.
+#define MEW4G_GL_FALLBACK_EXE ""
+
+#ifdef __cplusplus
+// Split the configured literal at a .exe suffix during compilation, leaving
+// the argument text intact for the Windows command-line parser.
+template <unsigned N> struct Mew4gConfiguredExe {
+    char path[N] = {};
+    char args[N] = {};
+    constexpr explicit Mew4gConfiguredExe(const char (&text)[N]) {
+        unsigned begin = text[0] == '"' ? 1 : 0;
+        unsigned end = N - 1;
+        for (unsigned i = begin; i + 3 < N - 1; ++i) {
+            if (text[i] == '.' && (text[i+1] == 'e' || text[i+1] == 'E') &&
+                (text[i+2] == 'x' || text[i+2] == 'X') &&
+                (text[i+3] == 'e' || text[i+3] == 'E') &&
+                (text[i+4] == 0 || text[i+4] == ' ' || text[i+4] == '\t' ||
+                 (begin && text[i+4] == '"'))) {
+                end = i + 4;
+                break;
+            }
+        }
+        for (unsigned i = begin; i < end; ++i)
+            path[i - begin] = text[i];
+        unsigned a = end;
+        if (begin && text[a] == '"') ++a;
+        while (text[a] == ' ' || text[a] == '\t') ++a;
+        for (unsigned i = 0; a + i < N; ++i)
+            args[i] = text[a + i];
+    }
+};
+inline constexpr Mew4gConfiguredExe mew4g_configured_exe{MEW4G_EXE};
+inline constexpr Mew4gConfiguredExe mew4g_configured_gl_exe{MEW4G_GL_FALLBACK_EXE};
+#endif
+
+// Read back and log the centre pixel after OpenGL buffer swaps.
+#define MEW4G_GL_READBACK 0
+
+// ---------------------------------------------------------------------------
+// WGL hidden drawables
+// ---------------------------------------------------------------------------
+
+// WGL and GLX allow several contexts, on different threads, to be current on
+// the same window; EGL allows a window surface to be current on one thread
+// only. By default every WGL context therefore gets a private hidden drawable.
+// Enabling this pool creates hidden drawables on demand on the SDL main thread
+// and hands contexts seats on them: when all existing seats are taken a new
+// drawable is created, and released drawables stay available for reuse.
+// MEW4G_WGL_POOL_SEATS is how many contexts one pooled drawable may host. It
+// must stay 1 on EGL (native Wayland); GLX/WGL tolerate more.
+#define MEW4G_WGL_POOLED_DRAWABLES 0
+#define MEW4G_WGL_POOL_SEATS 1
+
+// Log waits that park a guest thread for a long time.
+#define MEW4G_DIAG_WAITS 0
+
+// 32-bit libsteam_api.so to load. When empty the usual locations are probed.
+#define MEW4G_STEAM_API_PATH ""
+
+// Helper executable for the static-musl dlopen bootstrap. Only used when no
+// embedded helper was compiled in.
+#define MEW4G_STATIC_DLOPEN_STUB ""
+
+// DXVK logs and shader caches are stored in the resolved userfiles prefix.
+
+// DXVK shader compilation method: "dyasync", "async" or "none". The CMake
+// variable MEW4G_DXVK_SHADER_COMPILATION normally sets this; the value below
+// is only the fallback for builds that do not define it.
+#ifndef MEW4G_DXVK_SHADER_COMPILATION
+#define MEW4G_DXVK_SHADER_COMPILATION "dyasync"
+#endif

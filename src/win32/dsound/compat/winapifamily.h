@@ -1,0 +1,4 @@
+#pragma once
+#define WINAPI_FAMILY_PARTITION(x) 1
+#define WINAPI_PARTITION_DESKTOP 1
+#define WINAPI_PARTITION_APP 1

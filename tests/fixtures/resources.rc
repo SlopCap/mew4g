@@ -1,0 +1,13 @@
+#include <windows.h>
+
+STRINGTABLE
+BEGIN
+  101, "resource string"
+END
+
+TEST RCDATA
+BEGIN
+  "hello resource"
+END
+
+1 ICON "testicon.ico"

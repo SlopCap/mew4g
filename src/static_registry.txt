@@ -1,0 +1,38 @@
+# Static registry values, enforced every time mew4g starts.
+#
+# Format: a Python dict of "[HKEY...\path]" -> [ "Name = TYPE:value", ... ].
+# Types: REG_SZ, REG_EXPAND_SZ, REG_DWORD, REG_QWORD, REG_BINARY (hex bytes).
+# "(Default)" is the key's default value. Full-line # comments are ignored.
+#
+# tools/static_registry.py turns this into the table compiled into the runtime;
+# edit it and rebuild. The values are re-applied after every registry load, so
+# whatever the game wrote to the prefix is overwritten at the next start.
+#
+# Example (SimCity 4 Deluxe):
+#
+# "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Maxis\\SimCity 4]": [
+#     "CacheSize = REG_DWORD:1196879",
+#     "IsDeluxe = REG_DWORD:1",
+#     "SwapSize = REG_DWORD:0",
+#     "DisplayName = REG_SZ:SimCity 4 Deluxe",
+#     "Install Dir = REG_SZ:C:\\Program Files\\Maxis\\SimCity 4 Deluxe\\",
+#     "Patch URL = REG_SZ:http://simcity.ea.com/update/",
+#     "Product GUID = REG_SZ:{AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA}",
+#     "Region = REG_SZ:NA",
+#     "Registration = REG_SZ:SOFTWARE",
+#     "Language = REG_SZ:English US",
+#     "Locale = REG_SZ:en-us",
+# ],
+# "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Maxis\\SimCity 4\\1.0]": [
+#     "DisplayName = REG_SZ:SimCity 4 Deluxe",
+#     "LanguageName = REG_SZ:English US",
+#     "Language = REG_DWORD:1",
+# ],
+# "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Maxis\\SimCity 4\\EP1]": [
+#     "(Default) = REG_SZ:AAAAAAAAAAAAAAAAAAAA",
+# ],
+# "[HKEY_LOCAL_MACHINE\\SOFTWARE\\Electronic Arts\\Maxis\\SimCity 4 Deluxe\\ergc]": [
+#     "(Default) = REG_SZ:AAAAAAAAAAAAAAAAAAAA",
+# ],
+{
+}
