@@ -720,6 +720,9 @@ SIZE_T MEW4GAPI VirtualQuery(const void* address, MEMORY_BASIC_INFORMATION* info
 SIZE_T MEW4GAPI VirtualQueryEx(u32 process, const void* address, MEMORY_BASIC_INFORMATION* info, SIZE_T length);
 BOOL MEW4GAPI CreateTimerQueueTimer(u32* new_timer, u32 queue, void* callback, void* param, u32 due_time, u32 period, u32 flags);
 BOOL MEW4GAPI DeleteTimerQueueTimer(u32 queue, u32 timer, u32 event_handle);
+BOOL MEW4GAPI RegisterWaitForSingleObject(u32* new_wait_object, u32 object, void* callback, void* context, u32 milliseconds, u32 flags);
+BOOL MEW4GAPI UnregisterWait(u32 wait_handle);
+BOOL MEW4GAPI UnregisterWaitEx(u32 wait_handle, u32 completion_event);
 u32 MEW4GAPI HeapCreate(u32 flOptions, SIZE_T initial, SIZE_T maximum);
 BOOL MEW4GAPI HeapDestroy(u32 heap);
 u32 MEW4GAPI GetProcessHeap(void);

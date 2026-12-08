@@ -209,6 +209,183 @@ BOOL MEW4GAPI DeleteTimerQueueTimer(u32 queue, u32 timer, u32 event_handle) {
 }
 
 // ---------------------------------------------------------------------------
+// Registered waits (RegisterWaitForSingleObject / UnregisterWait / Ex)
+// ---------------------------------------------------------------------------
+
+struct RegisteredWait {
+    RegisteredWait* next;
+    u32 handle;
+    u32 object;
+    u32 cancel_event;
+    u32 timeout_ms;
+    u32 flags;
+    GuestThread thread;
+    mew4g_mutex_t mutex;
+    bool cancelled;
+    bool in_callback;
+    bool exited;
+    bool async_delete;
+    u32 completion_event;
+    void* callback;
+    void* context;
+};
+
+static mew4g_mutex_t g_registered_wait_lock = MEW4G_MUTEX_INITIALIZER;
+static RegisteredWait* g_registered_waits;
+
+static void registered_wait_finished_hook(GuestThread* gt) {
+    RegisteredWait* w =
+        (RegisteredWait*)((u8*)gt - offsetof(RegisteredWait, thread));
+    mew4g_mutex_destroy(&w->mutex);
+    free(w);
+}
+
+static void* registered_wait_thread(void* arg) {
+    RegisteredWait* w = (RegisteredWait*)arg;
+    constexpr u32 kWtExecuteOnlyOnce = 0x00000008u;
+    u32 handles[2] = {w->cancel_event, w->object};
+
+    mew4g_mutex_lock(&w->mutex);
+    for (;;) {
+        if (w->cancelled)
+            break;
+        u32 timeout = w->timeout_ms;
+        mew4g_mutex_unlock(&w->mutex);
+
+        u32 rc = WaitForMultipleObjectsEx(2, handles, FALSE_, timeout, FALSE_);
+
+        mew4g_mutex_lock(&w->mutex);
+        if (w->cancelled || rc == WAIT_OBJECT_0 || rc == WAIT_FAILED)
+            break;
+        u32 timed_out = (rc == WAIT_TIMEOUT) ? 1u : 0u;
+        void* cb = w->callback;
+        void* ctx = w->context;
+        w->in_callback = true;
+        mew4g_mutex_unlock(&w->mutex);
+
+        if (cb) {
+            GuestCallFp fp;
+            ((void(MEW4GAPI*)(void*, u32))cb)(ctx, timed_out);
+        }
+
+        mew4g_mutex_lock(&w->mutex);
+        w->in_callback = false;
+        if (w->cancelled || (w->flags & kWtExecuteOnlyOnce))
+            break;
+    }
+    w->exited = true;
+    bool self_free = w->async_delete;
+    u32 ev = w->completion_event;
+    u32 cancel_ev = w->cancel_event;
+    mew4g_mutex_unlock(&w->mutex);
+    if (ev && ev != 0xffffffffu)
+        SetEvent(ev);
+    if (self_free) {
+        CloseHandle(cancel_ev);
+        guest_thread_detach(&w->thread);
+        w->thread.finished = registered_wait_finished_hook;
+    }
+    return nullptr;
+}
+
+BOOL MEW4GAPI RegisterWaitForSingleObject(u32* new_wait_object, u32 object, void* callback,
+                                          void* context, u32 milliseconds, u32 flags) {
+    if (!new_wait_object || !object || !callback) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32 cancel_ev = CreateEventExA(nullptr, nullptr, 1 /* CREATE_EVENT_MANUAL_RESET */, 0);
+    if (!cancel_ev) {
+        teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
+        return FALSE_;
+    }
+    RegisteredWait* w = (RegisteredWait*)calloc(1, sizeof(RegisteredWait));
+    if (!w) {
+        CloseHandle(cancel_ev);
+        teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
+        return FALSE_;
+    }
+    w->object = object;
+    w->cancel_event = cancel_ev;
+    w->timeout_ms = milliseconds;
+    w->flags = flags;
+    w->callback = callback;
+    w->context = context;
+    mew4g_mutex_init(&w->mutex, 0);
+
+    mew4g_mutex_lock(&g_registered_wait_lock);
+    w->handle = handle_alloc(HANDLE_OTHER, w);
+    if (!w->handle ||
+        !guest_thread_create(128 * 1024, registered_wait_thread, w, &w->thread, false)) {
+        if (w->handle)
+            handle_close(w->handle, nullptr, nullptr);
+        mew4g_mutex_unlock(&g_registered_wait_lock);
+        mew4g_mutex_destroy(&w->mutex);
+        CloseHandle(cancel_ev);
+        free(w);
+        teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
+        return FALSE_;
+    }
+    w->next = g_registered_waits;
+    g_registered_waits = w;
+    mew4g_mutex_unlock(&g_registered_wait_lock);
+    *new_wait_object = w->handle;
+    return TRUE_;
+}
+
+BOOL MEW4GAPI UnregisterWaitEx(u32 wait_handle, u32 completion_event) {
+    mew4g_mutex_lock(&g_registered_wait_lock);
+    RegisteredWait** link = &g_registered_waits;
+    while (*link && (*link)->handle != wait_handle)
+        link = &(*link)->next;
+    RegisteredWait* w = *link;
+    if (!w) {
+        mew4g_mutex_unlock(&g_registered_wait_lock);
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    *link = w->next;
+    mew4g_mutex_unlock(&g_registered_wait_lock);
+
+    void* ptr = nullptr;
+    HandleType type = HANDLE_NONE;
+    handle_close(wait_handle, &ptr, &type);
+
+    mew4g_mutex_lock(&w->mutex);
+    w->cancelled = true;
+    SetEvent(w->cancel_event);
+    bool self = w->thread.id != 0 && guest_thread_current_id() == w->thread.id;
+    bool running = w->in_callback;
+    bool want_async = self || completion_event == 0 ||
+                      (completion_event != 0xffffffffu && running);
+    if (!w->exited && want_async) {
+        w->async_delete = true;
+        w->completion_event =
+            (completion_event && completion_event != 0xffffffffu) ? completion_event : 0;
+        mew4g_mutex_unlock(&w->mutex);
+        if (running || self) {
+            teb_set_last_error(ERROR_IO_PENDING);
+            return FALSE_;
+        }
+        return TRUE_;
+    }
+    u32 cancel_ev = w->cancel_event;
+    mew4g_mutex_unlock(&w->mutex);
+
+    join_pool_guest(&w->thread);
+    CloseHandle(cancel_ev);
+    mew4g_mutex_destroy(&w->mutex);
+    free(w);
+    if (completion_event && completion_event != 0xffffffffu)
+        SetEvent(completion_event);
+    return TRUE_;
+}
+
+BOOL MEW4GAPI UnregisterWait(u32 wait_handle) {
+    return UnregisterWaitEx(wait_handle, 0);
+}
+
+// ---------------------------------------------------------------------------
 // Timer queues and signal-and-wait
 // ---------------------------------------------------------------------------
 
