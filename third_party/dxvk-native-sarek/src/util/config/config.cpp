@@ -1204,7 +1204,6 @@ namespace dxvk {
     /* Motor City Online                          */
     { R"(\\MCity_d\.exe$)", {{
       { "d3d9.cachedWriteOnlyBuffers",      "True" },
-      { "d3d8.batching",                    "True" },
     }} },
     /* Railroad Tycoon 3                          */
     { R"(\\RT3\.exe$)", {{
@@ -1221,7 +1220,6 @@ namespace dxvk {
      * (with the "Modern Patch")                  */
     { R"(\\nfs3\.exe$)", {{
       { "d3d9.cachedWriteOnlyBuffers",      "True" },
-      { "d3d8.batching",                    "True" },
     }} },
     /* Need for Speed: High Stakes / Road         *
      * Challenge (with the "Modern Patch") -      *
@@ -1231,7 +1229,6 @@ namespace dxvk {
       { "d3d9.cachedWriteOnlyBuffers",      "True" },
       { "d3d9.memoryTrackTest",             "True" },
       { "d3d9.maxAvailableMemory",          "1024" },
-      { "d3d8.batching",                    "True" },
       { "ddraw.forceSWVP",                  "True" },
     }} },
     /* Need for Speed: Hot Pursuit 2              */
@@ -1326,11 +1323,11 @@ namespace dxvk {
       { "d3d9.maxFrameRate",                 "-60" },
     }} },
     /* Rayman 3: Hoodlum Havoc                    *
-     * Missing geometry and textures without      *
-     * legacy DISCARD behavior                    */
+     * Fixes missing geometry and textures        *
+     * as well as some broken effects             */
     { R"(\\Rayman3\.exe$)", {{
       { "d3d9.maxFrameRate",                 "-60" },
-      { "d3d8.forceLegacyDiscard",          "True" },
+      { "d3d8.forceLegacyBuffers",          "True" },
     }} },
     /* Tom Clancy's Splinter Cell                 *
      * Fixes shadow buffers, broken physics       *
@@ -1357,10 +1354,9 @@ namespace dxvk {
       { "d3d9.customDeviceDesc", "NVIDIA GeForce4 Ti 4600" },
     }} },
     /* Top Spin (2005)                            *
-     * Missing geometry and textures without      *
-     * legacy DISCARD behavior                    */
+     * Fixes missing geometry and textures        */
     { R"(\\TopSpin\.exe$)", {{
-      { "d3d8.forceLegacyDiscard",          "True" },
+      { "d3d8.forceLegacyBuffers",          "True" },
     }} },
     /* Lego Racers 2 - Hits an incredible amount  *
      * of queue syncs with direct buffer mapping  */
