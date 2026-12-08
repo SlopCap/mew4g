@@ -15,6 +15,7 @@ u32 MEW4GAPI FlsAlloc(void* callback);
 BOOL MEW4GAPI FlsFree(u32 index);
 u32 MEW4GAPI FlsGetValue(u32 index);
 BOOL MEW4GAPI FlsSetValue(u32 index, u32 value);
+i32 MEW4GAPI GetCurrentPackageId(u32* length, u8* buffer);
 
 void* MEW4GAPI EncodePointer(void* ptr) {
     return ptr;
@@ -667,6 +668,7 @@ static const ModuleExport g_kernelbase_exports[] = {
      (void*)(uptr)&AppPolicyGetThreadInitializationType, nullptr},
     {"AppPolicyGetProcessTerminationMethod", 0,
      (void*)(uptr)&AppPolicyGetProcessTerminationMethod, nullptr},
+    {"GetCurrentPackageId", 0, (void*)(uptr)&GetCurrentPackageId, nullptr},
     {"EncodePointer", 0, (void*)(uptr)&EncodePointer, nullptr},
     {"DecodePointer", 0, (void*)(uptr)&DecodePointer, nullptr},
     {"SystemTimeToFileTime", 0, (void*)(uptr)&SystemTimeToFileTime, nullptr},

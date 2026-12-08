@@ -61,6 +61,7 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 #include "win32/setupapi.h"
 #include "win32/powrprof.h"
 #include "win32/sensapi.h"
+#include "win32/secur32.h"
 #include "win32/sysinfo.h"
 #include "win32/process.h"
 #include "win32/psapi.h"
@@ -536,6 +537,7 @@ int main(int argc, char** argv) {
     setupapi_init();
     powrprof_init();
     sensapi_init();
+    secur32_init();
     module_forward_api_sets();
 
     char prefix_sys32[1024];

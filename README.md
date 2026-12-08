@@ -96,7 +96,7 @@ Graphics:
 | `MEW4G_ENABLE_DXVK_D3D9` | `ON` | DXVK D3D9 layer |
 | `MEW4G_ENABLE_DXVK_D3D8` | `ON` | DXVK D3D8 layer; requires `MEW4G_ENABLE_DXVK_D3D9` |
 | `MEW4G_ENABLE_DXVK_DDRAW` | `ON` | DXVK DirectDraw layer; requires `MEW4G_ENABLE_DXVK_D3D9` |
-| `MEW4G_ENABLE_LEGACY_DX` | `ON` | Native DirectDraw (`ddraw_.dll`) core for legacy DirectDraw / D3D3-7; disabling leaves `ddraw.dll` without a proxied backend (stub behavior) |
+| `MEW4G_ENABLE_LEGACY_DX` | `OFF` | Native DirectDraw (`ddraw_.dll`) core for legacy DirectDraw / D3D3-7; disabling leaves `ddraw.dll` without a proxied backend (stub behavior) |
 | `MEW4G_DXVK_SHADER_COMPILATION` | `dyasync` | `dyasync`, `async` or `none` |
 
 Other:

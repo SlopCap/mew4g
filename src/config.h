@@ -24,7 +24,7 @@
 // MEW4G_PE_PATH, and an absolute path is used as-is. The executable's
 // directory below C:\gamedir becomes the guest's initial current directory,
 // matching a Windows launch; the mount root stays the whole game tree.
-#define MEW4G_EXE "Game.exe"
+#define MEW4G_EXE "game.exe"
 
 // Reserve less guest address space so DXVK and its driver have room for assets.
 #define MEW4G_ARENA_SIZE 0x60000000u

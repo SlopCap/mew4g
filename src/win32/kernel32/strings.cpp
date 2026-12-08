@@ -977,9 +977,6 @@ static u32 format_message_text(u32 flags, const void* source, u32 msg_id,
 u32 MEW4GAPI FormatMessageA(u32 flags, const void* source, u32 msg_id,
                             u32 language, char* out, u32 out_size, void* args) {
     (void)language; (void)args;
-    LOG_WARN("FormatMessageA flags=%08x src=%p id=%u out=%p size=%u caller=%p",
-             flags, source, msg_id, (void*)out, out_size,
-             __builtin_return_address(0));
     return format_message_text(flags, source, msg_id, out, out_size);
 }
 
