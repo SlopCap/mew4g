@@ -15,16 +15,10 @@ namespace {
 // of the runtime's bookkeeping.
 constexpr u32 kBlockMagic = 0x48454150; // HEAP
 constexpr u32 kRedzone = 0x40;
-// Extra mapped page kept past the end of every arena-backed heap region.
-// On Windows the process heap lives inside a large committed VirtualAlloc
-// block, so a guest write that runs a few dozen bytes past a big allocation
-// (seen in SR2's texture loader: a 0x6002c-byte copy into a 0x60000-byte
-// buffer) lands in adjacent committed heap memory and does not fault.
-// The arena commits exactly the requested bytes and leaves the next page
-// PROT_NONE, which turns that same slop into a SIGSEGV. One page of mapped
-// slack reproduces the Windows behaviour: the write succeeds, and the slack
-// page is owned by this block (never handed to a neighbouring allocation),
-// so it cannot corrupt anything else.
+// arena_alloc() keeps one extra mapped slack page past committed blocks of at
+// least 64 KiB (reproducing Windows' adjacent-committed-heap slop for minor
+// guest overruns like SR2's texture loader). kSlack reserves headroom for that
+// page in heap_alloc()'s size-overflow check below.
 constexpr u32 kDirect = 0xffffffffu;
 constexpr u32 kFreeMagic = 0x48454146; // HEAF: block is on a free list
 constexpr u32 kAlignedMagic = 0x414C474E; // ALGN: crt aligned allocation
@@ -300,7 +294,8 @@ void* heap_alloc(u32 flags, usize size) {
     u32 cls = exec ? kDirect : class_index_for(needed);
 
     if (cls == kDirect) {
-        // needed > kMaxSmall >= 0x10000, so arena_alloc already adds one slack page.
+        // For blocks >= 0x10000 (all non-exec direct blocks), arena_alloc()
+        // already appends one slack page. Small exec blocks also use kDirect.
         int prot = PROT_READ | PROT_WRITE | (exec ? PROT_EXEC : 0);
         u8* block = (u8*)arena_alloc(&g_arena, needed, kPageSize, 0, prot);
         if (!block) {

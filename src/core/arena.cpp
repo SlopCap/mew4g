@@ -35,7 +35,7 @@ static bool reservation_covers(uptr base, usize size) {
 }
 
 // musl's mmap() answers ENOMEM without entering the kernel for any request of
-// PTRDIFF_MAX bytes or more (src/mman/mmap.c). The 2 GiB arena is exactly that
+// PTRDIFF_MAX bytes or more (src/mman/mmap.c). A 2 GiB arena hits that
 // boundary on a 32-bit build, so reserve it as contiguous pieces the wrapper
 // accepts; the result is one unbroken PROT_NONE range.
 constexpr usize kMaxMapChunk = 0x40000000;
@@ -139,8 +139,8 @@ bool arena_init(Arena* a, uptr base, usize size) {
     return true;
 }
 
-// Word-wise scan: the bitmap is one byte per page and the arena holds a
-// quarter of a million pages, so the naive per-byte loop dominated startup
+// Word-wise scan: the bitmap is one byte per page and the arena holds hundreds
+// of thousands of pages, so the naive per-byte loop dominated startup
 // (the engine performs hundreds of thousands of allocations while loading).
 static bool range_is_free(Arena* a, usize first, usize count) {
     if (first + count > a->page_count)

@@ -868,12 +868,6 @@ SIZE_T MEW4GAPI VirtualQuery(const void* address, MEMORY_BASIC_INFORMATION* info
         info->Type = 0x01000000u; // MEM_IMAGE
         return sizeof(MEMORY_BASIC_INFORMATION);
     }
-    // Unknown address (host libs like DXVK at 0x8410000, vsyscall, etc.).
-    // A typical scanner loops `addr = BaseAddress + RegionSize`; returning
-    // RegionSize=0 wedges it on the same address forever (100% CPU, no
-    // window — the SR2 hang). Report the whole gap as one FREE region so
-    // the scan advances: below the arena, up to the arena base; above it,
-    // a single page (host mappings are sparse there).
     // Unknown address (host libs like DXVK at 0x8410000, gaps between the
     // external PEs, vsyscall, etc.). Report one page as FREE so scanners of
     // the form `addr = BaseAddress + RegionSize` advance. A whole-gap jump

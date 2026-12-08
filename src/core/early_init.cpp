@@ -27,10 +27,10 @@ static TEB g_boot_teb __attribute__((aligned(4096)));
 // earlier.
 __attribute__((constructor(90))) static void mew4g_early_init(void) {
     // Take the guest address range before the host dynamic linker maps glibc,
-    // SDL and their dependencies into this process: those mappings land inside
-    // 0x20000000-0xa0000000, which makes arena_init() fall back to the smaller
-    // size that the WineD3D fallback runs out of. arena_init() adopts this
-    // reservation (see src/core/arena.cpp).
+    // SDL and their dependencies into this process: those mappings otherwise
+    // land inside kArenaBase..kArenaBase+kArenaSizeMax, which makes
+    // arena_init() fall back to kArenaSizeMin (which the WineD3D fallback can
+    // run out of). arena_init() adopts this reservation (see src/core/arena.cpp).
     arena_reserve(kArenaBase, kArenaSizeMax);
     if (!teb_bind_bootstrap(&g_boot_teb))
         return;

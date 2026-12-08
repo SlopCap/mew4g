@@ -408,7 +408,7 @@ int main(int argc, char** argv) {
             return 1;
     }
 
-    // The host binary is non-PIE and lives above the guest arena.
+    // The host binary is non-PIE and lives below the guest arena (kMainElfBase).
     if (!teb_init_process(0))
         return 1;
     TEB* loader_teb = (TEB*)arena_alloc(&g_arena, sizeof(TEB), kPageSize, 0,

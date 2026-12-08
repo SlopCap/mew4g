@@ -17,9 +17,11 @@ Games or launchers that require child processes are consequently unsupported.
 
 ## Address space
 
-Runtime reserves `0x00010000-0x07ffffff` (128 MiB) for PE images;
-its own ELF is at `0x08000000`. mew4g mirrors that arena with a `PROT_NONE`
-reservation and page allocator.
+The host ELF is linked non-PIE at the standard i386 base (`0x08048000`, below
+the guest arena). The guest arena starts at `0x20000000` (`kArenaBase`) and
+reserves `MEW4G_ARENA_SIZE` (default `0x60000000`, 1.5 GiB, `0x20000000-0x7fffffff`,
+with a `kArenaSizeMin = 0x4ff00000` / 1279 MiB fallback if host mappings
+collide) as a contiguous `PROT_NONE` range managed by the page allocator.
 
 - Guest images and `VirtualAlloc` allocations come from the arena.
 - Guest thread stacks also come from the arena, so stack addresses are low
@@ -27,7 +29,9 @@ reservation and page allocator.
 - A PE with a preferred base outside the arena is mapped directly there with
   `MAP_FIXED_NOREPLACE` if the address is free. This supports DLLs such as
   mingw-built plugins that have no relocation directory.
-- The host binary is linked non-PIE above the arena.
+- Under `MEW4G_STATIC_MUSL`, `src/core/early_init.cpp` reserves the arena
+  range before the host dynamic linker maps glibc/SDL so host libraries land
+  outside it.
 
 The page allocator keeps both a `first_free` watermark (everything below it is
 known used) and a `last_free` watermark (everything above it is known used), and
@@ -42,14 +46,16 @@ Arena invariants to preserve:
 
 - **Top-down vs. bottom-up placement (`arena_alloc_top`)**: `VirtualAlloc`
   (unless `MEM_TOP_DOWN` is requested) and large direct heap blocks grow
-  bottom-up from `first_free`. Permanent small-block heap chunks
+  bottom-up from `first_free`. Small-block heap slabs
   (`src/core/heap.cpp`) and guest thread stacks/TEBs
   (`src/core/guest_thread.cpp`) allocate top-down from `last_free` via
-  `arena_alloc_top`. Putting permanent small-block chunks at the bottom pins
+  `arena_alloc_top`. Putting small-block slabs at the bottom pins
   holes inside freed `VirtualAlloc`/large-block regions and fragments the arena
-  under large-map loads; under `MEW4G_STATIC_MUSL`, exited guest threads also
-  free their arena stack and signal altstack once control returns to the host
-  pthread stack.
+  under large-map loads; each size class caches at most one empty slab, freeing
+  additional empty slabs back to the arena immediately and reclaiming cached
+  ones on OOM or `HeapCompact`. Under `MEW4G_STATIC_MUSL`, exited guest threads
+  also free their arena stack and signal altstack once control returns to the
+  host pthread stack.
 - **Slack page vs. fixed-address (`require_preferred`)**: committed allocations
   of at least 64 KiB reserve one extra mapped slack page so minor guest
   overruns (such as SR2's texture loader) do not fault on an adjacent
@@ -76,7 +82,9 @@ runs on a separate pthread. Each guest thread gets:
 - A 4 KiB TEB at FS base, installed with the i386 `set_thread_area` syscall.
   glibc uses GS for its own TLS, so FS is free.
 - A PEB with image base and basic fields.
-- A stack allocated from the arena and installed with `pthread_attr_setstack`.
+- A stack allocated from the arena — installed with `pthread_attr_setstack` in
+  the glibc build, or entered via `mew4g_call_on_stack` from an
+  `SDL_CreateThread` host thread in the `MEW4G_STATIC_MUSL` build.
 
 Important TEB offsets (Windows x86 ABI): `FS:[0]` SEH chain, `FS:[4]` stack
 base, `FS:[8]` stack limit, `FS:[0x18]` self, `FS:[0x30]` PEB, `FS:[0x34]`
@@ -580,12 +588,13 @@ which the runtime now provides:
 - **Swap lookup**: WineD3D resolves its present entry point with
   `wglGetProcAddress("wglSwapBuffers")` rather than importing it, so
   `wglGetProcAddress` must serve the plain WGL 1.0 names too.
-- **Swap thread**: SDL refuses `SDL_GL_SwapWindow` when the window's GL
-  context is current on another thread ("The specified window has not been
-  made current"). WineD3D swaps from the guest render thread, which owns the
-  context, so `wglSwapBuffers` swaps on that thread and only marshals
-  `ui_bridge_present_window` to the SDL main thread. Windows are mapped at the
-  first swap there.
+- **Swap thread**: `SDL_GL_SwapWindow` and `SDL_GL_SetSwapInterval` always run
+  on the SDL main thread. Rather than moving a guest context onto the visible
+  window, `wglSwapBuffers` snapshots the guest's private drawable into a shared
+  texture with a `GLsync` fence and marshals `present_on_main` to the SDL main
+  thread, which binds the share group's anchor context to the visible window,
+  blits, and swaps. `ui_bridge_present_window` still maps the window on the
+  first swap.
 - **GL debug callbacks**: `GLDEBUGPROC` is stdcall in the guest and cdecl in
   the host GL library. Passing the guest callback straight to
   `glDebugMessageCallback` corrupts the host stack on the first GL error (the
@@ -596,10 +605,10 @@ The `wglshare.exe` ctest fixture also runs against this path.
 
 ## WGL / OpenGL bring-up
 
-`opengl32.dll` is a built-in module. SDL GL context creation and deletion are
-performed on the main thread through `src/bridge/gl_context.cpp`; swapping is
-performed on the guest thread that owns the context (see the WineD3D section
-for why).
+`opengl32.dll` is a built-in module. SDL GL context creation, deletion,
+swap-interval updates, and buffer swaps are all performed on the SDL main
+thread through `src/bridge/gl_context.cpp` and `ui_bridge_call()`. Guest
+threads only render into their own private hidden drawables.
 `wglGetProcAddress` and the module exports return generated stdcall wrappers
 for 3,132 desktop GL functions; the wrappers load host GL entry points through
 SDL on first use. Pixel-format selection is a single 32-bit RGBA/24-bit
@@ -619,10 +628,12 @@ runtime therefore models WGL share groups explicitly:
   group. Context creation uses a private hidden drawable sized from that
   make-current call.
 - Every share group owns a private **anchor** context that only the SDL main
-  thread ever makes current and that is never used for rendering. New guest
-  contexts are created with `SDL_GL_SHARE_WITH_CURRENT_CONTEXT` while the
-  anchor is current, so sharing never depends on a guest-visible context's
-  currentness or thread.
+  thread ever makes current. New guest contexts are created with
+  `SDL_GL_SHARE_WITH_CURRENT_CONTEXT` while the anchor is current, so sharing
+  never depends on a guest-visible context's currentness or thread. The anchor
+  also serves as the main-thread presenter for its share group, reading each
+  member's shared present texture through a per-group `anchor_read_fbo` and
+  blitting it onto the visible window.
 - The anchor shares the group's first context attributes. Context deletion
   and `wglShareLists` migration refcount the group. When the last member
   disappears, the anchor and its hidden drawable are destroyed on the main
@@ -680,17 +691,47 @@ The runtime removes the shared surface instead of arbitrating it:
   next drawable failed. A failed creation must also not leave the share group's
   anchor pointing at a destroyed context: that makes every following
   `wglMakeCurrent` in the group fail with `GLXBadContext`.
-- `wglSwapBuffers` presents explicitly: the calling context blits its private
-  drawable's logical frame into a per-context snapshot FBO/texture, then takes
-  a process-wide present lock and moves the same context to the visible window
-  (`SDL_GL_MakeCurrent`) long enough to blit the snapshot with the
-  letterbox/stretch rules, call `SDL_GL_SwapWindow`, and move it back to the
-  private drawable. The visible window's surface is therefore current on at most
-  one thread at a time under EGL, while the guest still renders from any thread.
-- Wrap around the present is preserved (FBO and texture bindings, scissor,
-  clear colour) so WineD3D's state is intact when it gets control back.
-- The private drawable is grown on the main thread when the visible window's
-  pixel size changes; the frame region is clamped to it.
+- `wglSwapBuffers` presents without moving the guest context off its private
+  drawable:
+  1. On the guest thread, `wgl_present` blits the private drawable's `GL_BACK`
+     buffer into a per-context snapshot FBO/texture (`present_fbo`/`present_tex`,
+     shared with the group anchor), inserts a `GLsync` fence (`glFenceSync` +
+     `glFlush`, or `glFinish` if fences are unavailable), and restores all
+     modified guest GL state (FBOs, read/draw buffers, 2D texture and PBO
+     bindings, color mask, clear colour, scissor, sRGB, rasterizer discard).
+  2. It then marshals `present_on_main` to the SDL main thread via
+     `ui_bridge_call`. `ui_bridge_pump` polls SDL events before draining a
+     bounded batch of queued calls so window visibility/occlusion/focus flags
+     are up to date before presentation runs and steady guest traffic cannot
+     starve compositor events.
+  3. On the main thread, `present_on_main` first checks
+     `ui_bridge_window_presentable`. If the visible window is minimized,
+     occluded, or guest-hidden (except on the first swap of a window with
+     `pending_visible`), it deletes any pending `GLsync` fence on the anchor
+     drawable and returns early without calling `SDL_GL_SwapWindow`, preventing
+     Wayland frame-callback waits from stalling the main thread; the guest
+     thread sleeps briefly (~16 ms) instead of busy-spinning.
+  4. Otherwise `present_on_main` binds the share group's anchor context to the
+     visible window, applies `g_swap_interval` per visible `SDL_WindowID`
+     (including the default interval so SDL's Wayland backend sets
+     `eglSwapInterval(0)` on the visible `EGLSurface`), waits on and deletes
+     the `GLsync` fence (`glWaitSync` + `glDeleteSync`), attaches `present_tex`
+     to the group's `anchor_read_fbo`, clears letterbox bars if needed, blits
+     onto FBO 0 with the configured letterbox/stretch rect, detaches
+     `present_tex`, calls `gl_context_swap` (`SDL_GL_SwapWindow`), and releases
+     the main-thread context (`gl_context_make_current(nullptr, nullptr)`).
+     `frame_limit_wait()` runs on the guest thread after `ui_bridge_call`
+     returns.
+  5. `wglSwapIntervalEXT` stores the requested interval and marshals
+     `set_swap_interval_main` to the main thread against `(visible, anchor)`.
+  Because the visible window's surface is only ever bound by the SDL main
+  thread, EGL single-thread surface ownership is preserved automatically while
+  guest contexts render concurrently from any thread.
+- The private drawable is grown on the main thread when the guest client size
+  exceeds it; because the guest context no longer swaps or re-binds on every
+  present, `wgl_present` re-binds `gl_context_make_current(drawable, sdl_context)`
+  after growing the drawable so EGL/Wayland updates its default framebuffer
+  dimensions. The sampled region is clamped to the drawable size.
 - Every `SDL_WINDOW_OPENGL` window - the visible game window as well as the
   hidden drawables - is created after `gl_context_prepare_window()` applies
   the RGBA/depth/stencil attributes. SDL selects a window's EGL/GLX surface
@@ -961,3 +1002,7 @@ still gets the family fallback.
   fallback); output routing is handled by the host audio server.
 - Full common-control widget rendering/GUI toolkit: not a goal; control window
   classes are placeholders.
+- Full UCRT (`ucrtbase.dll` / `api-ms-win-crt-*`) coverage: support in
+  `src/win32/ucrt.cpp` is intentionally loose and on-demand because relatively
+  few 32-bit Windows games target the Universal CRT (most link against
+  `msvcrt.dll` or versioned `msvcr*.dll` runtimes).

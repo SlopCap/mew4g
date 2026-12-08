@@ -235,9 +235,11 @@ side stacks at `0xD00`/`0xD44`.
 
 ## Remaining work / caveats
 
-1. **Per-thread TCB lifetime.** `__mew4g_tls_install` bumps a 4 MiB pool (1024
-   threads per process); TCBs and TEBs are not reused. Long sessions that churn
-   thousands of threads would need a free list.
+1. **Per-thread TCB/TEB lifetime.** `__mew4g_tls_install` allocates from a
+   4 MiB pool (1024 concurrent threads per process) and `__mew4g_tls_release`
+   returns the slot on thread exit so TCBs are reused. Regular `CreateThread`
+   TEBs remain arena-allocated until process exit (thread-pool guest TEBs are
+   freed on join).
 2. **Audio callback threads.** SDL's audio thread is attached on first callback
    (`mew4g_host_thread_enter`); its TCB lives until the process exits.
 3. **Unwrapped host entry points.** A Vulkan extension entry point that is not in
@@ -246,5 +248,8 @@ side stacks at `0xD00`/`0xD44`.
 4. **Exit path.** The static build calls `_exit()` after the guest process ends:
    host/libc++ static destructors are not run.
 5. **Allocator ownership.** Objects crossing the boundary must be freed by the
-   allocator that created them; the runtime only passes its own memory to SDL
-   and never returns host allocations to the guest heap.
+   allocator that created them: the runtime only passes its own memory to SDL,
+   and `HeapAlloc`/CRT allocations come from the arena-backed guest heap rather
+   than host `malloc`. (`LocalAlloc`/`GlobalAlloc` currently wrap host
+   `malloc`/`calloc` and must be matched with `LocalFree`/`GlobalFree`, not
+   `HeapFree`.)

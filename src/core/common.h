@@ -33,17 +33,19 @@ using uptr = uintptr_t;
 
 constexpr u32 kPageSize = 0x1000;
 constexpr u32 kArenaBase = 0x20000000;
-// Guest address space. The host ELF is linked below the base and the host's
-// shared libraries sit near the top of the 32-bit address space, so the arena
-// stops at 0xa0000000. That leaves 1.2 GiB above it for the host's own mmaps.
+// Guest address space. The host ELF is linked below kArenaBase (at
+// kMainElfBase) and the host's shared libraries sit near the top of the 32-bit
+// address space. With the default MEW4G_ARENA_SIZE (0x60000000, 1.5 GiB), the
+// arena spans 0x20000000..0x80000000, leaving room above it for DXVK and host
+// mmaps; it can be raised up to 2 GiB (0x80000000, ending at 0xa0000000).
 //
-// The arena used to be 1279 MiB. That is not enough for a game played through
-// WineD3D: wined3d keeps a system-memory copy of every CPU-accessible D3D
-// resource in this space, and a level of Call of Juarez: Gunslinger needs more
-// than the old size for its own data plus those copies. The resource
-// allocations then fail (wined3d's "Failed to allocate system memory") after
-// the whole arena is exhausted. DXVK keeps the same resource data in host
-// memory, which is why only the OpenGL backend ran out.
+// The arena used to be 1279 MiB (kArenaSizeMin). That is not enough for a game
+// played through WineD3D: wined3d keeps a system-memory copy of every
+// CPU-accessible D3D resource in this space, and a level of Call of Juarez:
+// Gunslinger needs more than the old size for its own data plus those copies.
+// The resource allocations then fail (wined3d's "Failed to allocate system
+// memory") after the whole arena is exhausted. DXVK keeps the same resource
+// data in host memory, which is why only the OpenGL backend ran out.
 constexpr u32 kArenaSizeMax = MEW4G_ARENA_SIZE;
 constexpr u32 kArenaSizeMin = 0x4ff00000; // 0x20000000 .. 0x6ff00000 (1279 MiB)
 constexpr u32 kMainElfBase = 0x08048000;
