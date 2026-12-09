@@ -257,14 +257,13 @@ static bool has_accelerated_vulkan(void) {
 }
 
 void gfx_backend_init(const char* exe_path) {
-    // DXVK reads its own options from DXVK_CONFIG (and dxvk.conf). Only seed
-    // the shader compilation method; a user-provided DXVK_CONFIG wins.
-    /*if (!getenv("DXVK_CONFIG")) {
-        char dxvk_config[128];
-        snprintf(dxvk_config, sizeof(dxvk_config),
-                 "dxvk.shaderCompilationMethod = %s", MEW4G_DXVK_SHADER_COMPILATION);
-        setenv("DXVK_CONFIG", dxvk_config, 0);
-    }*/
+    // mew4g builds disable DXVK's config file and DXVK_CONFIG support, so the
+    // only way to hand it the shader compilation method is the environment
+    // variable DxvkPipelineManager reads itself. Seed it from the build-time
+    // configuration; an explicitly set variable still wins.
+    if (!getenv("DXVK_SHADER_COMPILATION_METHOD"))
+        setenv("DXVK_SHADER_COMPILATION_METHOD",
+               MEW4G_DXVK_SHADER_COMPILATION, 0);
     bool force_gl = env_truthy("MEW4G_FORCE_GL") ||
                     env_truthy("MEW4G_FORCE_OPENGL");
     bool force_vk = env_truthy("MEW4G_FORCE_VK") ||
