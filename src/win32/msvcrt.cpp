@@ -1611,19 +1611,24 @@ void msvcrt_init_fallback(const char* exe_dir) {
         return;
     }
 
-    char path[1024];
-    if (exe_dir && *exe_dir) {
-        snprintf(path, sizeof(path), "%s/msvcrt.dll", exe_dir);
-        if (host_file(path)) {
-            // A real Microsoft msvcrt is in use; native DLLs (d3dx9,
-            // d3dcompiler) also expect the secure-CRT helpers.
-            crt_extras_install();
-            return;
-        }
-    }
-    if (host_file("msvcrt.dll") ||
+    auto dir_has_msvcrt = [](const char* dir) -> bool {
+        if (!dir || !*dir)
+            return false;
+        char path[1024];
+        snprintf(path, sizeof(path), "%s/msvcrt.dll", dir);
+        if (host_file(path))
+            return true;
+        char ci[1024];
+        return vfs_case_insensitive_lookup(path, ci, sizeof(ci)) && host_file(ci);
+    };
+
+    const char* pe_path = getenv("MEW4G_PE_PATH");
+    if (dir_has_msvcrt(pe_path) || dir_has_msvcrt(exe_dir) ||
+        host_file("msvcrt.dll") ||
         vfs_file("C:\\windows\\system32\\msvcrt.dll") ||
         vfs_file("C:\\gamedir\\msvcrt.dll")) {
+        // A real Microsoft msvcrt is in use; native DLLs (d3dx9,
+        // d3dcompiler) also expect the secure-CRT helpers.
         crt_extras_install();
         return;
     }

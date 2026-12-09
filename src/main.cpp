@@ -552,25 +552,32 @@ int main(int argc, char** argv) {
         return 1;
     // PE files loaded from MEW4G_PE_PATH sit outside the C:\gamedir tree but
     // must be reported where the guest path says they are, otherwise engines
-    // that derive their root from GetModuleFileNameA look in the wrong place.
-    if (exe_from_pe_path && pe_path && *pe_path) {
-        char arg_dir[PATH_MAX];
-        dirname_of(orig_exe, arg_dir, sizeof(arg_dir));
+    // and DLLs that derive paths from GetModuleFileNameA look in the wrong
+    // place (even when only sidecar DLLs, not the EXE itself, live in
+    // MEW4G_PE_PATH).
+    if (pe_path && *pe_path) {
         char logical_host[PATH_MAX];
         bool have = false;
-        if (orig_exe[0] != '/' && strcmp(arg_dir, ".") != 0) {
-            // Prefer the game-root-relative directory, then the startup
-            // directory (launching from the game root with ".." mounts its
-            // parent, so the executable's directory is relative to the
-            // startup directory).
-            if (game_dir) {
-                snprintf(logical_host, sizeof(logical_host), "%s/%s", game_dir, arg_dir);
-                have = host_dir(logical_host);
+        if (exe_from_pe_path) {
+            char arg_dir[PATH_MAX];
+            dirname_of(orig_exe, arg_dir, sizeof(arg_dir));
+            if (orig_exe[0] != '/' && strcmp(arg_dir, ".") != 0) {
+                // Prefer the game-root-relative directory, then the startup
+                // directory (launching from the game root with ".." mounts its
+                // parent, so the executable's directory is relative to the
+                // startup directory).
+                if (game_dir) {
+                    snprintf(logical_host, sizeof(logical_host), "%s/%s", game_dir, arg_dir);
+                    have = host_dir(logical_host);
+                }
+                if (!have) {
+                    snprintf(logical_host, sizeof(logical_host), "%s/%s", startup_cwd, arg_dir);
+                    have = host_dir(logical_host);
+                }
             }
-            if (!have) {
-                snprintf(logical_host, sizeof(logical_host), "%s/%s", startup_cwd, arg_dir);
-                have = host_dir(logical_host);
-            }
+        } else if (host_dir(exe_dir)) {
+            snprintf(logical_host, sizeof(logical_host), "%s", exe_dir);
+            have = true;
         }
         if (!have)
             snprintf(logical_host, sizeof(logical_host), "%s", startup_cwd);
