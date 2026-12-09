@@ -1727,11 +1727,21 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
     if (move || resize)
         apply_cursor_clip(w); // SDL's mouse rect is window-relative
     if (flags & (0x0040 | 0x0080)) { // SWP_SHOWWINDOW / SWP_HIDEWINDOW
+        bool was_visible = w->visible;
         bool visible = (flags & 0x0080) == 0;
         w->visible = visible;
-        if (visible) w->style |= WS_VISIBLE;
-        else w->style &= ~WS_VISIBLE;
+        if (visible) {
+            w->style |= WS_VISIBLE;
+            if (!was_visible) {
+                w->has_update = true;
+                w->update = {0, 0, w->w, w->h};
+            }
+        } else {
+            w->style &= ~WS_VISIBLE;
+        }
         ui_bridge_show_window(w->sdl, visible);
+        if (visible && !was_visible && w->software)
+            post_message(hwnd, WM_PAINT, 0, 0);
         if (!visible) w->sdl_shown = false;
         if (visible && g_mouse_relative && w->sdl)
             ui_bridge_set_relative_mouse(w->sdl, true);

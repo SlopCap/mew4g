@@ -296,7 +296,11 @@ static u32 create_window_impl(bool is_unicode, u32 exstyle, const void* cls_raw,
         sw->h = h > 0 ? h : 480;
         sw->style = style;
         sw->exstyle = exstyle;
-        sw->visible = false;
+        sw->visible = (style & WS_VISIBLE) != 0;
+        if (sw->visible) {
+            sw->has_update = true;
+            sw->update = {0, 0, sw->w, sw->h};
+        }
         strncpy(sw->class_name, "SplashScreenClass", sizeof(sw->class_name) - 1);
         if (title_utf8) {
             usize tn = strlen(title_utf8);
@@ -312,7 +316,7 @@ static u32 create_window_impl(bool is_unicode, u32 exstyle, const void* cls_raw,
         sw->software = true;
         // WS_POPUP splashes are borderless, like the real Windows splash.
         sw->sdl = (SDL_Window*)ui_bridge_create_software_window(
-            sw->title, x, y, sw->w, sw->h, false, (style & 0x80000000u) != 0);
+            sw->title, x, y, sw->w, sw->h, sw->visible, (style & 0x80000000u) != 0);
         if (sw->sdl)
             sw->sdl_id = ui_bridge_window_id(sw->sdl);
         sw->handle = handle_alloc(HANDLE_WINDOW, sw);
@@ -347,6 +351,8 @@ static u32 create_window_impl(bool is_unicode, u32 exstyle, const void* cls_raw,
                 return 0;
             }
         }
+        if (sw->visible)
+            post_message(sw->handle, WM_PAINT, 0, 0);
         LOG_DEBUG("user32: splash window '%s' %dx%d -> %08x", sw->title, sw->w, sw->h,
                   sw->handle);
         return sw->handle;
@@ -398,6 +404,10 @@ static u32 create_window_impl(bool is_unicode, u32 exstyle, const void* cls_raw,
     win->w = w > 0 ? client_extent(w, frame.left, frame.right) : 640;
     win->h = h > 0 ? client_extent(h, frame.top, frame.bottom) : 480;
     win->visible = (style & WS_VISIBLE) != 0;
+    if (win->visible) {
+        win->has_update = true;
+        win->update = {0, 0, win->w, win->h};
+    }
     if (title_utf8) {
         usize n = strlen(title_utf8);
         if (n >= sizeof(win->title))
@@ -851,15 +861,23 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
             w->zoomed = false;
     }
     w->visible = visible;
-    if (visible)
+    if (visible) {
         w->style |= WS_VISIBLE;
-    else
+        if (!was_visible) {
+            w->has_update = true;
+            w->update = {0, 0, w->w, w->h};
+        }
+    } else {
         w->style &= ~WS_VISIBLE;
+    }
+    bool is_software = w->software;
     is_iconic = w->iconic;
     mew4g_mutex_unlock(&g_window_lock);
     if (send_minimized)
         SendMessageA(hwnd, WM_SIZE, 1 /* SIZE_MINIMIZED */, 0);
     ui_bridge_show_window(w->sdl, visible);
+    if (visible && !was_visible && is_software)
+        post_message(hwnd, WM_PAINT, 0, 0);
     if (!visible)
         w->sdl_shown = false;
     if (visible && !is_iconic && g_mouse_relative && w->sdl)

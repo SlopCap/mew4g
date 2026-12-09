@@ -164,9 +164,13 @@ void user32_on_sdl_event(void* evp) {
     case SDL_EVENT_WINDOW_SHOWN:
         apply_cursor_clip(find_window_by_id(ev->window.windowID));
         break;
-    case SDL_EVENT_WINDOW_EXPOSED:
+    case SDL_EVENT_WINDOW_EXPOSED: {
+        Window* w = find_window_by_id(ev->window.windowID);
         LOG_DEBUG("user32: SDL window exposed id=%u", ev->window.windowID);
+        if (w && w->software && w->backbuffer)
+            ui_bridge_present_pixels(w->sdl, w->backbuffer, w->back_w, w->back_h);
         break;
+    }
     case SDL_EVENT_WINDOW_FOCUS_GAINED: {
         Window* w = find_window_by_id(ev->window.windowID);
         LOG_DEBUG("user32: SDL window focus gained id=%u", ev->window.windowID);
