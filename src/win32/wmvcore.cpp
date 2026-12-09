@@ -3130,7 +3130,7 @@ i32 MEW4GAPI reader_GetOutputFormatCount(Reader* r, u32 output, u32* count) {
     if (!r->media_ok)
         return S_OK_;
     if (r->media.has_video && output == r->video_out)
-        *count = 2; // Default first, then the other supported layout
+        *count = r->media.default_yuv ? 2 : 1; // Omit I420 when the guest cannot consume it
     else if (r->media.has_audio && output == r->audio_out)
         *count = 1; // PCM16
     return S_OK_;
@@ -3145,7 +3145,8 @@ i32 MEW4GAPI reader_GetOutputFormat(Reader* r, u32 output, u32 index, MediaProps
     MediaProps* p = props_create();
     if (!p)
         return E_OUTOFMEMORY_;
-    if (r->media.has_video && output == r->video_out && index < 2) {
+    u32 video_formats = r->media.default_yuv ? 2 : 1;
+    if (r->media.has_video && output == r->video_out && index < video_formats) {
         bool yuv = index == 0 ? r->media.default_yuv : !r->media.default_yuv;
         props_set_video(p, r->media.width, r->media.height, yuv);
     } else if (r->media.has_audio && output == r->audio_out && index == 0) {
@@ -4253,7 +4254,7 @@ i32 MEW4GAPI sync_GetOutputFormatCount(SyncReader* s, u32 output, u32* count) {
     if (!s->media_ok)
         return S_OK_;
     if (s->media.has_video && output == s->video_out)
-        *count = 2;
+        *count = s->media.default_yuv ? 2 : 1;
     else if (s->media.has_audio && output == s->audio_out)
         *count = 1;
     return S_OK_;
@@ -4268,7 +4269,8 @@ i32 MEW4GAPI sync_GetOutputFormat(SyncReader* s, u32 output, u32 index, MediaPro
     MediaProps* p = props_create();
     if (!p)
         return E_OUTOFMEMORY_;
-    if (s->media.has_video && output == s->video_out && index < 2)
+    u32 video_formats = s->media.default_yuv ? 2 : 1;
+    if (s->media.has_video && output == s->video_out && index < video_formats)
         props_set_video(p, s->media.width, s->media.height,
                         index == 0 ? s->media.default_yuv : !s->media.default_yuv);
     else if (s->media.has_audio && output == s->audio_out && index == 0)
