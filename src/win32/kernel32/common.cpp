@@ -136,7 +136,7 @@ u32 attributes_from_mode(u32 mode) {
         return 0x10; // FILE_ATTRIBUTE_DIRECTORY
     if (!(mode & (S_IWUSR | S_IWGRP | S_IWOTH)))
         return 0x20 | 0x01; // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_READONLY
-    return 0x20 | FILE_ATTRIBUTE_NORMAL; // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NORMAL
+    return 0x20;            // FILE_ATTRIBUTE_ARCHIVE
 }
 
 bool write_all(int fd, const void* buf, usize len, usize* written) {

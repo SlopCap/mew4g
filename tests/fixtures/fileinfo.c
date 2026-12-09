@@ -148,7 +148,8 @@ void entry(void) {
         }
     }
     if (!GetFileAttributesExA(path, GetFileExInfoStandard, &fad) ||
-        fad.nFileSizeLow != 2 || !(fad.dwFileAttributes & FILE_ATTRIBUTE_NORMAL)) {
+        fad.nFileSizeLow != 2 || !(fad.dwFileAttributes & FILE_ATTRIBUTE_ARCHIVE) ||
+        (fad.dwFileAttributes & FILE_ATTRIBUTE_NORMAL)) {
         out("fileinfo attrs ex failed\n"); ExitProcess(8);
     }
     BY_HANDLE_FILE_INFORMATION bhfi;

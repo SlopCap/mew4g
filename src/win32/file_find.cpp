@@ -40,15 +40,16 @@ static void unix_to_filetime(i64 sec, u32 nsec, FILETIME* ft) {
     ft->dwHighDateTime = (u32)(ticks >> 32);
 }
 
-// Must agree with GetFileAttributesA/GetFileAttributesExA, which report a
-// host file with no write bit as FILE_ATTRIBUTE_READONLY. Reporting every
-// non-directory as FILE_ATTRIBUTE_NORMAL made read-only saves look writable.
+// Must agree with GetFileAttributesA/GetFileAttributesExA: directories report
+// FILE_ATTRIBUTE_DIRECTORY, regular files report FILE_ATTRIBUTE_ARCHIVE (plus
+// FILE_ATTRIBUTE_READONLY when the host file has no write bit). Never combine
+// FILE_ATTRIBUTE_NORMAL with other flags.
 static u32 attributes_from_mode(u32 mode) {
     if ((mode & S_IFMT) == S_IFDIR)
         return 0x10; // FILE_ATTRIBUTE_DIRECTORY
     if (!(mode & (S_IWUSR | S_IWGRP | S_IWOTH)))
         return 0x20 | 0x01; // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_READONLY
-    return 0x20 | 0x80;     // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NORMAL
+    return 0x20;            // FILE_ATTRIBUTE_ARCHIVE
 }
 
 static void fill_data(const char* host_dir, const char* name, WIN32_FIND_DATAA* data) {
