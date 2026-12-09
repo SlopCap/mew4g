@@ -47,8 +47,8 @@ static u32 attributes_from_mode(u32 mode) {
     if ((mode & S_IFMT) == S_IFDIR)
         return 0x10; // FILE_ATTRIBUTE_DIRECTORY
     if (!(mode & (S_IWUSR | S_IWGRP | S_IWOTH)))
-        return 0x01; // FILE_ATTRIBUTE_READONLY
-    return 0x80;     // FILE_ATTRIBUTE_NORMAL
+        return 0x20 | 0x01; // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_READONLY
+    return 0x20 | 0x80;     // FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NORMAL
 }
 
 static void fill_data(const char* host_dir, const char* name, WIN32_FIND_DATAA* data) {
