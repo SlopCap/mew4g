@@ -455,8 +455,10 @@ i32 ui_bridge_display_height(void) {
 }
 
 #if MEW4G_FEASIBLE_RESOLUTIONS
-// Common desktop resolutions, largest first. Only the entries that fit within
-// the current display are advertised.
+// Common desktop resolutions not every display reports. They are merged with
+// the modes SDL reports, deduplicated by size, so the guest sees the real modes
+// plus these fallbacks. A fallback is only advertised when it fits within the
+// current display.
 struct FeasibleResolution {
     i32 w, h;
 };
@@ -477,26 +479,67 @@ static constexpr FeasibleResolution kFeasibleResolutions[] = {
     {640, 480}    // 4:3
 };
 
+struct AdvertisedResolution {
+    i32 width, height;
+    i32 refresh;
+    i32 bpp;
+};
+
+static constexpr i32 kMaxAdvertisedResolutions =
+    (i32)(sizeof(kFeasibleResolutions) / sizeof(kFeasibleResolutions[0])) + 128;
+
 static bool feasible_resolution_fits(const FeasibleResolution& r, i32 max_w, i32 max_h) {
     return r.w <= max_w && r.h <= max_h;
 }
 
-// Table index of the nth advertised resolution, or -1 when out of range.
-static i32 feasible_resolution_index(i32 n, i32 max_w, i32 max_h) {
-    for (u32 i = 0; i < sizeof(kFeasibleResolutions) / sizeof(kFeasibleResolutions[0]); ++i) {
-        if (!feasible_resolution_fits(kFeasibleResolutions[i], max_w, max_h))
-            continue;
-        if (n-- == 0)
-            return (i32)i;
-    }
-    return -1;
+// Append one resolution, ignoring a size that is already listed.
+static void advertised_resolution_add(AdvertisedResolution* list, i32* count, i32 width,
+                                      i32 height, i32 refresh, i32 bpp) {
+    for (i32 i = 0; i < *count; ++i)
+        if (list[i].width == width && list[i].height == height)
+            return;
+    if (*count >= kMaxAdvertisedResolutions)
+        return;
+    list[*count] = {width, height, refresh, bpp};
+    ++*count;
 }
 
-static i32 feasible_resolution_count(i32 max_w, i32 max_h) {
+// Build the advertised mode list: the real display modes followed by the
+// feasible fallbacks, deduplicated by size and sorted largest area first.
+// Must run on the main thread.
+static i32 collect_advertised_resolutions(AdvertisedResolution* list) {
     i32 count = 0;
+    // Real modes first: on a size collision they win and keep their own refresh.
+    int mode_count = 0;
+    SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(g_primary_display, &mode_count);
+    if (modes) {
+        for (int i = 0; i < mode_count; ++i) {
+            const SDL_DisplayMode* mode = modes[i];
+            if (!mode)
+                continue;
+            i32 refresh = mode->refresh_rate > 0.0f ? (i32)(mode->refresh_rate + 0.5f) : 60;
+            advertised_resolution_add(list, &count, mode->w, mode->h, refresh, 32);
+        }
+        SDL_free(modes); // one allocation for the whole array
+    }
+    i32 current_refresh = 60;
+    if (const SDL_DisplayMode* current = SDL_GetCurrentDisplayMode(g_primary_display))
+        if (current->refresh_rate > 0.0f)
+            current_refresh = (i32)(current->refresh_rate + 0.5f);
+    i32 max_w = ui_bridge_display_width();
+    i32 max_h = ui_bridge_display_height();
     for (const FeasibleResolution& r : kFeasibleResolutions)
         if (feasible_resolution_fits(r, max_w, max_h))
-            ++count;
+            advertised_resolution_add(list, &count, r.w, r.h, current_refresh, 32);
+    for (i32 i = 1; i < count; ++i) {
+        AdvertisedResolution item = list[i];
+        i32 j = i;
+        while (j > 0 && list[j - 1].width * list[j - 1].height < item.width * item.height) {
+            list[j] = list[j - 1];
+            --j;
+        }
+        list[j] = item;
+    }
     return count;
 }
 #endif
@@ -508,7 +551,8 @@ static void* ui_display_mode_count_main(void* p) {
     if (!ui_bridge_ensure_sdl())
         return nullptr;
 #if MEW4G_FEASIBLE_RESOLUTIONS
-    *out = feasible_resolution_count(ui_bridge_display_width(), ui_bridge_display_height());
+    AdvertisedResolution list[kMaxAdvertisedResolutions];
+    *out = collect_advertised_resolutions(list);
     return nullptr;
 #else
     int count = 0;
@@ -545,18 +589,14 @@ static void* ui_display_mode_main(void* p) {
     if (!ui_bridge_ensure_sdl() || call->index < 0)
         return nullptr;
 #if MEW4G_FEASIBLE_RESOLUTIONS
-    i32 index = feasible_resolution_index(call->index, ui_bridge_display_width(),
-                                           ui_bridge_display_height());
-    if (index < 0)
+    AdvertisedResolution list[kMaxAdvertisedResolutions];
+    i32 count = collect_advertised_resolutions(list);
+    if (call->index >= count)
         return nullptr;
-    i32 refresh = 60;
-    if (const SDL_DisplayMode* dm = SDL_GetCurrentDisplayMode(g_primary_display))
-        if (dm->refresh_rate > 0.0f)
-            refresh = (i32)(dm->refresh_rate + 0.5f);
-    call->width = kFeasibleResolutions[index].w;
-    call->height = kFeasibleResolutions[index].h;
-    call->refresh = refresh;
-    call->bpp = 32;
+    call->width = list[call->index].width;
+    call->height = list[call->index].height;
+    call->refresh = list[call->index].refresh;
+    call->bpp = list[call->index].bpp;
     call->result = true;
 #else
     int count = 0;

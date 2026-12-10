@@ -24,7 +24,7 @@
 // MEW4G_PE_PATH, and an absolute path is used as-is. The executable's
 // directory below C:\gamedir becomes the guest's initial current directory,
 // matching a Windows launch; the mount root stays the whole game tree.
-#define MEW4G_EXE "game.exe"
+#define MEW4G_EXE "Blur.exe"
 
 // Reserve less guest address space so DXVK and its driver have room for assets.
 #define MEW4G_ARENA_SIZE 0x60000000u
@@ -81,10 +81,11 @@
 // present through the SDL window, and to software/GDI windows.
 #define MEW4G_FULLSCREEN_SCALING MEW4G_FULLSCREEN_SCALING_LETTERBOX
 
-// Advertise a fixed list of common desktop resolutions (4:3, 5:4, 16:9 and
-// 16:10) to the guest instead of the modes SDL reports for the display. Only
-// entries that fit within the current display are exposed, so a game never sees
-// a mode larger than the desktop. Set to 0 to advertise SDL's mode list again.
+// Advertise the modes SDL reports for the display plus a list of common desktop
+// resolutions (4:3, 5:4, 16:9 and 16:10) that some displays omit. The two lists
+// are merged without duplicate sizes. Only fallback entries that fit within the
+// current display are exposed, so a game never sees a mode larger than the
+// desktop. Set to 0 to advertise SDL's mode list only.
 #define MEW4G_FEASIBLE_RESOLUTIONS 1
 
 // ---------------------------------------------------------------------------
