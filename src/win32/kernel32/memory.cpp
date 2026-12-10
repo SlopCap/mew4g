@@ -755,10 +755,12 @@ u32 MEW4GAPI GetSystemWindowsDirectoryW(u16* buf, u32 size) {
     // were loaded from WinSxS. mew4g has no SxS store, and a real path makes
     // them raise R6034 for private-deployment CRTs next to the executable.
     // A zero result makes the CRT skip that check. Keep the real path for
-    // every other caller.
+    // every other caller. vcomp.dll carries a statically linked VC9 CRT and
+    // runs the same check, so it needs the same answer.
     Module* caller = module_find_containing((u32)(uptr)__builtin_return_address(0));
     if (caller && (strcasecmp(caller->name, "msvcr80.dll") == 0 ||
-                   strcasecmp(caller->name, "msvcr90.dll") == 0)) {
+                   strcasecmp(caller->name, "msvcr90.dll") == 0 ||
+                   strcasecmp(caller->name, "vcomp.dll") == 0)) {
         teb_set_last_error(0);
         return 0;
     }
