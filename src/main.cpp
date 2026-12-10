@@ -7,6 +7,7 @@
 #include "core/time.h"
 #include "module/module.h"
 #include "generated/mew4g_exports.h"
+#include "loader/asi_loader.h"
 #include "pe/loader.h"
 #include "pe/resource.h"
 #include "win32/kernel32.h"
@@ -616,6 +617,10 @@ int main(int argc, char** argv) {
     loader_add_search_dir(".");
     if (game_dir)
         loader_add_search_dir(game_dir);
+
+    // ASI plugins are scanned below the game root and the executable's
+    // directory on the first load of a configured trigger DLL.
+    asi_loader_init(game_dir, exe_dir);
 
     msvcrt_init_fallback(exe_dir);
 #ifndef MEW4G_NO_STEAM

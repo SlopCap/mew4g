@@ -5,6 +5,7 @@
 #include "core/guest_thread.h"
 #include "core/log.h"
 #include "core/teb.h"
+#include "loader/asi_loader.h"
 #include "vfs/vfs.h"
 #include "win32/kernel32.h"
 
@@ -139,8 +140,10 @@ static void release_modules(Module** deps, u32 count, int depth);
 // that reference, or adds one itself for an ownerless lookup.
 static Module* find_or_load_module(const char* name) {
     Module* m = module_find(name);
-    if (m)
+    if (m) {
+        asi_loader_notify_loaded(m->name);
         return m;
+    }
     if (g_import_depth > 64) {
         LOG_ERROR("loader: import recursion too deep at %s", name);
         return nullptr;
@@ -148,6 +151,8 @@ static Module* find_or_load_module(const char* name) {
     g_import_depth++;
     m = load_library_with_fallback(name, false, false);
     g_import_depth--;
+    if (m)
+        asi_loader_notify_loaded(m->name);
     return m;
 }
 
@@ -904,6 +909,7 @@ Module* loader_load_exe(const char* path) {
         PEB* peb = teb_peb();
         if (peb)
             peb->image_base_address = m->base;
+        asi_loader_process_ready();
     }
     return m;
 }
@@ -1173,6 +1179,8 @@ Module* loader_load_library(const char* name) {
     loader_lock();
     Module* m = load_library_with_fallback(name, false, true);
     loader_unlock();
+    if (m)
+        asi_loader_notify_loaded(m->name);
     return m;
 }
 
@@ -1180,6 +1188,8 @@ Module* loader_load_library_exact(const char* name) {
     loader_lock();
     Module* m = load_library_internal(name, false, true, true);
     loader_unlock();
+    if (m)
+        asi_loader_notify_loaded(m->name);
     return m;
 }
 
@@ -1190,6 +1200,8 @@ Module* loader_load_library_ex(const char* name, u32 flags) {
     loader_lock();
     Module* m = load_library_with_fallback(name, data_only, true);
     loader_unlock();
+    if (m && !data_only)
+        asi_loader_notify_loaded(m->name);
     return m;
 }
 
@@ -1200,6 +1212,8 @@ void* loader_get_proc(const char* module_name, const char* name, u16 ordinal) {
         m = load_library_with_fallback(module_name, false, true);
     void* fn = m ? resolve_export(m, name, ordinal, 0, nullptr) : nullptr;
     loader_unlock();
+    if (m)
+        asi_loader_notify_loaded(m->name);
     return fn;
 }
 

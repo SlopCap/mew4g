@@ -254,6 +254,7 @@ set(SOURCES
     src/pe/image.cpp
     src/pe/loader.cpp
     src/pe/resource.cpp
+    src/loader/asi_loader.cpp
     src/module/module.cpp
     src/module/stubs.cpp
     src/generated/mew4g_exports.cpp

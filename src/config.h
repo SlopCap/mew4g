@@ -110,6 +110,23 @@
 // Syntax: "d3d9", "d3d9=native", "d3d9=builtin".
 #define MEW4G_DLL_OVERRIDES ""
 
+// Built-in ASI loader, equivalent to dropping an Ultimate-ASI-Loader proxy DLL
+// next to the game. .asi plugins are loaded from each scan root (the game root
+// and the executable's directory) and from its scripts, plugins and update
+// subfolders, one level of subfolders deep, in alphabetical order. Each plugin
+// loads with the current directory set to its folder and receives an
+// InitializeASI call when it exports one. Set to 0 to disable.
+#define MEW4G_ASI_LOADER 0
+
+// Comma/semicolon separated DLL names that start the ASI scan when the guest
+// loads one of them. This replaces the proxy DLL of a Windows ASI loader setup:
+// games differ in which DLL they load first (d3d9, dinput8, version, winmm,
+// dsound, ...), so name the one this game uses. In mew4g's builtins this is the
+// moment the game first references that DLL, i.e. the equivalent of the proxy
+// DLL's DllMain. "*" (or "exe") loads the plugins right after the executable
+// instead, for games that never load a proxy DLL.
+#define MEW4G_ASI_TRIGGER_DLLS "d3d9"
+
 // Expose SDL gamepads as a virtual gamepad/joystick.
 #define MEW4G_VIRTUAL_GAMEPAD 0
 

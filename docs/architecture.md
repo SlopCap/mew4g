@@ -547,6 +547,18 @@ MEW4G_FORCE_VK=1 mew4g      # force DXVK/Vulkan
 With `MEW4G_DLL_OVERRIDES "d3d9"` in `src/config.h`, mew4g leaves `d3d9.dll`
 to the DLL next to the executable.
 
+`MEW4G_ASI_LOADER` in `src/config.h` builds the equivalent of an
+Ultimate-ASI-Loader proxy into the runtime: on the first load of one of the DLLs
+named in `MEW4G_ASI_TRIGGER_DLLS` (for example `d3d9`, `dinput8` or `version`),
+`src/loader/asi_loader.cpp` scans the game root and the executable's directory
+for `.asi` plugins, in the root and in its `scripts`, `plugins` and `update`
+subfolders, one level of subfolders deep and alphabetically within each folder.
+Each plugin loads with the current directory set to its folder and gets an
+`InitializeASI` call when it exports one. `"*"` in the trigger list loads the
+plugins right after the executable instead, for games that never reference a
+proxy DLL. A plugin is loaded at most once, and the scan does not run when
+`MEW4G_ASI_LOADER` is 0.
+
 WineD3D's path touches a number of Win32 contracts that DXVK does not, all of
 which the runtime now provides:
 
