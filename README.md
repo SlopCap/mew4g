@@ -20,7 +20,7 @@ Detailed design notes live in [`docs/architecture.md`](docs/architecture.md).
 
 ## Build
 
-The toolchain must produce 32-bit binaries. On this machine the GCC 16
+The toolchain must produce 32-bit binaries. On my machine the GCC 16
 multilib C++ headers are missing, so use `gcc-14`/`g++-14`:
 
 ```sh
