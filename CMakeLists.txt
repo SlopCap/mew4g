@@ -129,14 +129,6 @@ endif()
 set(MEW4G_FFMPEG_EXTRA_DECODERS "" CACHE STRING
     "Additional FFmpeg decoders to enable (comma-separated, e.g. msmpeg4v3)")
 
-set(MEW4G_DXVK_SHADER_COMPILATION "dyasync" CACHE STRING
-    "DXVK shader compilation method: dyasync, async or none")
-set_property(CACHE MEW4G_DXVK_SHADER_COMPILATION PROPERTY STRINGS dyasync async none)
-if(NOT MEW4G_DXVK_SHADER_COMPILATION MATCHES "^(dyasync|async|none)$")
-    message(FATAL_ERROR
-        "MEW4G_DXVK_SHADER_COMPILATION must be dyasync, async or none (got '${MEW4G_DXVK_SHADER_COMPILATION}')")
-endif()
-
 if((MEW4G_ENABLE_DXVK_D3D8 OR MEW4G_ENABLE_DXVK_DDRAW) AND NOT MEW4G_ENABLE_DXVK_D3D9)
     message(FATAL_ERROR "DXVK's D3D8 and DirectDraw layers require MEW4G_ENABLE_DXVK_D3D9")
 endif()
@@ -706,8 +698,6 @@ if(MEW4G_ENABLE_LEGACY_DX AND MEW4G_ENABLE_DXVK_DDRAW)
     list(APPEND SOURCES src/win32/ddraw_native.cpp)
     list(APPEND MEW4G_CONFIG_DEFS MEW4G_LEGACY_DX)
 endif()
-list(APPEND MEW4G_CONFIG_DEFS
-    "MEW4G_DXVK_SHADER_COMPILATION=\"${MEW4G_DXVK_SHADER_COMPILATION}\"")
 
 set(MEW4G_AUDIO_LIBS)
 if(MEW4G_ENABLE_WMV OR MEW4G_ENABLE_AVIFILE)

@@ -50,6 +50,13 @@ dxvk_include_path = include_directories(dxvk_include_dirs)
 add_project_arguments(cpp.get_supported_arguments(compiler_args), language : 'cpp')
 add_project_arguments(cc.get_supported_arguments(compiler_args), language : 'c')
 
+# mew4g selects the shader compilation method at build time. DXVK reads it as
+# its user configuration, without using DXVK_CONFIG or the environment.
+add_project_arguments(
+  '-DMEW4G_DXVK_SHADER_COMPILATION="' +
+    get_option('mew4g_shader_compilation') + '"',
+  language : 'cpp')
+
 # In mew4g's static-musl build the SDL entry points come from the runtime's
 # generated wrappers; the normal build links SDL as usual.
 lib_sdl3 = get_option('mew4g_static') ? [] : cpp.find_library('SDL3')

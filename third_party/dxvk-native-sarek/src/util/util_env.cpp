@@ -18,9 +18,8 @@ namespace dxvk::env {
 
   std::string getEnvVar(const char* name) {
     // mew4g sets these two paths to its resolved userfiles prefix before
-    // DXVK starts, and seeds the shader compilation method from its
-    // build-time configuration (DxvkPipelineManager reads it directly, so it
-    // has to pass the filter below). Other DXVK options remain build-time
+    // DXVK starts. An explicitly set shader compilation method still overrides
+    // the build-time default. Other DXVK options remain build-time
     // configuration.
     if (std::strcmp(name, "DXVK_LOG_PATH") &&
         std::strcmp(name, "DXVK_STATE_CACHE_PATH") &&

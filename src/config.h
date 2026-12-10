@@ -201,11 +201,6 @@ inline constexpr Mew4gConfiguredExe mew4g_configured_gl_exe{MEW4G_GL_FALLBACK_EX
 // embedded helper was compiled in.
 #define MEW4G_STATIC_DLOPEN_STUB ""
 
-// DXVK logs and shader caches are stored in the resolved userfiles prefix.
-
-// DXVK shader compilation method: "dyasync", "async" or "none". The CMake
-// variable MEW4G_DXVK_SHADER_COMPILATION normally sets this; the value below
-// is only the fallback for builds that do not define it.
-#ifndef MEW4G_DXVK_SHADER_COMPILATION
+// DXVK shader compilation method: "dyasync", "async" or "none". The DXVK
+// build reads this value directly from this header.
 #define MEW4G_DXVK_SHADER_COMPILATION "dyasync"
-#endif

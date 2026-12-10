@@ -2436,8 +2436,15 @@ namespace dxvk {
     // mew4g does not expose DXVK's on-disk configuration to the guest: no
     // dxvk.conf is read from the game directory or anywhere else. The only
     // options in effect are the built-in per-game defaults from getAppConfig()
-    // and the compile-time configuration in src/config.h.
-    return Config();
+    // and the compile-time configuration from mew4g's build options.
+    Config config;
+
+#ifdef MEW4G_DXVK_SHADER_COMPILATION
+    config.setOption("dxvk.shaderCompilationMethod",
+                     MEW4G_DXVK_SHADER_COMPILATION);
+#endif
+
+    return config;
   }
 
 

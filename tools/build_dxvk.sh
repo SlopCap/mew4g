@@ -27,6 +27,19 @@ DXVK_D3D11=$(on MEW4G_ENABLE_DXVK_D3D11)
 DXVK_D3D9=$(on MEW4G_ENABLE_DXVK_D3D9)
 DXVK_D3D8=$(on MEW4G_ENABLE_DXVK_D3D8)
 DXVK_DDRAW=$(on MEW4G_ENABLE_DXVK_DDRAW)
+DXVK_SHADER_COMPILATION=$(sed -n \
+    's/^[[:space:]]*#define[[:space:]][[:space:]]*MEW4G_DXVK_SHADER_COMPILATION[[:space:]][[:space:]]*"\([^"]*\)".*/\1/p' \
+    "$ROOT/src/config.h" | head -n 1)
+if [ -z "$DXVK_SHADER_COMPILATION" ]; then
+    echo "build_dxvk: MEW4G_DXVK_SHADER_COMPILATION is missing from src/config.h" >&2
+    exit 1
+fi
+case "$DXVK_SHADER_COMPILATION" in
+    dyasync|async|none) ;;
+    *)
+        echo "build_dxvk: MEW4G_DXVK_SHADER_COMPILATION must be dyasync, async or none (got '$DXVK_SHADER_COMPILATION')" >&2
+        exit 1 ;;
+esac
 DXVK_LTO=false
 if [ -n "${MEW4G_ENABLE_LTO:-}" ]; then DXVK_LTO=$(on MEW4G_ENABLE_LTO); fi
 
@@ -75,6 +88,7 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
             -Denable_d3d10=false -Denable_d3d9=$DXVK_D3D9 \
             -Denable_d3d8=$DXVK_D3D8 -Denable_ddraw=$DXVK_DDRAW \
             -Dmew4g_static=true -Ddefault_library=static \
+            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     }
@@ -134,11 +148,13 @@ else
         # explicitly so later reconfigures keep it.
         CFLAGS="$C_FLAGS" CXXFLAGS="$CXX_FLAGS" LDFLAGS='-m32' \
         meson setup build32 -Doptimization=s -Db_lto=$DXVK_LTO $CONFIGURE_ARGS \
+            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     else
         meson setup --reconfigure build32 -Doptimization=s -Db_lto=$DXVK_LTO \
             $CONFIGURE_ARGS \
+            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     fi
