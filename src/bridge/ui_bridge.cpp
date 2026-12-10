@@ -454,17 +454,69 @@ i32 ui_bridge_display_height(void) {
     return __atomic_load_n(&g_height, __ATOMIC_ACQUIRE);
 }
 
+#if MEW4G_FEASIBLE_RESOLUTIONS
+// Common desktop resolutions, largest first. Only the entries that fit within
+// the current display are advertised.
+struct FeasibleResolution {
+    i32 w, h;
+};
+static constexpr FeasibleResolution kFeasibleResolutions[] = {
+    {3840, 2160}, // 4K UHD
+    {2560, 1440}, // 1440p
+    {1920, 1200}, // 16:10
+    {1920, 1080}, // 1080p
+    {1680, 1050}, // 16:10
+    {1600, 900},  // 16:9
+    {1440, 900},  // 16:10
+    {1366, 768},  // 16:9 HD
+    {1280, 1024}, // 5:4
+    {1280, 800},  // 16:10
+    {1280, 720},  // 720p
+    {1024, 768},  // 4:3
+    {800, 600},   // 4:3
+    {640, 480}    // 4:3
+};
+
+static bool feasible_resolution_fits(const FeasibleResolution& r, i32 max_w, i32 max_h) {
+    return r.w <= max_w && r.h <= max_h;
+}
+
+// Table index of the nth advertised resolution, or -1 when out of range.
+static i32 feasible_resolution_index(i32 n, i32 max_w, i32 max_h) {
+    for (u32 i = 0; i < sizeof(kFeasibleResolutions) / sizeof(kFeasibleResolutions[0]); ++i) {
+        if (!feasible_resolution_fits(kFeasibleResolutions[i], max_w, max_h))
+            continue;
+        if (n-- == 0)
+            return (i32)i;
+    }
+    return -1;
+}
+
+static i32 feasible_resolution_count(i32 max_w, i32 max_h) {
+    i32 count = 0;
+    for (const FeasibleResolution& r : kFeasibleResolutions)
+        if (feasible_resolution_fits(r, max_w, max_h))
+            ++count;
+    return count;
+}
+#endif
+
 static void* ui_display_mode_count_main(void* p) {
     ui_bridge_assert_main_thread("ui_bridge_display_mode_count");
     i32* out = (i32*)p;
     *out = 0;
     if (!ui_bridge_ensure_sdl())
         return nullptr;
+#if MEW4G_FEASIBLE_RESOLUTIONS
+    *out = feasible_resolution_count(ui_bridge_display_width(), ui_bridge_display_height());
+    return nullptr;
+#else
     int count = 0;
     SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(g_primary_display, &count);
     SDL_free(modes); // one allocation for the whole array
     *out = count;
     return nullptr;
+#endif
 }
 
 i32 ui_bridge_display_mode_count(void) {
@@ -490,12 +542,27 @@ static void* ui_display_mode_main(void* p) {
     ui_bridge_assert_main_thread("ui_bridge_display_mode");
     UiDisplayModeCall* call = (UiDisplayModeCall*)p;
     call->result = false;
-    if (!ui_bridge_ensure_sdl())
+    if (!ui_bridge_ensure_sdl() || call->index < 0)
         return nullptr;
+#if MEW4G_FEASIBLE_RESOLUTIONS
+    i32 index = feasible_resolution_index(call->index, ui_bridge_display_width(),
+                                           ui_bridge_display_height());
+    if (index < 0)
+        return nullptr;
+    i32 refresh = 60;
+    if (const SDL_DisplayMode* dm = SDL_GetCurrentDisplayMode(g_primary_display))
+        if (dm->refresh_rate > 0.0f)
+            refresh = (i32)(dm->refresh_rate + 0.5f);
+    call->width = kFeasibleResolutions[index].w;
+    call->height = kFeasibleResolutions[index].h;
+    call->refresh = refresh;
+    call->bpp = 32;
+    call->result = true;
+#else
     int count = 0;
     SDL_DisplayMode** modes =
         SDL_GetFullscreenDisplayModes(g_primary_display, &count);
-    if (!modes || call->index < 0 || call->index >= count) {
+    if (!modes || call->index >= count) {
         SDL_free(modes);
         return nullptr;
     }
@@ -508,6 +575,7 @@ static void* ui_display_mode_main(void* p) {
         call->result = true;
     }
     SDL_free(modes);
+#endif
     return call->result ? (void*)1 : nullptr;
 }
 

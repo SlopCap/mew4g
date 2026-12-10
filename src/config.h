@@ -81,6 +81,12 @@
 // present through the SDL window, and to software/GDI windows.
 #define MEW4G_FULLSCREEN_SCALING MEW4G_FULLSCREEN_SCALING_LETTERBOX
 
+// Advertise a fixed list of common desktop resolutions (4:3, 5:4, 16:9 and
+// 16:10) to the guest instead of the modes SDL reports for the display. Only
+// entries that fit within the current display are exposed, so a game never sees
+// a mode larger than the desktop. Set to 0 to advertise SDL's mode list again.
+#define MEW4G_FEASIBLE_RESOLUTIONS 1
+
 // ---------------------------------------------------------------------------
 // Runtime behaviour
 // ---------------------------------------------------------------------------

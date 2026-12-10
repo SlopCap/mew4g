@@ -27,8 +27,11 @@ bool ui_bridge_sdl_ready(void);
 bool ui_bridge_ensure_sdl(void);
 i32 ui_bridge_display_width(void);
 i32 ui_bridge_display_height(void);
-// Native fullscreen display modes, as enumerated by SDL. Index 0 is not
-// guaranteed to be the current mode; use the width/height helpers for that.
+// Advertised fullscreen display modes: the fixed feasible-resolution list from
+// config.h when MEW4G_FEASIBLE_RESOLUTIONS is set, otherwise the modes SDL
+// reports. Only entries that fit within the current display are exposed. Index
+// 0 is not guaranteed to be the current mode; use the width/height helpers for
+// that.
 i32 ui_bridge_display_mode_count(void);
 bool ui_bridge_display_mode(i32 index, i32* width, i32* height, i32* refresh, i32* bpp);
 
