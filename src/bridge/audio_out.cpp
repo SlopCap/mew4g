@@ -10,7 +10,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#include <unistd.h>
 
 static mew4g_mutex_t g_audio_init_lock = MEW4G_MUTEX_INITIALIZER;
 static bool g_audio_inited = false;
@@ -218,7 +217,6 @@ struct OpenStreamMainArgs {
     SDL_AudioStreamCallback callback;
     void* userdata;
     SDL_AudioStream* stream;
-    bool log_failure;
 };
 
 static void* open_audio_stream_main(void* p) {
@@ -227,7 +225,7 @@ static void* open_audio_stream_main(void* p) {
     OpenStreamMainArgs* a = (OpenStreamMainArgs*)p;
     a->stream = SDL_OpenAudioDeviceStream(
         SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, a->spec, a->callback, a->userdata);
-    if (!a->stream && a->log_failure && !g_silent_logged) {
+    if (!a->stream && !g_silent_logged) {
         g_silent_logged = true;
         LOG_INFO("audio: no physical default playback device (%s); using silent stereo device",
                  SDL_GetError());
@@ -235,25 +233,16 @@ static void* open_audio_stream_main(void* p) {
     return nullptr;
 }
 
-// SDL's PulseAudio/PipeWire backends discover playback devices asynchronously:
-// SDL_InitSubSystem(SDL_INIT_AUDIO) returns before the default sink has been
-// registered. Retry briefly so enumeration has time to finish, then fall back
-// to the silent bridge device if no physical default device exists.
+// Open the default playback device once, falling back to the silent bridge
+// device if no physical device is available.
 static SDL_AudioStream* open_default_audio_stream(const SDL_AudioSpec* spec,
                                                   SDL_AudioStreamCallback callback,
                                                   void* userdata) {
     if (!ensure_sdl_audio_init())
         return nullptr;
-    constexpr int kAttempts = 12;
-    for (int attempt = 0; attempt < kAttempts; ++attempt) {
-        OpenStreamMainArgs args = {spec, callback, userdata, nullptr, attempt + 1 == kAttempts};
-        audio_run_main(open_audio_stream_main, &args);
-        if (args.stream)
-            return args.stream;
-        if (attempt + 1 < kAttempts)
-            usleep(25000);
-    }
-    return nullptr;
+    OpenStreamMainArgs args = {spec, callback, userdata, nullptr};
+    audio_run_main(open_audio_stream_main, &args);
+    return args.stream;
 }
 
 static void* destroy_stream_main(void* p) {
