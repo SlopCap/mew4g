@@ -3,6 +3,5 @@ build-*/
 # Meson/Ninja output of the vendored DXVK (and any other in-tree build dir).
 third_party/dxvk-native-sarek/build*/
 tests/*/*.exe
-third_party/openal-soft/fmt-11.2.0
 toolchain/
 prefix/
