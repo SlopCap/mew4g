@@ -2128,3 +2128,23 @@ bool ui_bridge_load_image_argb(const char* host_path, u32** pixels_out,
     *height_out = h;
     return true;
 }
+
+bool ui_bridge_save_image_argb(const char* host_path, const u32* pixels,
+                               u32 width, u32 height, bool png) {
+    if (!host_path || !pixels || !width || !height)
+        return false;
+    SDL_Surface* surface =
+        SDL_CreateSurface((int)width, (int)height, SDL_PIXELFORMAT_ARGB8888);
+    if (!surface)
+        return false;
+    const u8* src = (const u8*)pixels;
+    u8* dst = (u8*)surface->pixels;
+    usize row_bytes = (usize)width * sizeof(u32);
+    for (u32 y = 0; y < height; y++)
+        memcpy(dst + (usize)y * (usize)surface->pitch, src + (usize)y * row_bytes,
+               row_bytes);
+    bool ok = png ? SDL_SavePNG(surface, host_path)
+                  : SDL_SaveBMP(surface, host_path);
+    SDL_DestroySurface(surface);
+    return ok;
+}

@@ -368,6 +368,7 @@ set(SOURCES
     src/win32/setupapi.cpp
     src/win32/powrprof.cpp
     src/win32/sensapi.cpp
+    src/win32/wtsapi32.cpp
     src/win32/secur32.cpp
 )
 

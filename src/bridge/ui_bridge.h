@@ -148,3 +148,6 @@ void ui_bridge_set_mouse_rect(void* sdl_window, i32 left, i32 top,
 // Decode a host PNG or BMP image into a malloc'd ARGB8888 pixel buffer.
 bool ui_bridge_load_image_argb(const char* host_path, u32** pixels_out,
                                u32* width_out, u32* height_out);
+// Encode a tightly packed ARGB8888 pixel buffer into a host PNG or BMP file.
+bool ui_bridge_save_image_argb(const char* host_path, const u32* pixels,
+                               u32 width, u32 height, bool png);
