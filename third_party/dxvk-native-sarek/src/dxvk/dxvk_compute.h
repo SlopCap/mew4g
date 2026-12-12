@@ -131,7 +131,7 @@ namespace dxvk {
      * and stores the result for future use.
      * \param [in] state Pipeline state
      */
-    void compilePipeline(
+    bool compilePipeline(
       const DxvkComputePipelineStateInfo& state);
     
   private:

@@ -222,3 +222,7 @@ inline constexpr Mew4gConfiguredExe mew4g_configured_gl_exe{MEW4G_GL_FALLBACK_EX
 // DXVK shader compilation method: "dyasync", "async" or "none". The DXVK
 // build reads this value directly from this header.
 #define MEW4G_DXVK_SHADER_COMPILATION "dyasync"
+
+// Capture successfully compiled Vulkan pipelines to mew4g-pso.bin in the
+// startup directory. Disable after recording and rebuild to ship the capture.
+#define MEW4G_DXVK_PSO_CAPTURE 0

@@ -101,6 +101,29 @@ Graphics:
 The DXVK shader compilation method is set in `src/config.h`
 (`MEW4G_DXVK_SHADER_COMPILATION`).
 
+### Capturing Vulkan pipelines
+
+Set `MEW4G_DXVK_PSO_CAPTURE` to `1` in `src/config.h` and rebuild. Play the
+scenes and use the graphics settings you want to capture; successfully compiled
+pipelines are appended to `mew4g-pso.bin` in the startup working directory.
+Capture has runtime overhead. Delete or move an old capture before recording a
+fresh one; successive runs otherwise append to it. Exit cleanly and keep the file
+until the build finishes.
+
+Set the capture flag back to `0`, then configure with
+`-DMEW4G_DXVK_PSO_FILE=/absolute/path/to/mew4g-pso.bin` and rebuild. Clear the
+CMake option to omit the baked capture. On each Vulkan device creation, matching
+captured pipelines are compiled before the device is returned to the game.
+This is independent of the selected shader compilation method; uncaptured
+pipelines still use that method. Capture does not apply to the OpenGL fallback.
+
+Captures are tied to the capture GPU, driver, and compatible DXVK build; other
+GPUs or drivers skip them and fall back to normal compilation. Warmup can add
+substantial startup time and memory use. Capture more gameplay and settings to
+improve coverage, but missing or unsupported pipelines can still cause artifacts
+or stutters. Capture files contain translated game shaders; check your rights
+before distributing them.
+
 Other:
 
 | Option | Default | Description |

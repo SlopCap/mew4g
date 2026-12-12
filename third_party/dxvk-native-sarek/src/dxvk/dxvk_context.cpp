@@ -5294,10 +5294,13 @@ namespace dxvk {
     const DxvkGraphicsPipelineShaders&  shaders) {
     auto idx = shaders.hash() % m_gpLookupCache.size();
 
-    if (unlikely(!m_gpLookupCache[idx] || !shaders.eq(m_gpLookupCache[idx]->shaders())))
-      m_gpLookupCache[idx] = m_common->pipelineManager().createGraphicsPipeline(shaders);
+    auto& entry = m_gpLookupCache[idx];
+    if (unlikely(!entry.pipeline || !shaders.eq(entry.shaders))) {
+      entry.shaders = shaders;
+      entry.pipeline = m_common->pipelineManager().createGraphicsPipeline(shaders);
+    }
 
-    return m_gpLookupCache[idx];
+    return entry.pipeline;
   }
 
 
@@ -5305,10 +5308,13 @@ namespace dxvk {
     const DxvkComputePipelineShaders&   shaders) {
     auto idx = shaders.hash() % m_cpLookupCache.size();
 
-    if (unlikely(!m_cpLookupCache[idx] || !shaders.eq(m_cpLookupCache[idx]->shaders())))
-      m_cpLookupCache[idx] = m_common->pipelineManager().createComputePipeline(shaders);
+    auto& entry = m_cpLookupCache[idx];
+    if (unlikely(!entry.pipeline || !shaders.eq(entry.shaders))) {
+      entry.shaders = shaders;
+      entry.pipeline = m_common->pipelineManager().createComputePipeline(shaders);
+    }
 
-    return m_cpLookupCache[idx];
+    return entry.pipeline;
   }
 
 

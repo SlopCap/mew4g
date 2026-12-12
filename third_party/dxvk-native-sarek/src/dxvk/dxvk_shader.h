@@ -148,6 +148,10 @@ namespace dxvk {
      * \param [in] outputStream Stream to write to 
      */
     void dump(std::ostream& outputStream) const;
+
+    // Versioned, pointer-free capture payload used by mew4g's PSO warmup.
+    std::string captureData() const;
+    static Rc<DxvkShader> fromCaptureData(const std::string& data);
     
     /**
      * \brief Sets the shader key

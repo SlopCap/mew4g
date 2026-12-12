@@ -43,25 +43,34 @@ namespace dxvk {
       if (!instance) {
         instance = this->createInstance(state);
         this->writePipelineStateToCache(state);
+        if (instance != nullptr)
+          m_pipeMgr->captureCompute(m_shaders, state);
       }
     }
 
-    return instance->pipeline();
+    return instance != nullptr ? instance->pipeline() : VK_NULL_HANDLE;
   }
 
 
-  void DxvkComputePipeline::compilePipeline(
+  bool DxvkComputePipeline::compilePipeline(
     const DxvkComputePipelineStateInfo& state) {
     std::lock_guard<dxvk::mutex> lock(m_mutex);
 
-    if (!this->findInstance(state))
-      this->createInstance(state);
+    auto* instance = this->findInstance(state);
+    if (!instance) {
+      instance = this->createInstance(state);
+      if (instance != nullptr)
+        m_pipeMgr->captureCompute(m_shaders, state);
+    }
+    return instance != nullptr;
   }
   
   
   DxvkComputePipelineInstance* DxvkComputePipeline::createInstance(
     const DxvkComputePipelineStateInfo& state) {
     VkPipeline newPipelineHandle = this->createPipeline(state);
+    if (newPipelineHandle == VK_NULL_HANDLE)
+      return nullptr;
 
     m_pipeMgr->m_numComputePipelines += 1;
     return &(*m_pipelines.emplace(state, newPipelineHandle));

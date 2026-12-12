@@ -50,11 +50,18 @@ dxvk_include_path = include_directories(dxvk_include_dirs)
 add_project_arguments(cpp.get_supported_arguments(compiler_args), language : 'cpp')
 add_project_arguments(cc.get_supported_arguments(compiler_args), language : 'c')
 
+# Fingerprint the DXVK sources, not the selected compilation mode, so recipes
+# cannot be replayed against a changed implementation.
+mew4g_pso_revision = run_command('sh', '-c',
+  'find src include -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d " " -f 1',
+  check : true).stdout().strip()
+
 # mew4g selects the shader compilation method at build time. DXVK reads it as
 # its user configuration, without using DXVK_CONFIG or the environment.
 add_project_arguments(
   '-DMEW4G_DXVK_SHADER_COMPILATION="' +
     get_option('mew4g_shader_compilation') + '"',
+  '-DMEW4G_PSO_REVISION="' + mew4g_pso_revision + '"',
   language : 'cpp')
 
 # In mew4g's static-musl build the SDL entry points come from the runtime's

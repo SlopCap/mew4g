@@ -1,6 +1,7 @@
 #pragma once
 
 #include <mutex>
+#include <memory>
 #include <unordered_map>
 
 #include "dxvk_compute.h"
@@ -15,6 +16,7 @@ namespace dxvk {
   class DxvkAsyncCompiler;
   class DxvkPipelineCompiler;
   class DxvkStateCache;
+  class Mew4gPsoCapture;
 
   /**
    * \brief Shader compilation method
@@ -101,6 +103,12 @@ namespace dxvk {
     void registerShader(
       const Rc<DxvkShader>& shader);
 
+    void warmEmbeddedPipelines();
+    void captureGraphics(const DxvkGraphicsPipelineShaders& shaders,
+      const DxvkGraphicsPipelineStateInfo& state, const DxvkRenderPassFormat& format);
+    void captureCompute(const DxvkComputePipelineShaders& shaders,
+      const DxvkComputePipelineStateInfo& state);
+
     /**
      * \brief Retrieves total pipeline count
      * \returns Number of compute/graphics pipelines
@@ -129,8 +137,13 @@ namespace dxvk {
   private:
 
     DxvkDevice*               m_device = nullptr;
+    DxvkRenderPassPool*        m_passManager = nullptr;
+    std::unordered_multimap<DxvkShaderKey, Rc<DxvkShader>, DxvkHash, DxvkEq> m_warmShaders;
+    // Retain both objects: pointer keys must not be reused after shader deletion.
+    std::unordered_map<const DxvkShader*, std::pair<Rc<DxvkShader>, Rc<DxvkShader>>> m_shaderAliases;
     Rc<DxvkPipelineCache>     m_cache;
     Rc<DxvkStateCache>        m_stateCache;
+    std::unique_ptr<Mew4gPsoCapture> m_psoCapture;
 
     DxvkShaderCompileMethod   m_compileMethod = DxvkShaderCompileMethod::None;
 
@@ -151,6 +164,8 @@ namespace dxvk {
       DxvkGraphicsPipelineShaders,
       DxvkGraphicsPipeline,
       DxvkHash, DxvkEq> m_graphicsPipelines;
+
+    Rc<DxvkShader> resolveShader(const Rc<DxvkShader>& shader) const;
 
     DxvkComputePipeline* findOrCreateComputePipeline(
       const DxvkComputePipelineShaders& shaders);

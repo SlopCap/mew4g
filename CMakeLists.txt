@@ -108,6 +108,7 @@ foreach(_lang C CXX)
     endforeach()
 endforeach()
 
+set(MEW4G_DXVK_PSO_FILE "" CACHE FILEPATH "PSO capture file to embed for Vulkan startup warmup")
 option(MEW4G_DISABLE_DXVK "Disable DXVK and use the WineD3D/OpenGL backend" OFF)
 option(MEW4G_ENABLE_DXVK_DXGI "Build DXVK's DXGI layer" ON)
 option(MEW4G_ENABLE_DXVK_D3D11 "Build DXVK's D3D11 (and D3D10) layer" ON)
@@ -960,6 +961,25 @@ endif()
 target_compile_definitions(mew4g PRIVATE MEW4G_HAS_EMBEDDED_FONT)
 target_include_directories(mew4g PRIVATE "${MEW4G_FONT_GEN_DIR}")
 add_dependencies(mew4g mew4g_embedded_font)
+
+if(MEW4G_DXVK_PSO_FILE)
+    if(MEW4G_DISABLE_DXVK)
+        message(FATAL_ERROR "MEW4G_DXVK_PSO_FILE requires DXVK")
+    endif()
+    get_filename_component(_mew4g_pso_file "${MEW4G_DXVK_PSO_FILE}" ABSOLUTE BASE_DIR "${CMAKE_SOURCE_DIR}")
+    if(NOT EXISTS "${_mew4g_pso_file}" OR IS_DIRECTORY "${_mew4g_pso_file}")
+        message(FATAL_ERROR "PSO capture file not found: ${_mew4g_pso_file}")
+    endif()
+    set(_mew4g_pso_header "${CMAKE_BINARY_DIR}/generated/embedded_pso.h")
+    add_custom_command(OUTPUT "${_mew4g_pso_header}"
+        COMMAND "${MEW4G_PYTHON3}" "${CMAKE_SOURCE_DIR}/tools/embed_binary.py"
+            "${_mew4g_pso_file}" "${_mew4g_pso_header}" mew4g_embedded_pso
+        DEPENDS "${_mew4g_pso_file}" "${CMAKE_SOURCE_DIR}/tools/embed_binary.py"
+        COMMENT "Embedding DXVK PSO capture")
+    add_custom_target(mew4g_embedded_pso DEPENDS "${_mew4g_pso_header}")
+    add_dependencies(mew4g mew4g_embedded_pso)
+    target_compile_definitions(mew4g PRIVATE MEW4G_HAS_EMBEDDED_PSO)
+endif()
 
 enable_testing()
 

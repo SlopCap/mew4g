@@ -82,6 +82,13 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 #include "vfs/vfs.h"
 #include "config.h"
 
+#ifdef MEW4G_HAS_EMBEDDED_PSO
+#include "embedded_pso.h"
+#endif
+#ifndef MEW4G_DISABLE_DXVK
+extern "C" void mew4g_dxvk_pso_configure(const void*, size_t, const char*);
+#endif
+
 #include <SDL3/SDL.h>
 
 #ifndef MEW4G_GIT_HASH
@@ -456,6 +463,25 @@ int main(int argc, char** argv) {
         return 1;
     }
     LOG_INFO("prefix: %s", prefix_path);
+
+#ifndef MEW4G_DISABLE_DXVK
+    const void* pso_data = nullptr;
+    size_t pso_size = 0;
+#ifdef MEW4G_HAS_EMBEDDED_PSO
+    pso_data = mew4g_embedded_pso;
+    pso_size = mew4g_embedded_pso_len;
+#endif
+    char pso_capture_path[PATH_MAX] = {};
+#if MEW4G_DXVK_PSO_CAPTURE
+    int pso_path_len = snprintf(pso_capture_path, sizeof(pso_capture_path),
+                                "%s/mew4g-pso.bin", startup_cwd);
+    if (pso_path_len < 0 || (size_t)pso_path_len >= sizeof(pso_capture_path)) {
+        LOG_ERROR("PSO capture: startup path is too long");
+        return 1;
+    }
+#endif
+    mew4g_dxvk_pso_configure(pso_data, pso_size, pso_capture_path);
+#endif
 
     // Must run before d3d_init() registers the built-in D3D modules: the
     // OpenGL fallback makes the loader pick the WineD3D d3d9.dll instead.

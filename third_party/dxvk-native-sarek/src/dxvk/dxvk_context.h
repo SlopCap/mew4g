@@ -1087,8 +1087,16 @@ namespace dxvk {
     std::vector<DxvkDeferredClear> m_deferredClears;
 
     std::array<DxvkShaderResourceSlot, MaxNumResourceSlots>  m_rc;
-    std::array<DxvkGraphicsPipeline*, 4096> m_gpLookupCache = { };
-    std::array<DxvkComputePipeline*,   256> m_cpLookupCache = { };
+    struct GraphicsLookupEntry {
+      DxvkGraphicsPipelineShaders shaders;
+      DxvkGraphicsPipeline* pipeline = nullptr;
+    };
+    struct ComputeLookupEntry {
+      DxvkComputePipelineShaders shaders;
+      DxvkComputePipeline* pipeline = nullptr;
+    };
+    std::array<GraphicsLookupEntry, 4096> m_gpLookupCache = { };
+    std::array<ComputeLookupEntry,   256> m_cpLookupCache = { };
     std::array<Rc<DxvkFramebuffer>,    512> m_framebufferCache = { };
 
     void blitImageFb(

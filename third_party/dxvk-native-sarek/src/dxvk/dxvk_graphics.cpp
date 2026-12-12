@@ -137,6 +137,8 @@ namespace dxvk {
     if (instance == nullptr)
       return VK_NULL_HANDLE;
 
+    if (instance->pipeline() != VK_NULL_HANDLE)
+      m_pipeMgr->captureGraphics(m_shaders, state, renderPass->format());
     return instance->pipeline();
   }
 
@@ -165,6 +167,8 @@ namespace dxvk {
       m_queuedSet[qs2].compare_exchange_strong(current, size_t(0),
         std::memory_order_release, std::memory_order_relaxed);
 
+    if (result && instance->pipeline() != VK_NULL_HANDLE)
+      m_pipeMgr->captureGraphics(m_shaders, state, renderPass->format());
     return result;
   }
 
@@ -298,6 +302,8 @@ namespace dxvk {
       return existing;
 
     VkPipeline pipeline = this->createPipeline(state, renderPass);
+    if (pipeline == VK_NULL_HANDLE)
+      return nullptr;
 
     existing = this->findInstanceLockFree(state, renderPass);
     if (existing != nullptr) {

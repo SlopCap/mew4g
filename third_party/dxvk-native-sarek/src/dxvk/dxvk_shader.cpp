@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <unordered_map>
 #include <unordered_set>
+#include <sstream>
 
 namespace dxvk {
   
@@ -122,6 +123,92 @@ namespace dxvk {
       if (ins.opCode() == spv::OpFunction)
         break;
     }
+  }
+
+
+  namespace {
+    struct CapturedShaderHeader {
+      uint32_t version, keyType;
+      Sha1Digest keyHash;
+      uint32_t stage, slotCount, inputMask, outputMask;
+      uint32_t pushOffset, pushSize, uniformSize;
+      int32_t xfbStream;
+      uint32_t xfbStrides[MaxNumXfbBuffers];
+      uint32_t codeWords;
+    };
+  }
+
+  std::string DxvkShader::captureData() const {
+    SpirvCodeBuffer code = m_code.decompress();
+    CapturedShaderHeader h = { };
+    h.version = 1;
+    h.keyType = m_key.type();
+    std::memcpy(h.keyHash.data(), m_key.sha1().digest(), h.keyHash.size());
+    h.stage = m_info.stage;
+    h.slotCount = m_info.resourceSlotCount;
+    h.inputMask = m_info.inputMask;
+    h.outputMask = m_info.outputMask;
+    h.pushOffset = m_info.pushConstOffset;
+    h.pushSize = m_info.pushConstSize;
+    h.uniformSize = m_info.uniformSize;
+    h.xfbStream = m_info.xfbRasterizedStream;
+    std::memcpy(h.xfbStrides, m_info.xfbStrides, sizeof(h.xfbStrides));
+    h.codeWords = code.dwords();
+    std::string data(reinterpret_cast<const char*>(&h), sizeof(h));
+    if (!m_slots.empty())
+      data.append(reinterpret_cast<const char*>(m_slots.data()), m_slots.size() * sizeof(m_slots[0]));
+    if (!m_uniformData.empty())
+      data.append(m_uniformData.data(), m_uniformData.size());
+    data.append(reinterpret_cast<const char*>(code.data()), code.size());
+    return data;
+  }
+
+  Rc<DxvkShader> DxvkShader::fromCaptureData(const std::string& data) {
+    if (data.size() < sizeof(CapturedShaderHeader))
+      return nullptr;
+    CapturedShaderHeader h;
+    std::memcpy(&h, data.data(), sizeof(h));
+    const uint32_t validStages = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT
+      | VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT | VK_SHADER_STAGE_GEOMETRY_BIT
+      | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT;
+    if (h.version != 1 || !h.stage || (h.stage & (h.stage - 1)) || !(h.stage & validStages)
+     || !h.keyType || (h.keyType & (h.keyType - 1)) || !(h.keyType & validStages)
+     || h.slotCount > MaxNumResourceSlots || h.uniformSize > 1024 * 1024
+     || h.codeWords < 5 || h.codeWords > 2 * 1024 * 1024)
+      return nullptr;
+    size_t slotBytes = size_t(h.slotCount) * sizeof(DxvkResourceSlot);
+    size_t expected = sizeof(h) + slotBytes + h.uniformSize + size_t(h.codeWords) * 4;
+    if (data.size() != expected)
+      return nullptr;
+    std::vector<DxvkResourceSlot> slots(h.slotCount);
+    if (slotBytes)
+      std::memcpy(slots.data(), data.data() + sizeof(h), slotBytes);
+    std::vector<uint32_t> words(h.codeWords);
+    std::memcpy(words.data(), data.data() + sizeof(h) + slotBytes + h.uniformSize, words.size() * 4);
+    if (words[0] != spv::MagicNumber)
+      return nullptr;
+    for (size_t i = 5; i < words.size();) {
+      uint32_t count = words[i] >> spv::WordCountShift;
+      if (!count || count > words.size() - i)
+        return nullptr;
+      i += count;
+    }
+    DxvkShaderCreateInfo info = { };
+    info.stage = VkShaderStageFlagBits(h.stage);
+    info.resourceSlotCount = h.slotCount;
+    info.resourceSlots = slots.data();
+    info.inputMask = h.inputMask;
+    info.outputMask = h.outputMask;
+    info.pushConstOffset = h.pushOffset;
+    info.pushConstSize = h.pushSize;
+    info.uniformSize = h.uniformSize;
+    info.uniformData = data.data() + sizeof(h) + slotBytes;
+    info.xfbRasterizedStream = h.xfbStream;
+    std::memcpy(info.xfbStrides, h.xfbStrides, sizeof(info.xfbStrides));
+    SpirvCodeBuffer code(h.codeWords, words.data());
+    Rc<DxvkShader> shader = new DxvkShader(info, std::move(code));
+    shader->setShaderKey(DxvkShaderKey(VkShaderStageFlagBits(h.keyType), Sha1Hash(h.keyHash)));
+    return shader;
   }
 
 
