@@ -8,6 +8,7 @@
 #include "pe/loader.h"
 #include "win32/dinput8.h"
 #include "win32/mmdevice.h"
+#include "win32/xact.h"
 #include "win32/xaudio.h"
 
 #include "win32/advapi_crypto.h"
@@ -857,6 +858,11 @@ i32 MEW4GAPI CoCreateInstance(const GUID* clsid, void* outer, u32 clsctx, const 
     if (!clsid || !out)
         return E_INVALIDARG_;
     *out = nullptr;
+    if (xact_is_clsid(clsid)) {
+        if (outer) return CLASS_E_NOAGGREGATION_;
+        if (!iid) return E_INVALIDARG_;
+        return xact_create(clsid, iid, out);
+    }
     if (memcmp(clsid, &CLSID_XACTEngine32, sizeof(GUID)) == 0) {
         if (outer) return CLASS_E_NOAGGREGATION_;
         if (!iid) return E_INVALIDARG_;
@@ -960,6 +966,8 @@ i32 MEW4GAPI CoCreateInstance(const GUID* clsid, void* outer, u32 clsctx, const 
 // itself (DirectSound, DirectInput, XACT, XAudio, MMDevice and GameExplorer),
 // not just for registry-backed inproc servers.
 static bool co_is_builtin_clsid(const GUID* clsid) {
+    if (xact_is_clsid(clsid))
+        return true;
     if (memcmp(clsid, &CLSID_XACTEngine32, sizeof(GUID)) == 0)
         return true;
 #ifndef MEW4G_NO_DSOAL

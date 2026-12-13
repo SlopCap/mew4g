@@ -305,6 +305,7 @@ set(SOURCES
     src/win32/d3d_bridge.cpp
     src/win32/d3dcompiler_stub.cpp
     src/win32/crt_extras.cpp
+    src/win32/xact.cpp
     src/win32/xaudio.cpp
     src/win32/ole32.cpp
     src/win32/sysinfo.cpp

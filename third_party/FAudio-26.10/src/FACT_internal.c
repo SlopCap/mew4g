@@ -157,13 +157,16 @@ static inline void FACT_INTERNAL_ReadFile(
 	ovlp.Offset = realOffset;
 	if (!pReadFile(io, buf, realLen, NULL, &ovlp))
 	{
-		while (ovlp.Internal == (void*) 0x103) /* STATUS_PENDING */
+		while (	!pGetOverlappedResult(io, &ovlp, &result, 1) &&
+			ovlp.Internal == (void*) 0x103	)
 		{
-			/* Don't actually sleep, just yield the thread */
-			FAudio_sleep(0);
+			FAudio_sleep(1);
 		}
 	}
-	pGetOverlappedResult(io, &ovlp, &result, 1);
+	else
+	{
+		pGetOverlappedResult(io, &ovlp, &result, 1);
+	}
 
 	/* Copy the subregion that we actually care about, if applicable */
 	if (usePacketBuffer)

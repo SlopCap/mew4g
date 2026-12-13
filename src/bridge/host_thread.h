@@ -1,6 +1,11 @@
 #pragma once
 
-#include "core/common.h"
+#include <stdbool.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 // Attach the calling host thread (SDL audio callback thread, thread created by
 // a host library, ...) to the runtime: install a musl TCB the first time and
@@ -21,4 +26,8 @@ bool mew4g_host_thread_attached(void);
 // would point at the musl TCB. This returns a selector that still resolves to
 // the host TCB (an LDT descriptor) in that case.
 unsigned short mew4g_host_sel_fixup(unsigned short host_sel,
-                                    unsigned short musl_sel, u32 host_base);
+                                    unsigned short musl_sel, uint32_t host_base);
+
+#ifdef __cplusplus
+}
+#endif

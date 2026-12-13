@@ -29,8 +29,10 @@
 #include "FAudio_internal.h"
 
 #include "bridge/audio_out.h"
+#include "bridge/host_thread.h"
 
 #include <SDL3/SDL.h>
+#include <stdlib.h>
 
 typedef struct SDLAudioDevice
 {
@@ -313,16 +315,49 @@ uint32_t FAudio_PlatformGetDeviceDetails(
 
 /* Threading */
 
+typedef struct FAudioThreadStart
+{
+	FAudioThreadFunc func;
+	void *data;
+} FAudioThreadStart;
+
+static int SDLCALL FAudio_ThreadTrampoline(void *p)
+{
+	FAudioThreadStart *start;
+	FAudioThreadFunc func;
+	void *data;
+	int ret;
+
+	mew4g_host_thread_enter();
+	start = (FAudioThreadStart*) p;
+	func = start->func;
+	data = start->data;
+	free(start);
+	ret = func(data);
+	mew4g_host_thread_leave();
+	mew4g_host_thread_release();
+	return ret;
+}
+
 FAudioThread FAudio_PlatformCreateThread(
 	FAudioThreadFunc func,
 	const char *name,
 	void* data
 ) {
-	return (FAudioThread) SDL_CreateThread(
-		(SDL_ThreadFunction) func,
-		name,
-		data
-	);
+	FAudioThreadStart *start = (FAudioThreadStart*) malloc(sizeof(FAudioThreadStart));
+	SDL_Thread *thread;
+	if (!start)
+	{
+		return NULL;
+	}
+	start->func = func;
+	start->data = data;
+	thread = SDL_CreateThread(FAudio_ThreadTrampoline, name, start);
+	if (!thread)
+	{
+		free(start);
+	}
+	return (FAudioThread) thread;
 }
 
 void FAudio_PlatformWaitThread(FAudioThread thread, int32_t *retval)

@@ -36,6 +36,16 @@ i32 xaudio_create_apo(const GUID* clsid, void** out) {
     return (i32)0x80004002u; // E_NOINTERFACE
 }
 
+void* xaudio_unwrap_engine(void* com) {
+    (void)com;
+    return nullptr;
+}
+
+void* xaudio_unwrap_voice(void* com) {
+    (void)com;
+    return nullptr;
+}
+
 #else // !MEW4G_NO_FAUDIO
 
 #include "bridge/host_thread.h"
@@ -1822,6 +1832,18 @@ i32 xaudio_create(const GUID* clsid, const GUID* iid, void** out) {
         ((XAudio2Obj*)*out)->performance22 = is22;
     }
     return hr;
+}
+
+void* xaudio_unwrap_engine(void* com) {
+    if (!com)
+        return nullptr;
+    return ((XAudio2Obj*)com)->audio;
+}
+
+void* xaudio_unwrap_voice(void* com) {
+    if (!com)
+        return nullptr;
+    return ((VoiceObj*)com)->voice;
 }
 
 void xaudio_init(void) {
