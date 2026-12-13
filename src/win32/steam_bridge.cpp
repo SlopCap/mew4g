@@ -8,8 +8,10 @@
 #include "config.h"
 #include "win32/steam_bridge.h"
 #include "generated/steam_bridge_generated.h"
+#include "core/fp_state.h"
 #include "core/log.h"
 #include "core/symtab.h"
+#include "core/sync.h"
 #include "module/module.h"
 #include "vfs/vfs.h"
 
@@ -88,8 +90,20 @@ static GetSteamIdFn p_GameServerGetSteamID = nullptr;
 
 static void* g_iface_objects[256] = {};
 static int g_rs_iface_version = 0; // Parsed from steam_interfaces.txt if present
+static int g_client_iface_version = 0;
+static int g_user_iface_version = 0;
+static int g_friends_iface_version = 0;
+static int g_userstats_iface_version = 0;
 static void* (*p_HostSteamRemoteStorage)() = nullptr;
+static void* (*p_HostSteamClient)() = nullptr;
+static void* (*p_HostSteamUser)() = nullptr;
+static void* (*p_HostSteamFriends)() = nullptr;
+static void* (*p_HostSteamUserStats)() = nullptr;
 static void* g_rs012_obj[2] = {};
+static void* g_client015_obj[2] = {};
+static void* g_user017_obj[2] = {};
+static void* g_friends014_obj[2] = {};
+static void* g_userstats011_obj[2] = {};
 
 struct SteamHostGuard {
 #ifdef MEW4G_STATIC_MUSL
@@ -97,6 +111,124 @@ struct SteamHostGuard {
     ~SteamHostGuard() { sdl_host_leave(); }
 #endif
 };
+
+// Reverse guard used when libsteam_api.so invokes a guest callback while %gs
+// points to glibc's TCB: switch back to musl TLS for the guest/runtime call,
+// then restore glibc TLS before returning into libsteam_api.so.
+struct SteamGuestCallbackGuard {
+#ifdef MEW4G_STATIC_MUSL
+    SteamGuestCallbackGuard() { sdl_host_leave(); }
+    ~SteamGuestCallbackGuard() { sdl_host_enter(); }
+#endif
+};
+
+// CCallbackBase layout (12 bytes on both Win32 MSVC and Linux i386 SysV):
+//   0x00: void** vtbl
+//   0x04: u8     m_nCallbackFlags
+//   0x08: i32    m_iCallback
+// Note: MSVC emits overloaded virtuals of the same name in REVERSE declaration
+// order in the vtable, whereas GCC/Itanium ABI emits them in declaration order:
+//   Linux/GCC: [0]=Run(void*), [1]=Run(void*,bool,u64), [2]=GetCallbackSizeBytes()
+//   Win32/MSVC:[0]=Run(void*,bool,u64), [1]=Run(void*), [2]=GetCallbackSizeBytes()
+struct SteamCallbackBase {
+    void** vtbl;
+    u8 flags;
+    i32 callback_id;
+};
+
+struct SteamCallbackProxy {
+    void** vtbl;
+    u8 flags;
+    i32 callback_id;
+    SteamCallbackBase* guest;
+    u64 call_handle; // 0 for RegisterCallback, non-zero for RegisterCallResult
+    SteamCallbackProxy* next;
+};
+
+static mew4g_mutex_t g_cb_lock = MEW4G_MUTEX_INITIALIZER;
+static SteamCallbackProxy* g_cb_proxies = nullptr;
+
+static void proxy_cb_run1(SteamCallbackProxy* self, void* pvParam) {
+    SteamGuestCallbackGuard tls_guard;
+    SteamCallbackBase* guest = self->guest;
+    if (!guest || !guest->vtbl)
+        return;
+    guest->flags = self->flags;
+    guest->callback_id = self->callback_id;
+    using GuestRun1 = void(__attribute__((thiscall))*)(void*, void*);
+    GuestCallFp fp;
+    ((GuestRun1)guest->vtbl[1])(guest, pvParam);
+}
+
+static void proxy_cb_run3(SteamCallbackProxy* self, void* pvParam, bool bIOFailure,
+                          u64 hSteamAPICall) {
+    SteamGuestCallbackGuard tls_guard;
+    SteamCallbackBase* guest = self->guest;
+    if (!guest || !guest->vtbl)
+        return;
+    guest->flags = self->flags;
+    guest->callback_id = self->callback_id;
+    using GuestRun3 = void(__attribute__((thiscall))*)(void*, void*, bool, u64);
+    GuestCallFp fp;
+    ((GuestRun3)guest->vtbl[0])(guest, pvParam, bIOFailure, hSteamAPICall);
+}
+
+static i32 proxy_cb_get_size(SteamCallbackProxy* self) {
+    SteamGuestCallbackGuard tls_guard;
+    SteamCallbackBase* guest = self->guest;
+    if (!guest || !guest->vtbl)
+        return 0;
+    using GuestGetSize = i32(__attribute__((thiscall))*)(void*);
+    GuestCallFp fp;
+    return ((GuestGetSize)guest->vtbl[2])(guest);
+}
+
+static void* g_cb_proxy_vtbl[] = {
+    (void*)&proxy_cb_run1,
+    (void*)&proxy_cb_run3,
+    (void*)&proxy_cb_get_size,
+};
+
+static SteamCallbackProxy* cb_proxy_get_or_create(void* guest_cb, u64 call_handle) {
+    SteamCallbackBase* guest = (SteamCallbackBase*)guest_cb;
+    mew4g_mutex_lock(&g_cb_lock);
+    for (SteamCallbackProxy* p = g_cb_proxies; p; p = p->next) {
+        if (p->guest == guest && p->call_handle == call_handle) {
+            p->flags = guest->flags;
+            p->callback_id = guest->callback_id;
+            mew4g_mutex_unlock(&g_cb_lock);
+            return p;
+        }
+    }
+    SteamCallbackProxy* p = (SteamCallbackProxy*)calloc(1, sizeof(SteamCallbackProxy));
+    if (p) {
+        p->vtbl = g_cb_proxy_vtbl;
+        p->flags = guest->flags;
+        p->callback_id = guest->callback_id;
+        p->guest = guest;
+        p->call_handle = call_handle;
+        p->next = g_cb_proxies;
+        g_cb_proxies = p;
+    }
+    mew4g_mutex_unlock(&g_cb_lock);
+    return p;
+}
+
+static SteamCallbackProxy* cb_proxy_take(void* guest_cb, u64 call_handle) {
+    SteamCallbackBase* guest = (SteamCallbackBase*)guest_cb;
+    mew4g_mutex_lock(&g_cb_lock);
+    for (SteamCallbackProxy** pp = &g_cb_proxies; *pp; pp = &(*pp)->next) {
+        if ((*pp)->guest == guest && (*pp)->call_handle == call_handle) {
+            SteamCallbackProxy* found = *pp;
+            *pp = found->next;
+            found->next = nullptr;
+            mew4g_mutex_unlock(&g_cb_lock);
+            return found;
+        }
+    }
+    mew4g_mutex_unlock(&g_cb_lock);
+    return nullptr;
+}
 
 static void* host_dlopen(const char* path, int flags) {
 #ifdef MEW4G_STATIC_MUSL
@@ -213,12 +345,15 @@ static void load_host() {
     LOAD(p_GameServerBSecure, "SteamGameServer_BSecure");
     LOAD(p_GameServerGetSteamID, "SteamGameServer_GetSteamID");
     LOAD(p_HostSteamRemoteStorage, "SteamRemoteStorage");
+    LOAD(p_HostSteamClient, "SteamClient");
+    LOAD(p_HostSteamUser, "SteamUser");
+    LOAD(p_HostSteamFriends, "SteamFriends");
+    LOAD(p_HostSteamUserStats, "SteamUserStats");
 #undef LOAD
 
-    // Detect legacy RemoteStorage interface versions (<= 012) from
-    // steam_interfaces.txt: v013 inserted FileWriteAsync/FileReadAsync/
-    // FileReadAsyncComplete at vtable slots 2..4, shifting GetFileSize and
-    // GetQuota, and v014 widened GetQuota's out-params from int32* to uint64*.
+    // Detect legacy Steamworks interface versions from steam_interfaces.txt so
+    // older games (e.g. SDK 1.29) get version-exact vtable layouts rather than
+    // the latest SDK's shifted slots.
     {
         const char* candidates[2] = {nullptr, "steam_interfaces.txt"};
         char path[2048];
@@ -236,12 +371,22 @@ static void load_host() {
                 if (sscanf(line, "STEAMREMOTESTORAGE_INTERFACE_VERSION%d", &ver) == 1 && ver > 0) {
                     g_rs_iface_version = ver;
                     LOG_INFO("steam: detected STEAMREMOTESTORAGE_INTERFACE_VERSION%03d", ver);
-                    break;
+                } else if (sscanf(line, "SteamClient%d", &ver) == 1 && ver > 0) {
+                    g_client_iface_version = ver;
+                    LOG_INFO("steam: detected SteamClient%03d", ver);
+                } else if (sscanf(line, "SteamUser%d", &ver) == 1 && ver > 0) {
+                    g_user_iface_version = ver;
+                    LOG_INFO("steam: detected SteamUser%03d", ver);
+                } else if (sscanf(line, "SteamFriends%d", &ver) == 1 && ver > 0) {
+                    g_friends_iface_version = ver;
+                    LOG_INFO("steam: detected SteamFriends%03d", ver);
+                } else if (sscanf(line, "STEAMUSERSTATS_INTERFACE_VERSION%d", &ver) == 1 && ver > 0) {
+                    g_userstats_iface_version = ver;
+                    LOG_INFO("steam: detected STEAMUSERSTATS_INTERFACE_VERSION%03d", ver);
                 }
             }
             fclose(f);
-            if (g_rs_iface_version)
-                break;
+            break;
         }
     }
 
@@ -410,6 +555,207 @@ static void* g_vtable[] = {
 
 } // namespace rs012
 
+namespace legacy_steam {
+
+struct SteamIdRet {
+    u64 v;
+};
+
+template <typename Ret, int Slot, typename... Args>
+static Ret __attribute__((thiscall, force_align_arg_pointer))
+call_slot(void* self, Args... args) {
+    void* host = ((void**)self)[1];
+    using Fn = Ret (*)(void*, Args...);
+    Fn fn = (*(Fn**)host)[Slot];
+    SteamHostGuard guard;
+    return fn(host, args...);
+}
+
+template <int Slot, typename... Args>
+static u64* __attribute__((thiscall, force_align_arg_pointer))
+call_slot_sret(void* self, u64* out, Args... args) {
+    void* host = ((void**)self)[1];
+    using Fn = SteamIdRet (*)(void*, Args...);
+    Fn fn = (*(Fn**)host)[Slot];
+    SteamIdRet r;
+    {
+        SteamHostGuard guard;
+        r = fn(host, args...);
+    }
+    if (out)
+        *out = r.v;
+    return out;
+}
+
+static void __attribute__((thiscall, force_align_arg_pointer))
+client_set_warning_hook_noop(void* self, void* fn) {
+    (void)self;
+    (void)fn;
+}
+
+static void* g_client015_vtbl[] = {
+    (void*)&call_slot<i32, 0>,                                              // CreateSteamPipe
+    (void*)&call_slot<bool, 1, i32>,                                        // BReleaseSteamPipe
+    (void*)&call_slot<i32, 2, i32>,                                         // ConnectToGlobalUser
+    (void*)&call_slot<i32, 3, i32*, u32>,                                   // CreateLocalUser
+    (void*)&call_slot<void, 4, i32, i32>,                                   // ReleaseUser
+    (void*)&call_slot<void*, 5, i32, i32, const char*>,                     // GetISteamUser
+    (void*)&call_slot<void*, 6, i32, i32, const char*>,                     // GetISteamGameServer
+    (void*)&call_slot<void, 7, u32, u16>,                                   // SetLocalIPBinding
+    (void*)&call_slot<void*, 8, i32, i32, const char*>,                     // GetISteamFriends
+    (void*)&call_slot<void*, 9, i32, const char*>,                          // GetISteamUtils
+    (void*)&call_slot<void*, 10, i32, i32, const char*>,                    // GetISteamMatchmaking
+    (void*)&call_slot<void*, 11, i32, i32, const char*>,                    // GetISteamMatchmakingServers
+    (void*)&call_slot<void*, 12, i32, i32, const char*>,                    // GetISteamGenericInterface
+    (void*)&call_slot<void*, 13, i32, i32, const char*>,                    // GetISteamUserStats
+    (void*)&call_slot<void*, 14, i32, i32, const char*>,                    // GetISteamGameServerStats
+    (void*)&call_slot<void*, 15, i32, i32, const char*>,                    // GetISteamApps
+    (void*)&call_slot<void*, 16, i32, i32, const char*>,                    // GetISteamNetworking
+    (void*)&call_slot<void*, 17, i32, i32, const char*>,                    // GetISteamRemoteStorage
+    (void*)&call_slot<void*, 18, i32, i32, const char*>,                    // GetISteamScreenshots
+    (void*)&call_slot<void, 19>,                                            // RunFrame
+    (void*)&call_slot<u32, 20>,                                             // GetIPCCallCount
+    (void*)&client_set_warning_hook_noop,                                   // SetWarningMessageHook
+    (void*)&call_slot<bool, 22>,                                            // BShutdownIfAllPipesClosed
+    (void*)&call_slot<void*, 23, i32, i32, const char*>,                    // GetISteamHTTP
+    (void*)&call_slot<void*, 24, i32, i32, const char*>,                    // GetISteamUnifiedMessages
+    (void*)&call_slot<void*, 25, i32, i32, const char*>,                    // GetISteamController
+    (void*)&call_slot<void*, 26, i32, i32, const char*>,                    // GetISteamUGC
+    (void*)&call_slot<void*, 27, i32, i32, const char*>,                    // GetISteamAppList
+    (void*)&call_slot<void*, 28, i32, i32, const char*>,                    // GetISteamMusic
+    (void*)&call_slot<void*, 29, i32, i32, const char*>,                    // GetISteamMusicRemote
+    (void*)&call_slot<void*, 30, i32, i32, const char*>,                    // GetISteamHTMLSurface
+};
+
+static void* g_user017_vtbl[] = {
+    (void*)&call_slot<i32, 0>,                                              // GetHSteamUser
+    (void*)&call_slot<bool, 1>,                                             // BLoggedOn
+    (void*)&call_slot_sret<2>,                                              // GetSteamID
+    (void*)&call_slot<i32, 3, void*, i32, u64, u32, u16, bool>,             // InitiateGameConnection
+    (void*)&call_slot<void, 4, u32, u16>,                                   // TerminateGameConnection
+    (void*)&call_slot<void, 5, u64, i32, const char*>,                      // TrackAppUsageEvent
+    (void*)&call_slot<bool, 6, char*, i32>,                                 // GetUserDataFolder
+    (void*)&call_slot<void, 7>,                                             // StartVoiceRecording
+    (void*)&call_slot<void, 8>,                                             // StopVoiceRecording
+    (void*)&call_slot<u32, 9, u32*, u32*, u32>,                             // GetAvailableVoice
+    (void*)&call_slot<u32, 10, bool, void*, u32, u32*, bool, void*, u32, u32*, u32>, // GetVoice
+    (void*)&call_slot<u32, 11, const void*, u32, void*, u32, u32*, u32>,    // DecompressVoice
+    (void*)&call_slot<u32, 12>,                                             // GetVoiceOptimalSampleRate
+    (void*)&call_slot<u32, 13, void*, i32, u32*>,                           // GetAuthSessionTicket
+    (void*)&call_slot<u32, 14, const void*, i32, u64>,                      // BeginAuthSession
+    (void*)&call_slot<void, 15, u64>,                                       // EndAuthSession
+    (void*)&call_slot<void, 16, u32>,                                       // CancelAuthTicket
+    (void*)&call_slot<u32, 17, u64, u32>,                                   // UserHasLicenseForApp
+    (void*)&call_slot<bool, 18>,                                            // BIsBehindNAT
+    (void*)&call_slot<void, 19, u64, u32, u16>,                             // AdvertiseGame
+    (void*)&call_slot<u64, 20, void*, i32>,                                 // RequestEncryptedAppTicket
+    (void*)&call_slot<bool, 21, void*, i32, u32*>,                          // GetEncryptedAppTicket
+    (void*)&call_slot<i32, 22, i32, bool>,                                  // GetGameBadgeLevel
+    (void*)&call_slot<i32, 23>,                                             // GetPlayerSteamLevel
+};
+
+// MSVC emits overloaded virtual methods in reverse declaration order compared
+// to GCC/Itanium ABI, so the host slot indices for GetStat, SetStat,
+// GetUserStat, GetGlobalStat, and GetGlobalStatHistory are swapped in pairs.
+static void* g_userstats011_vtbl[] = {
+    (void*)&call_slot<bool, 0>,                                             // RequestCurrentStats
+    (void*)&call_slot<bool, 2, const char*, float*>,                        // MSVC[1] GetStat(float*) -> GCC[2]
+    (void*)&call_slot<bool, 1, const char*, i32*>,                          // MSVC[2] GetStat(int32*) -> GCC[1]
+    (void*)&call_slot<bool, 4, const char*, float>,                         // MSVC[3] SetStat(float)  -> GCC[4]
+    (void*)&call_slot<bool, 3, const char*, i32>,                           // MSVC[4] SetStat(int32)  -> GCC[3]
+    (void*)&call_slot<bool, 5, const char*, float, double>,                 // UpdateAvgRateStat
+    (void*)&call_slot<bool, 6, const char*, bool*>,                         // GetAchievement
+    (void*)&call_slot<bool, 7, const char*>,                                // SetAchievement
+    (void*)&call_slot<bool, 8, const char*>,                                // ClearAchievement
+    (void*)&call_slot<bool, 9, const char*, bool*, u32*>,                   // GetAchievementAndUnlockTime
+    (void*)&call_slot<bool, 10>,                                            // StoreStats
+    (void*)&call_slot<i32, 11, const char*>,                                // GetAchievementIcon
+    (void*)&call_slot<const char*, 12, const char*, const char*>,           // GetAchievementDisplayAttribute
+    (void*)&call_slot<bool, 13, const char*, u32, u32>,                     // IndicateAchievementProgress
+    (void*)&call_slot<u32, 14>,                                             // GetNumAchievements
+    (void*)&call_slot<const char*, 15, u32>,                                // GetAchievementName
+    (void*)&call_slot<u64, 16, u64>,                                        // RequestUserStats
+    (void*)&call_slot<bool, 18, u64, const char*, float*>,                  // MSVC[17] GetUserStat(float*) -> GCC[18]
+    (void*)&call_slot<bool, 17, u64, const char*, i32*>,                    // MSVC[18] GetUserStat(int32*) -> GCC[17]
+    (void*)&call_slot<bool, 19, u64, const char*, bool*>,                   // GetUserAchievement
+    (void*)&call_slot<bool, 20, u64, const char*, bool*, u32*>,             // GetUserAchievementAndUnlockTime
+    (void*)&call_slot<bool, 21, bool>,                                      // ResetAllStats
+    (void*)&call_slot<u64, 22, const char*, i32, i32>,                      // FindOrCreateLeaderboard
+    (void*)&call_slot<u64, 23, const char*>,                                // FindLeaderboard
+    (void*)&call_slot<const char*, 24, u64>,                                // GetLeaderboardName
+    (void*)&call_slot<i32, 25, u64>,                                        // GetLeaderboardEntryCount
+    (void*)&call_slot<i32, 26, u64>,                                        // GetLeaderboardSortMethod
+    (void*)&call_slot<i32, 27, u64>,                                        // GetLeaderboardDisplayType
+    (void*)&call_slot<u64, 28, u64, i32, i32, i32>,                         // DownloadLeaderboardEntries
+    (void*)&call_slot<u64, 29, u64, u64*, i32>,                             // DownloadLeaderboardEntriesForUsers
+    (void*)&call_slot<bool, 30, u64, i32, void*, i32*, i32>,                // GetDownloadedLeaderboardEntry
+    (void*)&call_slot<u64, 31, u64, i32, i32, const i32*, i32>,             // UploadLeaderboardScore
+    (void*)&call_slot<u64, 32, u64, u64>,                                   // AttachLeaderboardUGC
+    (void*)&call_slot<u64, 33>,                                             // GetNumberOfCurrentPlayers
+    (void*)&call_slot<u64, 34>,                                             // RequestGlobalAchievementPercentages
+    (void*)&call_slot<i32, 35, char*, u32, float*, bool*>,                  // GetMostAchievedAchievementInfo
+    (void*)&call_slot<i32, 36, i32, char*, u32, float*, bool*>,             // GetNextMostAchievedAchievementInfo
+    (void*)&call_slot<bool, 37, const char*, float*>,                       // GetAchievementAchievedPercent
+    (void*)&call_slot<u64, 38, i32>,                                        // RequestGlobalStats
+    (void*)&call_slot<bool, 40, const char*, double*>,                      // MSVC[39] GetGlobalStat(double*) -> GCC[40]
+    (void*)&call_slot<bool, 39, const char*, i64*>,                         // MSVC[40] GetGlobalStat(int64*)  -> GCC[39]
+    (void*)&call_slot<i32, 42, const char*, double*, u32>,                  // MSVC[41] GetGlobalStatHistory(double*) -> GCC[42]
+    (void*)&call_slot<i32, 41, const char*, i64*, u32>,                     // MSVC[42] GetGlobalStatHistory(int64*)  -> GCC[41]
+};
+
+static void* g_friends014_vtbl[] = {
+    (void*)&call_slot<const char*, 0>,                                      // GetPersonaName
+    (void*)&call_slot<u64, 1, const char*>,                                 // SetPersonaName
+    (void*)&call_slot<i32, 2>,                                              // GetPersonaState
+    (void*)&call_slot<i32, 3, i32>,                                         // GetFriendCount
+    (void*)&call_slot_sret<4, i32, i32>,                                    // GetFriendByIndex
+    (void*)&call_slot<i32, 5, u64>,                                         // GetFriendRelationship
+    (void*)&call_slot<i32, 6, u64>,                                         // GetFriendPersonaState
+    (void*)&call_slot<const char*, 7, u64>,                                 // GetFriendPersonaName
+    (void*)&call_slot<bool, 8, u64, void*>,                                 // GetFriendGamePlayed
+    (void*)&call_slot<const char*, 9, u64, i32>,                            // GetFriendPersonaNameHistory
+    (void*)&call_slot<const char*, 10, u64>,                                // GetPlayerNickname
+    (void*)&call_slot<bool, 11, u64, i32>,                                  // HasFriend
+    (void*)&call_slot<i32, 12>,                                             // GetClanCount
+    (void*)&call_slot_sret<13, i32>,                                        // GetClanByIndex
+    (void*)&call_slot<const char*, 14, u64>,                                // GetClanName
+    (void*)&call_slot<const char*, 15, u64>,                                // GetClanTag
+    (void*)&call_slot<bool, 16, u64, i32*, i32*, i32*>,                     // GetClanActivityCounts
+    (void*)&call_slot<u64, 17, u64*, i32>,                                  // DownloadClanActivityCounts
+    (void*)&call_slot<i32, 18, u64>,                                        // GetFriendCountFromSource
+    (void*)&call_slot_sret<19, u64, i32>,                                   // GetFriendFromSourceByIndex
+    (void*)&call_slot<bool, 20, u64, u64>,                                  // IsUserInSource
+    (void*)&call_slot<void, 21, u64, bool>,                                 // SetInGameVoiceSpeaking
+    (void*)&call_slot<void, 22, const char*>,                               // ActivateGameOverlay
+    (void*)&call_slot<void, 23, const char*, u64>,                          // ActivateGameOverlayToUser
+    (void*)&call_slot<void, 24, const char*>,                               // ActivateGameOverlayToWebPage
+    (void*)&call_slot<void, 25, u32, i32>,                                  // ActivateGameOverlayToStore
+    (void*)&call_slot<void, 26, u64>,                                       // SetPlayedWith
+    (void*)&call_slot<void, 27, u64>,                                       // ActivateGameOverlayInviteDialog
+    (void*)&call_slot<i32, 28, u64>,                                        // GetSmallFriendAvatar
+    (void*)&call_slot<i32, 29, u64>,                                        // GetMediumFriendAvatar
+    (void*)&call_slot<i32, 30, u64>,                                        // GetLargeFriendAvatar
+    (void*)&call_slot<bool, 31, u64, bool>,                                 // RequestUserInformation
+    (void*)&call_slot<u64, 32, u64>,                                        // RequestClanOfficerList
+    (void*)&call_slot_sret<33, u64>,                                        // GetClanOwner
+    (void*)&call_slot<i32, 34, u64>,                                        // GetClanOfficerCount
+    (void*)&call_slot_sret<35, u64, i32>,                                   // GetClanOfficerByIndex
+    (void*)&call_slot<u32, 36>,                                             // GetUserRestrictions
+    (void*)&call_slot<bool, 37, const char*, const char*>,                  // SetRichPresence
+    (void*)&call_slot<void, 38>,                                            // ClearRichPresence
+    (void*)&call_slot<const char*, 39, u64, const char*>,                   // GetFriendRichPresence
+    (void*)&call_slot<i32, 40, u64>,                                        // GetFriendRichPresenceKeyCount
+    (void*)&call_slot<const char*, 41, u64, i32>,                           // GetFriendRichPresenceKeyByIndex
+    (void*)&call_slot<void, 42, u64>,                                       // RequestFriendRichPresence
+    (void*)&call_slot<bool, 43, u64, const char*>,                          // InviteUserToGame
+    (void*)&call_slot<i32, 44>,                                             // GetCoplayFriendCount
+    (void*)&call_slot_sret<45, i32>,                                        // GetCoplayFriend
+    (void*)&call_slot<i32, 46, u64>,                                        // GetFriendCoplayTime
+    (void*)&call_slot<u32, 47, u64>,                                        // GetFriendCoplayGame
+};
+
+} // namespace legacy_steam
+
 #define IFACE(name) steam_iface_get(iface_by_name(name))
 
 extern "C" {
@@ -452,19 +798,55 @@ STEAM_CALL int GetHSteamPipe() { return SteamAPI_GetHSteamPipe(); }
 
 STEAM_CALL void SteamAPI_RegisterCallback(void* cb, int id) {
     load_host();
-    if (p_RegisterCallback) { SteamHostGuard guard; p_RegisterCallback(cb, id); }
+    if (!p_RegisterCallback || !cb) return;
+    SteamCallbackProxy* proxy = cb_proxy_get_or_create(cb, 0);
+    if (!proxy) return;
+    {
+        SteamHostGuard guard;
+        p_RegisterCallback(proxy, id);
+    }
+    SteamCallbackBase* guest = (SteamCallbackBase*)cb;
+    guest->flags = proxy->flags;
+    guest->callback_id = proxy->callback_id;
 }
 STEAM_CALL void SteamAPI_UnregisterCallback(void* cb) {
     load_host();
-    if (p_UnregisterCallback) { SteamHostGuard guard; p_UnregisterCallback(cb); }
+    if (!p_UnregisterCallback || !cb) return;
+    SteamCallbackProxy* proxy = cb_proxy_take(cb, 0);
+    if (!proxy) return;
+    {
+        SteamHostGuard guard;
+        p_UnregisterCallback(proxy);
+    }
+    SteamCallbackBase* guest = (SteamCallbackBase*)cb;
+    guest->flags = proxy->flags;
+    free(proxy);
 }
 STEAM_CALL void SteamAPI_RegisterCallResult(void* cb, u64 call) {
     load_host();
-    if (p_RegisterCallResult) { SteamHostGuard guard; p_RegisterCallResult(cb, call); }
+    if (!p_RegisterCallResult || !cb) return;
+    SteamCallbackProxy* proxy = cb_proxy_get_or_create(cb, call);
+    if (!proxy) return;
+    {
+        SteamHostGuard guard;
+        p_RegisterCallResult(proxy, call);
+    }
+    SteamCallbackBase* guest = (SteamCallbackBase*)cb;
+    guest->flags = proxy->flags;
+    guest->callback_id = proxy->callback_id;
 }
 STEAM_CALL void SteamAPI_UnregisterCallResult(void* cb, u64 call) {
     load_host();
-    if (p_UnregisterCallResult) { SteamHostGuard guard; p_UnregisterCallResult(cb, call); }
+    if (!p_UnregisterCallResult || !cb) return;
+    SteamCallbackProxy* proxy = cb_proxy_take(cb, call);
+    if (!proxy) return;
+    {
+        SteamHostGuard guard;
+        p_UnregisterCallResult(proxy, call);
+    }
+    SteamCallbackBase* guest = (SteamCallbackBase*)cb;
+    guest->flags = proxy->flags;
+    free(proxy);
 }
 STEAM_CALL void SteamAPI_SetTryCatchCallbacks(bool enabled) {
     load_host();
@@ -560,8 +942,38 @@ STEAM_CALL int Steam_GetHSteamUserCurrent() { return SteamAPI_GetHSteamUser(); }
 STEAM_CALL void Steam_RegisterInterfaceFuncs(void* funcs) { (void)funcs; }
 
 STEAM_CALL void* SteamApps() { return IFACE("Apps"); }
-STEAM_CALL void* SteamUser() { return IFACE("User"); }
-STEAM_CALL void* SteamFriends() { return IFACE("Friends"); }
+STEAM_CALL void* SteamUser() {
+    load_host();
+    if (g_host && g_user_iface_version > 0 && g_user_iface_version <= 22) {
+        void* host_iface = nullptr;
+        if (p_HostSteamUser) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamUser();
+        }
+        if (host_iface) {
+            g_user017_obj[0] = legacy_steam::g_user017_vtbl;
+            g_user017_obj[1] = host_iface;
+            return g_user017_obj;
+        }
+    }
+    return IFACE("User");
+}
+STEAM_CALL void* SteamFriends() {
+    load_host();
+    if (g_host && g_friends_iface_version > 0 && g_friends_iface_version <= 14) {
+        void* host_iface = nullptr;
+        if (p_HostSteamFriends) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamFriends();
+        }
+        if (host_iface) {
+            g_friends014_obj[0] = legacy_steam::g_friends014_vtbl;
+            g_friends014_obj[1] = host_iface;
+            return g_friends014_obj;
+        }
+    }
+    return IFACE("Friends");
+}
 STEAM_CALL void* SteamNetworking() { return IFACE("Networking"); }
 STEAM_CALL void* SteamMatchmaking() { return IFACE("Matchmaking"); }
 STEAM_CALL void* SteamUtils() { return IFACE("Utils"); }
@@ -598,8 +1010,38 @@ STEAM_CALL void* SteamMusic() { return IFACE("Music"); }
 STEAM_CALL void* SteamMusicRemote() { return IFACE("MusicRemote"); }
 STEAM_CALL void* SteamVideo() { return IFACE("Video"); }
 STEAM_CALL void* SteamInventory() { return IFACE("Inventory"); }
-STEAM_CALL void* SteamUserStats() { return IFACE("UserStats"); }
-STEAM_CALL void* SteamClient() { return IFACE("Client"); }
+STEAM_CALL void* SteamUserStats() {
+    load_host();
+    if (g_host && g_userstats_iface_version > 0 && g_userstats_iface_version <= 12) {
+        void* host_iface = nullptr;
+        if (p_HostSteamUserStats) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamUserStats();
+        }
+        if (host_iface) {
+            g_userstats011_obj[0] = legacy_steam::g_userstats011_vtbl;
+            g_userstats011_obj[1] = host_iface;
+            return g_userstats011_obj;
+        }
+    }
+    return IFACE("UserStats");
+}
+STEAM_CALL void* SteamClient() {
+    load_host();
+    if (g_host && g_client_iface_version > 0 && g_client_iface_version <= 17) {
+        void* host_iface = nullptr;
+        if (p_HostSteamClient) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamClient();
+        }
+        if (host_iface) {
+            g_client015_obj[0] = legacy_steam::g_client015_vtbl;
+            g_client015_obj[1] = host_iface;
+            return g_client015_obj;
+        }
+    }
+    return IFACE("Client");
+}
 STEAM_CALL void* SteamMatchmakingServers() { return IFACE("MatchmakingServers"); }
 STEAM_CALL void* SteamGameServer() { return IFACE("GameServer"); }
 STEAM_CALL void* SteamGameServerNetworking() { return IFACE("GameServerNetworking"); }
