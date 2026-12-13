@@ -160,7 +160,7 @@ static inline void FACT_INTERNAL_ReadFile(
 		while (	!pGetOverlappedResult(io, &ovlp, &result, 1) &&
 			ovlp.Internal == (void*) 0x103	)
 		{
-			FAudio_sleep(1);
+			FAudio_sleep(0);
 		}
 	}
 	else
@@ -3010,6 +3010,8 @@ uint32_t FACT_INTERNAL_ParseWaveBank(
 	uint32_t fileOffset;
 	uint8_t *packetBuffer = NULL;
 	uint32_t packetBufferLen = 0;
+	uint32_t cacheStart = 0;
+	uint32_t cacheLen = 0;
 	uint16_t *pcm;
 
 	#define SEEKSET(loc) \
@@ -3017,19 +3019,46 @@ uint32_t FACT_INTERNAL_ParseWaveBank(
 	#define SEEKCUR(loc) \
 		fileOffset += loc;
 	#define READ(dst, size) \
-		FACT_INTERNAL_ReadFile( \
-			pRead, \
-			pOverlap, \
-			io, \
-			fileOffset, \
-			packetSize, \
-			&packetBuffer, \
-			&packetBufferLen, \
-			pEngine->pRealloc, \
-			dst, \
-			size \
-		); \
-		SEEKCUR(size)
+		{ \
+			uint32_t _sz = (uint32_t)(size); \
+			if (packetSize > 0) { \
+				if (	cacheLen == 0 || \
+					fileOffset < cacheStart || \
+					(uint64_t)fileOffset + _sz > (uint64_t)cacheStart + cacheLen	) \
+				{ \
+					uint32_t _base = fileOffset - (fileOffset % packetSize); \
+					uint32_t _need = (fileOffset - _base) + _sz; \
+					uint32_t _rem = _need % packetSize; \
+					if (_rem > 0) _need += packetSize - _rem; \
+					if (packetBufferLen < _need) { \
+						packetBufferLen = _need; \
+						packetBuffer = pEngine->pRealloc(packetBuffer, _need); \
+					} \
+					FACT_INTERNAL_ReadFile( \
+						pRead, pOverlap, io, _base, packetSize, \
+						&packetBuffer, &packetBufferLen, \
+						pEngine->pRealloc, packetBuffer, _need \
+					); \
+					cacheStart = _base; \
+					cacheLen = _need; \
+				} \
+				FAudio_memcpy(dst, packetBuffer + (fileOffset - cacheStart), _sz); \
+			} else { \
+				FACT_INTERNAL_ReadFile( \
+					pRead, \
+					pOverlap, \
+					io, \
+					fileOffset, \
+					packetSize, \
+					&packetBuffer, \
+					&packetBufferLen, \
+					pEngine->pRealloc, \
+					dst, \
+					_sz \
+				); \
+			} \
+			SEEKCUR(_sz); \
+		}
 
 	#define DOSWAP_16(x) x = FAudio_swap16BE(x)
 	#define DOSWAP_32(x) x = FAudio_swap32BE(x)
