@@ -1212,8 +1212,6 @@ void* loader_get_proc(const char* module_name, const char* name, u16 ordinal) {
         m = load_library_with_fallback(module_name, false, true);
     void* fn = m ? resolve_export(m, name, ordinal, 0, nullptr) : nullptr;
     loader_unlock();
-    if (m)
-        asi_loader_notify_loaded(m->name);
     return fn;
 }
 
