@@ -95,6 +95,10 @@
 // Log level used at startup: trace|debug|info|warn|error|none.
 #define MEW4G_LOG_LEVEL "info"
 
+// Discard guest stdout/stderr/console writes instead of printing them to the
+// host terminal (matches Windows GUI apps with no attached console).
+#define MEW4G_HIDE_GUEST_STDIO 0
+
 // Frame rate cap in frames per second, applied to both the DXVK (Vulkan) and
 // the WGL/OpenGL present paths. 0 or less leaves the frame rate uncapped.
 // This is a hard cap on presents; the guest's own vsync setting still applies

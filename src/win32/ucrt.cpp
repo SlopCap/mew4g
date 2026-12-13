@@ -1,4 +1,5 @@
 #include "win32/ucrt.h"
+#include "config.h"
 #include "core/common.h"
 #include "core/fp_state.h"
 #include "core/log.h"
@@ -410,8 +411,14 @@ static i32 g_commode = 0;
 static UcrtFile* MEW4GCDECL ucrt_acrt_iob_func(u32 index) {
     if (!g_std_files_init) {
         g_std_files[0] = {stdin, false};
+#if MEW4G_HIDE_GUEST_STDIO
+        FILE* null_fp = fopen("/dev/null", "wb");
+        g_std_files[1] = {null_fp ? null_fp : stdout, false};
+        g_std_files[2] = {null_fp ? null_fp : stderr, false};
+#else
         g_std_files[1] = {stdout, false};
         g_std_files[2] = {stderr, false};
+#endif
         g_std_files_init = true;
     }
     return index < 3 ? &g_std_files[index] : &g_std_files[1];

@@ -1343,6 +1343,15 @@ static FILE* resolve_iob_std_stream(void* stream) {
     if (p >= g_msvcrt_iob && p < g_msvcrt_iob + sizeof(g_msvcrt_iob)) {
         usize off = (usize)(p - g_msvcrt_iob);
         if (off == 0) return stdin;
+#if MEW4G_HIDE_GUEST_STDIO
+        if (off == 32 || off == 64) {
+            static FILE* null_fp = nullptr;
+            if (!null_fp)
+                null_fp = fopen("/dev/null", "wb");
+            if (null_fp)
+                return null_fp;
+        }
+#endif
         if (off == 32) return stdout;
         if (off == 64) return stderr;
     }

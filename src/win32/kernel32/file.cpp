@@ -1,4 +1,5 @@
 #include "win32/kernel32/internal.h"
+#include "config.h"
 
 extern "C" {
 
@@ -102,6 +103,12 @@ BOOL MEW4GAPI WriteFile(u32 hFile, const void* lpBuffer, u32 nBytes, u32* lpWrit
     // disk file handles; pipes and mailslots are not seekable.
     bool use_offset = ov && wf && !pipe_like;
     errno = 0; // a short write or EOF path does not set errno
+#if MEW4G_HIDE_GUEST_STDIO
+    if (fd == 1 || fd == 2 || (wf && wf->console)) {
+        written = nBytes;
+        ok = true;
+    } else
+#endif
     if (use_offset) {
         u64 off = ((u64)ov->offset_high << 32) | ov->offset;
         ok = true;
