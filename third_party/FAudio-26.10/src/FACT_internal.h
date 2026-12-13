@@ -505,6 +505,8 @@ struct FACTAudioEngine
 	FAudioMasteringVoice *master;
 	FAudioSubmixVoice *reverbVoice;
 	FAudioWaveFormatExtensible output_format;
+	bool ownsAudio;
+	bool ownsMaster;
 
 	/* Engine thread */
 	FAudioThread apiThread;

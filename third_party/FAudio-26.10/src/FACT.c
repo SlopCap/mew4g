@@ -349,10 +349,18 @@ uint32_t FACTAudioEngine_Initialize(
 
 	/* Init the FAudio subsystem */
 	pEngine->audio = pParams->pXAudio2;
-	if (pEngine->audio == NULL)
+	pEngine->ownsAudio = (pEngine->audio == NULL);
+	if (pEngine->ownsAudio)
 	{
 		FAudio_assert(pParams->pMasteringVoice == NULL);
-		FAudioCreate(&pEngine->audio, 0, FAUDIO_DEFAULT_PROCESSOR);
+		FAudioCreateWithCustomAllocatorEXT(
+			&pEngine->audio,
+			0,
+			FAUDIO_DEFAULT_PROCESSOR,
+			pEngine->pMalloc,
+			pEngine->pFree,
+			pEngine->pRealloc
+		);
 	}
 
 	if (!pParams->pRendererID || !pParams->pRendererID[0])
@@ -371,7 +379,8 @@ uint32_t FACTAudioEngine_Initialize(
 
 	/* Create the audio device */
 	pEngine->master = pParams->pMasteringVoice;
-	if (pEngine->master == NULL)
+	pEngine->ownsMaster = (pEngine->master == NULL);
+	if (pEngine->ownsMaster)
 	{
 		if (FAudio_CreateMasteringVoice(
 			pEngine->audio,
@@ -382,7 +391,10 @@ uint32_t FACTAudioEngine_Initialize(
 			deviceIndex,
 			NULL
 		) != 0) {
-			FAudio_Release(pEngine->audio);
+			if (pEngine->ownsAudio)
+			{
+				FAudio_Release(pEngine->audio);
+			}
 			FAudio_PlatformUnlockMutex(pEngine->apiLock);
 			return FAUDIO_E_INVALID_CALL;
 		}
@@ -448,7 +460,7 @@ uint32_t FACTAudioEngine_ShutDown(FACTAudioEngine *pEngine)
 	FAudio_PlatformLockMutex(pEngine->apiLock);
 
 	/* Stop the platform stream before freeing stuff! */
-	if (pEngine->audio != NULL)
+	if (pEngine->ownsAudio && pEngine->audio != NULL)
 	{
 		FAudio_StopEngine(pEngine->audio);
 	}
@@ -510,11 +522,11 @@ uint32_t FACTAudioEngine_ShutDown(FACTAudioEngine *pEngine)
 	{
 		FAudioVoice_DestroyVoice(pEngine->reverbVoice);
 	}
-	if (pEngine->master != NULL)
+	if (pEngine->ownsMaster && pEngine->master != NULL)
 	{
 		FAudioVoice_DestroyVoice(pEngine->master);
 	}
-	if (pEngine->audio != NULL)
+	if (pEngine->ownsAudio && pEngine->audio != NULL)
 	{
 		FAudio_Release(pEngine->audio);
 	}
