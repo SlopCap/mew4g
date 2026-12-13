@@ -13,6 +13,11 @@
 #include "module/module.h"
 #include "vfs/vfs.h"
 
+#ifdef MEW4G_STATIC_MUSL
+#include "bridge/sdl_dlopen.h"
+#include "loader/static_dlopen.h"
+#endif
+
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,6 +87,40 @@ static BoolFn p_GameServerBSecure = nullptr;
 static GetSteamIdFn p_GameServerGetSteamID = nullptr;
 
 static void* g_iface_objects[256] = {};
+static int g_rs_iface_version = 0; // Parsed from steam_interfaces.txt if present
+static void* (*p_HostSteamRemoteStorage)() = nullptr;
+static void* g_rs012_obj[2] = {};
+
+struct SteamHostGuard {
+#ifdef MEW4G_STATIC_MUSL
+    SteamHostGuard() { sdl_host_enter(); }
+    ~SteamHostGuard() { sdl_host_leave(); }
+#endif
+};
+
+static void* host_dlopen(const char* path, int flags) {
+#ifdef MEW4G_STATIC_MUSL
+    const Mew4gDlopen* host = mew4g_static_dlopen();
+    if (!host || !host->dlopen)
+        return nullptr;
+    SteamHostGuard guard;
+    return host->dlopen(path, flags);
+#else
+    return dlopen(path, flags);
+#endif
+}
+
+static void* host_dlsym(void* handle, const char* name) {
+#ifdef MEW4G_STATIC_MUSL
+    const Mew4gDlopen* host = mew4g_static_dlopen();
+    if (!host || !host->dlsym)
+        return nullptr;
+    SteamHostGuard guard;
+    return host->dlsym(handle, name);
+#else
+    return dlsym(handle, name);
+#endif
+}
 
 } // namespace
 
@@ -94,7 +133,7 @@ extern "C" void* steam_iface_get(u32 index);
 static void try_load(const char* path) {
     if (g_host || !path || !*path)
         return;
-    g_host = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    g_host = host_dlopen(path, RTLD_NOW | RTLD_LOCAL);
     if (g_host)
         LOG_INFO("steam: loaded %s", path);
 }
@@ -140,7 +179,7 @@ static void load_host() {
         return;
     }
 
-    auto sym = [](const char* name) { return dlsym(g_host, name); };
+    auto sym = [](const char* name) { return host_dlsym(g_host, name); };
 #define LOAD(fn, name) fn = (decltype(fn))sym(name)
     LOAD(p_Init, "SteamAPI_Init");
     LOAD(p_InitSafe, "SteamAPI_InitSafe");
@@ -173,7 +212,38 @@ static void load_host() {
     LOAD(p_GameServerGetHSteamPipe, "SteamGameServer_GetHSteamPipe");
     LOAD(p_GameServerBSecure, "SteamGameServer_BSecure");
     LOAD(p_GameServerGetSteamID, "SteamGameServer_GetSteamID");
+    LOAD(p_HostSteamRemoteStorage, "SteamRemoteStorage");
 #undef LOAD
+
+    // Detect legacy RemoteStorage interface versions (<= 012) from
+    // steam_interfaces.txt: v013 inserted FileWriteAsync/FileReadAsync/
+    // FileReadAsyncComplete at vtable slots 2..4, shifting GetFileSize and
+    // GetQuota, and v014 widened GetQuota's out-params from int32* to uint64*.
+    {
+        const char* candidates[2] = {nullptr, "steam_interfaces.txt"};
+        char path[2048];
+        if (g_exe_dir[0]) {
+            snprintf(path, sizeof(path), "%s/steam_interfaces.txt", g_exe_dir);
+            candidates[0] = path;
+        }
+        for (const char* p : candidates) {
+            if (!p) continue;
+            FILE* f = fopen(p, "r");
+            if (!f) continue;
+            char line[256];
+            while (fgets(line, sizeof(line), f)) {
+                int ver = 0;
+                if (sscanf(line, "STEAMREMOTESTORAGE_INTERFACE_VERSION%d", &ver) == 1 && ver > 0) {
+                    g_rs_iface_version = ver;
+                    LOG_INFO("steam: detected STEAMREMOTESTORAGE_INTERFACE_VERSION%03d", ver);
+                    break;
+                }
+            }
+            fclose(f);
+            if (g_rs_iface_version)
+                break;
+        }
+    }
 
     for (u32 i = 0; i < g_steam_method_sym_count; i++) {
         void* fn = sym(g_steam_method_syms[i].name);
@@ -253,6 +323,7 @@ extern "C" void* steam_iface_get(u32 index) {
     void* host_iface = nullptr;
     if (*iface.accessor_slot) {
         typedef void* (*AccessorFn)();
+        SteamHostGuard guard;
         host_iface = ((AccessorFn)*iface.accessor_slot)();
     }
 
@@ -261,6 +332,7 @@ extern "C" void* steam_iface_get(u32 index) {
         char ver[64];
         for (int v = 30; v >= 1 && !host_iface; v--) {
             snprintf(ver, sizeof(ver), "SteamClient%03d", v);
+            SteamHostGuard guard;
             host_iface = p_CreateInterface(ver);
         }
     }
@@ -269,6 +341,7 @@ extern "C" void* steam_iface_get(u32 index) {
         char ver[128];
         for (int v = 30; v >= 1 && !host_iface; v--) {
             snprintf(ver, sizeof(ver), "STEAM%s_INTERFACE_VERSION%03d", iface.name, v);
+            SteamHostGuard guard;
             host_iface = p_FindUserInterface(p_GetHSteamUser(), ver);
         }
     }
@@ -290,107 +363,179 @@ static u32 iface_by_name(const char* name) {
     return index;
 }
 
+// Version-exact ISteamRemoteStorage012 (pre-v013) thiscall -> SysV wrapper.
+// Dispatches through the host object's own vtable so GetQuota(int32*, int32*)
+// and slot offsets match STEAMREMOTESTORAGE_INTERFACE_VERSION012.
+namespace rs012 {
+
+template <typename Ret, int Slot, typename... Args>
+static Ret __attribute__((thiscall, force_align_arg_pointer))
+call_slot(void* self, Args... args) {
+    void* host = ((void**)self)[1];
+    using Fn = Ret (*)(void*, Args...);
+    Fn fn = (*(Fn**)host)[Slot];
+    SteamHostGuard guard;
+    return fn(host, args...);
+}
+
+static void* g_vtable[] = {
+    (void*)&call_slot<bool, 0, const char*, const void*, i32>,              // FileWrite
+    (void*)&call_slot<i32, 1, const char*, void*, i32>,                     // FileRead
+    (void*)&call_slot<bool, 2, const char*>,                                // FileForget
+    (void*)&call_slot<bool, 3, const char*>,                                // FileDelete
+    (void*)&call_slot<u64, 4, const char*>,                                 // FileShare
+    (void*)&call_slot<bool, 5, const char*, u32>,                           // SetSyncPlatforms
+    (void*)&call_slot<u64, 6, const char*>,                                 // FileWriteStreamOpen
+    (void*)&call_slot<bool, 7, u64, const void*, i32>,                      // FileWriteStreamWriteChunk
+    (void*)&call_slot<bool, 8, u64>,                                        // FileWriteStreamClose
+    (void*)&call_slot<bool, 9, u64>,                                        // FileWriteStreamCancel
+    (void*)&call_slot<bool, 10, const char*>,                               // FileExists
+    (void*)&call_slot<bool, 11, const char*>,                               // FilePersisted
+    (void*)&call_slot<i32, 12, const char*>,                                // GetFileSize
+    (void*)&call_slot<i64, 13, const char*>,                                // GetFileTimestamp
+    (void*)&call_slot<u32, 14, const char*>,                                // GetSyncPlatforms
+    (void*)&call_slot<i32, 15>,                                             // GetFileCount
+    (void*)&call_slot<const char*, 16, i32, i32*>,                          // GetFileNameAndSize
+    (void*)&call_slot<bool, 17, i32*, i32*>,                                // GetQuota
+    (void*)&call_slot<bool, 18>,                                            // IsCloudEnabledForAccount
+    (void*)&call_slot<bool, 19>,                                            // IsCloudEnabledForApp
+    (void*)&call_slot<void, 20, bool>,                                      // SetCloudEnabledForApp
+    (void*)&call_slot<u64, 21, u64, u32>,                                   // UGCDownload
+    (void*)&call_slot<bool, 22, u64, i32*, i32*>,                           // GetUGCDownloadProgress
+    (void*)&call_slot<bool, 23, u64, u32*, char**, i32*, u64*>,             // GetUGCDetails
+    (void*)&call_slot<i32, 24, u64, void*, i32, u32, u32>,                  // UGCRead
+    (void*)&call_slot<i32, 25>,                                             // GetCachedUGCCount
+    (void*)&call_slot<u64, 26, i32>,                                        // GetCachedUGCHandle
+};
+
+} // namespace rs012
+
 #define IFACE(name) steam_iface_get(iface_by_name(name))
 
 extern "C" {
 
 STEAM_CALL bool SteamAPI_Init() {
     load_host();
-    return p_Init ? p_Init() : false;
+    if (!p_Init) return false;
+    SteamHostGuard guard;
+    return p_Init();
 }
 STEAM_CALL bool SteamAPI_InitSafe() {
     load_host();
-    return p_InitSafe ? p_InitSafe() : false;
+    if (!p_InitSafe) return false;
+    SteamHostGuard guard;
+    return p_InitSafe();
 }
-STEAM_CALL void SteamAPI_Shutdown() { load_host(); if (p_Shutdown) p_Shutdown(); }
-STEAM_CALL void SteamAPI_RunCallbacks() { load_host(); if (p_RunCallbacks) p_RunCallbacks(); }
-STEAM_CALL bool SteamAPI_IsSteamRunning() { load_host(); return p_IsSteamRunning ? p_IsSteamRunning() : false; }
+STEAM_CALL void SteamAPI_Shutdown() { load_host(); if (p_Shutdown) { SteamHostGuard guard; p_Shutdown(); } }
+STEAM_CALL void SteamAPI_RunCallbacks() { load_host(); if (p_RunCallbacks) { SteamHostGuard guard; p_RunCallbacks(); } }
+STEAM_CALL bool SteamAPI_IsSteamRunning() { load_host(); if (!p_IsSteamRunning) return false; SteamHostGuard guard; return p_IsSteamRunning(); }
 STEAM_CALL bool SteamAPI_RestartAppIfNecessary(u32 appid) {
     load_host();
-    return p_RestartAppIfNecessary ? p_RestartAppIfNecessary(appid) : false;
+    if (!p_RestartAppIfNecessary) return false;
+    SteamHostGuard guard;
+    return p_RestartAppIfNecessary(appid);
 }
 STEAM_CALL const char* SteamAPI_GetSteamInstallPath() {
     load_host();
-    return p_GetSteamInstallPath ? p_GetSteamInstallPath() : nullptr;
+    if (!p_GetSteamInstallPath) return nullptr;
+    SteamHostGuard guard;
+    return p_GetSteamInstallPath();
 }
 STEAM_CALL void SteamAPI_ReleaseCurrentThreadMemory() {
     load_host();
-    if (p_ReleaseCurrentThreadMemory) p_ReleaseCurrentThreadMemory();
+    if (p_ReleaseCurrentThreadMemory) { SteamHostGuard guard; p_ReleaseCurrentThreadMemory(); }
 }
-STEAM_CALL int SteamAPI_GetHSteamUser() { load_host(); return p_GetHSteamUser ? p_GetHSteamUser() : 0; }
-STEAM_CALL int SteamAPI_GetHSteamPipe() { load_host(); return p_GetHSteamPipe ? p_GetHSteamPipe() : 0; }
+STEAM_CALL int SteamAPI_GetHSteamUser() { load_host(); if (!p_GetHSteamUser) return 0; SteamHostGuard guard; return p_GetHSteamUser(); }
+STEAM_CALL int SteamAPI_GetHSteamPipe() { load_host(); if (!p_GetHSteamPipe) return 0; SteamHostGuard guard; return p_GetHSteamPipe(); }
 STEAM_CALL int GetHSteamUser() { return SteamAPI_GetHSteamUser(); }
 STEAM_CALL int GetHSteamPipe() { return SteamAPI_GetHSteamPipe(); }
 
 STEAM_CALL void SteamAPI_RegisterCallback(void* cb, int id) {
     load_host();
-    if (p_RegisterCallback) p_RegisterCallback(cb, id);
+    if (p_RegisterCallback) { SteamHostGuard guard; p_RegisterCallback(cb, id); }
 }
 STEAM_CALL void SteamAPI_UnregisterCallback(void* cb) {
     load_host();
-    if (p_UnregisterCallback) p_UnregisterCallback(cb);
+    if (p_UnregisterCallback) { SteamHostGuard guard; p_UnregisterCallback(cb); }
 }
 STEAM_CALL void SteamAPI_RegisterCallResult(void* cb, u64 call) {
     load_host();
-    if (p_RegisterCallResult) p_RegisterCallResult(cb, call);
+    if (p_RegisterCallResult) { SteamHostGuard guard; p_RegisterCallResult(cb, call); }
 }
 STEAM_CALL void SteamAPI_UnregisterCallResult(void* cb, u64 call) {
     load_host();
-    if (p_UnregisterCallResult) p_UnregisterCallResult(cb, call);
+    if (p_UnregisterCallResult) { SteamHostGuard guard; p_UnregisterCallResult(cb, call); }
 }
 STEAM_CALL void SteamAPI_SetTryCatchCallbacks(bool enabled) {
     load_host();
-    if (p_SetTryCatchCallbacks) p_SetTryCatchCallbacks(enabled);
+    if (p_SetTryCatchCallbacks) { SteamHostGuard guard; p_SetTryCatchCallbacks(enabled); }
 }
 STEAM_CALL void SteamAPI_WriteMiniDump(u32 code, void* info, u32 build) {
     load_host();
-    if (p_WriteMiniDump) p_WriteMiniDump(code, info, build);
+    if (p_WriteMiniDump) { SteamHostGuard guard; p_WriteMiniDump(code, info, build); }
 }
 STEAM_CALL void SteamAPI_SetMiniDumpComment(const char* msg) {
     load_host();
-    if (p_SetMiniDumpComment) p_SetMiniDumpComment(msg);
+    if (p_SetMiniDumpComment) { SteamHostGuard guard; p_SetMiniDumpComment(msg); }
 }
 STEAM_CALL void SteamAPI_UseBreakpadCrashHandler(const char* version, const char* date,
                                       const char* time, bool full_dumps,
                                       void* context, void* pre_minidump) {
     load_host();
-    if (p_UseBreakpadCrashHandler)
+    if (p_UseBreakpadCrashHandler) {
+        SteamHostGuard guard;
         p_UseBreakpadCrashHandler(version, date, time, full_dumps, context, pre_minidump);
+    }
 }
 STEAM_CALL void SteamAPI_SetBreakpadAppID(u32 appid) {
     load_host();
-    if (p_SetBreakpadAppID) p_SetBreakpadAppID(appid);
+    if (p_SetBreakpadAppID) { SteamHostGuard guard; p_SetBreakpadAppID(appid); }
 }
 STEAM_CALL void* SteamInternal_ContextInit(void* data) {
     load_host();
-    return p_ContextInit ? p_ContextInit(data) : nullptr;
+    if (!p_ContextInit) return nullptr;
+    SteamHostGuard guard;
+    return p_ContextInit(data);
 }
 STEAM_CALL void* SteamInternal_CreateInterface(const char* version) {
     load_host();
     if (!p_CreateInterface)
         return nullptr;
-    return wrap_host_interface(iface_index_for_version(version), p_CreateInterface(version));
+    void* raw;
+    {
+        SteamHostGuard guard;
+        raw = p_CreateInterface(version);
+    }
+    return wrap_host_interface(iface_index_for_version(version), raw);
 }
 STEAM_CALL void* SteamInternal_FindOrCreateUserInterface(int user, const char* version) {
     load_host();
     if (!p_FindUserInterface)
         return nullptr;
-    return wrap_host_interface(iface_index_for_version(version),
-                               p_FindUserInterface(user, version));
+    void* raw;
+    {
+        SteamHostGuard guard;
+        raw = p_FindUserInterface(user, version);
+    }
+    return wrap_host_interface(iface_index_for_version(version), raw);
 }
 STEAM_CALL void* SteamInternal_FindOrCreateGameServerInterface(int user, const char* version) {
     load_host();
     if (!p_FindGameServerInterface)
         return nullptr;
-    return wrap_host_interface(iface_index_for_version(version),
-                               p_FindGameServerInterface(user, version));
+    void* raw;
+    {
+        SteamHostGuard guard;
+        raw = p_FindGameServerInterface(user, version);
+    }
+    return wrap_host_interface(iface_index_for_version(version), raw);
 }
 STEAM_CALL bool SteamInternal_GameServer_Init(u32 ip, u16 steam_port, u16 game_port,
                                    u16 query_port, u32 mode, const char* version) {
     load_host();
-    return p_GameServerInit
-        ? p_GameServerInit(ip, steam_port, game_port, query_port, mode, version)
-        : false;
+    if (!p_GameServerInit) return false;
+    SteamHostGuard guard;
+    return p_GameServerInit(ip, steam_port, game_port, query_port, mode, version);
 }
 STEAM_CALL bool SteamGameServer_Init(u32 ip, u16 steam_port, u16 game_port, u16 query_port,
                           u32 mode, const char* version) {
@@ -399,15 +544,16 @@ STEAM_CALL bool SteamGameServer_Init(u32 ip, u16 steam_port, u16 game_port, u16 
 STEAM_CALL bool SteamGameServer_InitSafe(u32 ip, u16 steam_port, u16 game_port, u16 query_port,
                               u32 mode, const char* version) {
     load_host();
-    return p_GameServerInitSafe
-        ? p_GameServerInitSafe(ip, steam_port, game_port, query_port, mode, version) : false;
+    if (!p_GameServerInitSafe) return false;
+    SteamHostGuard guard;
+    return p_GameServerInitSafe(ip, steam_port, game_port, query_port, mode, version);
 }
-STEAM_CALL void SteamGameServer_Shutdown() { load_host(); if (p_GameServerShutdown) p_GameServerShutdown(); }
-STEAM_CALL void SteamGameServer_RunCallbacks() { load_host(); if (p_GameServerRunCallbacks) p_GameServerRunCallbacks(); }
-STEAM_CALL int SteamGameServer_GetHSteamUser() { load_host(); return p_GameServerGetHSteamUser ? p_GameServerGetHSteamUser() : 0; }
-STEAM_CALL int SteamGameServer_GetHSteamPipe() { load_host(); return p_GameServerGetHSteamPipe ? p_GameServerGetHSteamPipe() : 0; }
-STEAM_CALL bool SteamGameServer_BSecure() { load_host(); return p_GameServerBSecure ? p_GameServerBSecure() : false; }
-STEAM_CALL u64 SteamGameServer_GetSteamID() { load_host(); return p_GameServerGetSteamID ? p_GameServerGetSteamID() : 0; }
+STEAM_CALL void SteamGameServer_Shutdown() { load_host(); if (p_GameServerShutdown) { SteamHostGuard guard; p_GameServerShutdown(); } }
+STEAM_CALL void SteamGameServer_RunCallbacks() { load_host(); if (p_GameServerRunCallbacks) { SteamHostGuard guard; p_GameServerRunCallbacks(); } }
+STEAM_CALL int SteamGameServer_GetHSteamUser() { load_host(); if (!p_GameServerGetHSteamUser) return 0; SteamHostGuard guard; return p_GameServerGetHSteamUser(); }
+STEAM_CALL int SteamGameServer_GetHSteamPipe() { load_host(); if (!p_GameServerGetHSteamPipe) return 0; SteamHostGuard guard; return p_GameServerGetHSteamPipe(); }
+STEAM_CALL bool SteamGameServer_BSecure() { load_host(); if (!p_GameServerBSecure) return false; SteamHostGuard guard; return p_GameServerBSecure(); }
+STEAM_CALL u64 SteamGameServer_GetSteamID() { load_host(); if (!p_GameServerGetSteamID) return 0; SteamHostGuard guard; return p_GameServerGetSteamID(); }
 
 STEAM_CALL void Steam_RunCallbacks(u32 pipe) { (void)pipe; SteamAPI_RunCallbacks(); }
 STEAM_CALL int Steam_GetHSteamUserCurrent() { return SteamAPI_GetHSteamUser(); }
@@ -421,7 +567,29 @@ STEAM_CALL void* SteamMatchmaking() { return IFACE("Matchmaking"); }
 STEAM_CALL void* SteamUtils() { return IFACE("Utils"); }
 STEAM_CALL void* SteamScreenshots() { return IFACE("Screenshots"); }
 STEAM_CALL void* SteamHTTP() { return IFACE("HTTP"); }
-STEAM_CALL void* SteamRemoteStorage() { return IFACE("RemoteStorage"); }
+STEAM_CALL void* SteamRemoteStorage() {
+    load_host();
+    if (g_host && g_rs_iface_version > 0 && g_rs_iface_version <= 12) {
+        void* host_iface = nullptr;
+        if (p_HostSteamRemoteStorage) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamRemoteStorage();
+        }
+        if (!host_iface && p_FindUserInterface && p_GetHSteamUser) {
+            char ver[64];
+            snprintf(ver, sizeof(ver), "STEAMREMOTESTORAGE_INTERFACE_VERSION%03d",
+                     g_rs_iface_version);
+            SteamHostGuard guard;
+            host_iface = p_FindUserInterface(p_GetHSteamUser(), ver);
+        }
+        if (host_iface) {
+            g_rs012_obj[0] = rs012::g_vtable;
+            g_rs012_obj[1] = host_iface;
+            return g_rs012_obj;
+        }
+    }
+    return IFACE("RemoteStorage");
+}
 STEAM_CALL void* SteamUGC() { return IFACE("UGC"); }
 STEAM_CALL void* SteamController() { return IFACE("Controller"); }
 STEAM_CALL void* SteamAppList() { return IFACE("AppList"); }

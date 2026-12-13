@@ -811,6 +811,7 @@ BOOL MEW4GAPI ClipCursor(const RECT* r);
 BOOL MEW4GAPI CloseClipboard(void);
 BOOL MEW4GAPI CloseDesktop(u32 desktop);
 BOOL MEW4GAPI CloseWindow(u32 hwnd);
+BOOL MEW4GAPI OpenIcon(u32 hwnd);
 i32 MEW4GAPI CopyAcceleratorTableA(u32 haccel, void* out, i32 count);
 i32 MEW4GAPI CopyAcceleratorTableW(u32 haccel, void* out, i32 count);
 u32 MEW4GAPI CopyIcon(u32 hicon);

@@ -1133,6 +1133,41 @@ static bool warn_missing_once(const char* norm) {
     return true;
 }
 
+static i32 MEW4GAPI d3dx9_save_surface_stub(const void* dest_file, u32 format,
+                                            void* src_surface, const void* palette,
+                                            const void* src_rect) {
+    (void)dest_file;
+    (void)format;
+    (void)src_surface;
+    (void)palette;
+    (void)src_rect;
+    return (i32)0x80004001; // E_NOTIMPL
+}
+
+static const ModuleExport g_d3dx9_fallback_exports[] = {
+    {"D3DXSaveSurfaceToFileA", 0, (void*)(uptr)&d3dx9_save_surface_stub, nullptr},
+    {"D3DXSaveSurfaceToFileW", 0, (void*)(uptr)&d3dx9_save_surface_stub, nullptr},
+};
+
+static bool is_d3dx9_name(const char* norm) {
+    if (strncasecmp(norm, "d3dx9_", 6) != 0)
+        return false;
+    const char* p = norm + 6;
+    if (*p < '0' || *p > '9')
+        return false;
+    while (*p >= '0' && *p <= '9')
+        p++;
+    return strcasecmp(p, ".dll") == 0;
+}
+
+static Module* d3dx9_fallback(const char* norm) {
+    Module* m = module_register_builtin(norm, g_d3dx9_fallback_exports,
+                                        ARRAY_SIZE(g_d3dx9_fallback_exports), 0, nullptr);
+    if (m)
+        LOG_WARN("loader: %s not found on disk; using minimal built-in fallback", norm);
+    return m;
+}
+
 static Module* load_library_with_fallback(const char* name, bool data_only, bool add_ref) {
     if (!name)
         return nullptr;
@@ -1146,6 +1181,12 @@ static Module* load_library_with_fallback(const char* name, bool data_only, bool
     if (!d3dcompiler_version_of(norm, &requested)) {
         if (strncasecmp(norm, "api-ms-win-", 11) == 0) {
             Module* fb = api_set_fallback(norm);
+            if (fb && add_ref)
+                module_addref(fb);
+            return fb;
+        }
+        if (!data_only && is_d3dx9_name(norm)) {
+            Module* fb = d3dx9_fallback(norm);
             if (fb && add_ref)
                 module_addref(fb);
             return fb;

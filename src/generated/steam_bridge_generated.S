@@ -4836,7 +4836,27 @@ steam_vtbl_stub_0:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_0
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -4863,7 +4883,27 @@ steam_flat_stub_0:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_0
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -4887,7 +4927,27 @@ steam_vtbl_stub_1:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_1
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -4916,7 +4976,27 @@ steam_flat_stub_1:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_1
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -4940,7 +5020,27 @@ steam_vtbl_stub_2:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_2
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -4969,7 +5069,27 @@ steam_flat_stub_2:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_2
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -4995,7 +5115,27 @@ steam_vtbl_stub_3:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_3
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5026,7 +5166,27 @@ steam_flat_stub_3:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_3
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5052,7 +5212,27 @@ steam_vtbl_stub_4:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_4
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5083,7 +5263,27 @@ steam_flat_stub_4:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_4
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5111,7 +5311,27 @@ steam_vtbl_stub_5:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_5
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5144,7 +5364,27 @@ steam_flat_stub_5:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_5
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5172,7 +5412,27 @@ steam_vtbl_stub_6:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_6
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5205,7 +5465,27 @@ steam_flat_stub_6:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_6
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5231,7 +5511,27 @@ steam_vtbl_stub_7:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_7
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5262,7 +5562,27 @@ steam_flat_stub_7:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_7
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5290,7 +5610,27 @@ steam_vtbl_stub_8:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_8
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5323,7 +5663,27 @@ steam_flat_stub_8:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_8
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5349,7 +5709,27 @@ steam_vtbl_stub_9:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_9
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5380,7 +5760,27 @@ steam_flat_stub_9:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_9
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5408,7 +5808,27 @@ steam_vtbl_stub_10:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_10
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5441,7 +5861,27 @@ steam_flat_stub_10:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_10
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5469,7 +5909,27 @@ steam_vtbl_stub_11:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_11
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5502,7 +5962,27 @@ steam_flat_stub_11:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_11
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5530,7 +6010,27 @@ steam_vtbl_stub_12:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_12
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5563,7 +6063,27 @@ steam_flat_stub_12:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_12
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5591,7 +6111,27 @@ steam_vtbl_stub_13:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_13
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5624,7 +6164,27 @@ steam_flat_stub_13:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_13
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5652,7 +6212,27 @@ steam_vtbl_stub_14:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_14
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5685,7 +6265,27 @@ steam_flat_stub_14:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_14
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5713,7 +6313,27 @@ steam_vtbl_stub_15:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_15
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5746,7 +6366,27 @@ steam_flat_stub_15:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_15
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5774,7 +6414,27 @@ steam_vtbl_stub_16:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_16
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5807,7 +6467,27 @@ steam_flat_stub_16:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_16
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5835,7 +6515,27 @@ steam_vtbl_stub_17:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_17
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5868,7 +6568,27 @@ steam_flat_stub_17:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_17
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5896,7 +6616,27 @@ steam_vtbl_stub_18:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_18
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5929,7 +6669,27 @@ steam_flat_stub_18:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_18
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -5951,7 +6711,27 @@ steam_vtbl_stub_19:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_19
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -5978,7 +6758,27 @@ steam_flat_stub_19:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_19
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6002,7 +6802,27 @@ steam_vtbl_stub_20:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_20
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6031,7 +6851,27 @@ steam_flat_stub_20:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_20
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6053,7 +6893,27 @@ steam_vtbl_stub_21:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_21
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6080,7 +6940,27 @@ steam_flat_stub_21:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_21
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6108,7 +6988,27 @@ steam_vtbl_stub_22:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_22
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6141,7 +7041,27 @@ steam_flat_stub_22:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_22
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6169,7 +7089,27 @@ steam_vtbl_stub_23:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_23
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6202,7 +7142,27 @@ steam_flat_stub_23:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_23
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6230,7 +7190,27 @@ steam_vtbl_stub_24:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_24
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6263,7 +7243,27 @@ steam_flat_stub_24:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_24
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6291,7 +7291,27 @@ steam_vtbl_stub_25:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_25
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6324,7 +7344,27 @@ steam_flat_stub_25:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_25
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6352,7 +7392,27 @@ steam_vtbl_stub_26:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_26
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6385,7 +7445,27 @@ steam_flat_stub_26:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_26
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6413,7 +7493,27 @@ steam_vtbl_stub_27:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_27
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6446,7 +7546,27 @@ steam_flat_stub_27:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_27
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6474,7 +7594,27 @@ steam_vtbl_stub_28:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_28
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6507,7 +7647,27 @@ steam_flat_stub_28:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_28
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6535,7 +7695,27 @@ steam_vtbl_stub_29:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_29
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6568,7 +7748,27 @@ steam_flat_stub_29:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_29
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6596,7 +7796,27 @@ steam_vtbl_stub_30:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_30
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6629,7 +7849,27 @@ steam_flat_stub_30:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_30
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6657,7 +7897,27 @@ steam_vtbl_stub_31:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_31
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6690,7 +7950,27 @@ steam_flat_stub_31:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_31
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6718,7 +7998,27 @@ steam_vtbl_stub_32:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_32
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6751,7 +8051,27 @@ steam_flat_stub_32:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_32
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6773,7 +8093,27 @@ steam_vtbl_stub_33:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_33
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6800,7 +8140,27 @@ steam_flat_stub_33:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_33
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6822,7 +8182,27 @@ steam_vtbl_stub_34:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_34
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6849,7 +8229,27 @@ steam_flat_stub_34:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_34
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6871,7 +8271,27 @@ steam_vtbl_stub_35:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_35
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -6902,7 +8322,27 @@ steam_flat_stub_35:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_35
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -6938,7 +8378,27 @@ steam_vtbl_stub_36:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_36
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -6979,7 +8439,27 @@ steam_flat_stub_36:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_36
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7005,7 +8485,27 @@ steam_vtbl_stub_37:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_37
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7036,7 +8536,27 @@ steam_flat_stub_37:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_37
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7066,7 +8586,27 @@ steam_vtbl_stub_38:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_38
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7101,7 +8641,27 @@ steam_flat_stub_38:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_38
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7127,7 +8687,27 @@ steam_vtbl_stub_39:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_39
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7158,7 +8738,27 @@ steam_flat_stub_39:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_39
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7180,7 +8780,27 @@ steam_vtbl_stub_40:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_40
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7207,7 +8827,27 @@ steam_flat_stub_40:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_40
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7229,7 +8869,27 @@ steam_vtbl_stub_41:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_41
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7256,7 +8916,27 @@ steam_flat_stub_41:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_41
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7284,7 +8964,27 @@ steam_vtbl_stub_42:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_42
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7317,7 +9017,27 @@ steam_flat_stub_42:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_42
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7357,7 +9077,27 @@ steam_vtbl_stub_43:
 	movl %eax, 32(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_43
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7402,7 +9142,27 @@ steam_flat_stub_43:
 	movl %eax, 32(%esp)
 	movl 40(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_43
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $40, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7436,7 +9196,27 @@ steam_vtbl_stub_44:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_44
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7475,7 +9255,27 @@ steam_flat_stub_44:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_44
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7497,7 +9297,27 @@ steam_vtbl_stub_45:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_45
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7524,7 +9344,27 @@ steam_flat_stub_45:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_45
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7554,7 +9394,27 @@ steam_vtbl_stub_46:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_46
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7589,7 +9449,27 @@ steam_flat_stub_46:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_46
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7613,7 +9493,27 @@ steam_vtbl_stub_47:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_47
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7642,7 +9542,27 @@ steam_flat_stub_47:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_47
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7672,7 +9592,27 @@ steam_vtbl_stub_48:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_48
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7707,7 +9647,27 @@ steam_flat_stub_48:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_48
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7733,7 +9693,27 @@ steam_vtbl_stub_49:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_49
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7764,7 +9744,27 @@ steam_flat_stub_49:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_49
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7788,7 +9788,27 @@ steam_vtbl_stub_50:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_50
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7817,7 +9837,27 @@ steam_flat_stub_50:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_50
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7845,7 +9885,27 @@ steam_vtbl_stub_51:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_51
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7878,7 +9938,27 @@ steam_flat_stub_51:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_51
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7900,7 +9980,27 @@ steam_vtbl_stub_52:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_52
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7927,7 +10027,27 @@ steam_flat_stub_52:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_52
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -7957,7 +10077,27 @@ steam_vtbl_stub_53:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_53
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -7992,7 +10132,27 @@ steam_flat_stub_53:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_53
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8018,7 +10178,27 @@ steam_vtbl_stub_54:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_54
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8049,7 +10229,27 @@ steam_flat_stub_54:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_54
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8077,7 +10277,27 @@ steam_vtbl_stub_55:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_55
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8110,7 +10330,27 @@ steam_flat_stub_55:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_55
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8136,7 +10376,27 @@ steam_vtbl_stub_56:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_56
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8167,7 +10427,27 @@ steam_flat_stub_56:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_56
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8189,7 +10469,27 @@ steam_vtbl_stub_57:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_57
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8216,7 +10516,27 @@ steam_flat_stub_57:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_57
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8240,7 +10560,27 @@ steam_vtbl_stub_58:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_58
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8269,7 +10609,27 @@ steam_flat_stub_58:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_58
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8291,7 +10651,27 @@ steam_vtbl_stub_59:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_59
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8318,7 +10698,27 @@ steam_flat_stub_59:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_59
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8340,7 +10740,27 @@ steam_vtbl_stub_60:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_60
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8367,7 +10787,27 @@ steam_flat_stub_60:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_60
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8389,7 +10829,27 @@ steam_vtbl_stub_61:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_61
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8416,7 +10876,27 @@ steam_flat_stub_61:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_61
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8438,7 +10918,27 @@ steam_vtbl_stub_62:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_62
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8465,7 +10965,27 @@ steam_flat_stub_62:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_62
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8487,7 +11007,27 @@ steam_vtbl_stub_63:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_63
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8514,7 +11054,27 @@ steam_flat_stub_63:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_63
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8536,7 +11096,27 @@ steam_vtbl_stub_64:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_64
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8563,7 +11143,27 @@ steam_flat_stub_64:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_64
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8587,7 +11187,27 @@ steam_vtbl_stub_65:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_65
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8616,7 +11236,27 @@ steam_flat_stub_65:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_65
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8638,7 +11278,27 @@ steam_vtbl_stub_66:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_66
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8665,7 +11325,27 @@ steam_flat_stub_66:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_66
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8687,7 +11367,27 @@ steam_vtbl_stub_67:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_67
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8714,7 +11414,27 @@ steam_flat_stub_67:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_67
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8738,7 +11458,27 @@ steam_vtbl_stub_68:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_68
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8767,7 +11507,27 @@ steam_flat_stub_68:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_68
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8793,7 +11553,27 @@ steam_vtbl_stub_69:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_69
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -8828,7 +11608,27 @@ steam_flat_stub_69:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_69
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8854,7 +11654,27 @@ steam_vtbl_stub_70:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_70
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8885,7 +11705,27 @@ steam_flat_stub_70:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_70
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8911,7 +11751,27 @@ steam_vtbl_stub_71:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_71
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8942,7 +11802,27 @@ steam_flat_stub_71:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_71
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -8968,7 +11848,27 @@ steam_vtbl_stub_72:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_72
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -8999,7 +11899,27 @@ steam_flat_stub_72:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_72
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9027,7 +11947,27 @@ steam_vtbl_stub_73:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_73
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9060,7 +12000,27 @@ steam_flat_stub_73:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_73
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9088,7 +12048,27 @@ steam_vtbl_stub_74:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_74
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9121,7 +12101,27 @@ steam_flat_stub_74:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_74
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9147,7 +12147,27 @@ steam_vtbl_stub_75:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_75
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9178,7 +12198,27 @@ steam_flat_stub_75:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_75
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9204,7 +12244,27 @@ steam_vtbl_stub_76:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_76
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9235,7 +12295,27 @@ steam_flat_stub_76:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_76
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9257,7 +12337,27 @@ steam_vtbl_stub_77:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_77
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9284,7 +12384,27 @@ steam_flat_stub_77:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_77
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9308,7 +12428,27 @@ steam_vtbl_stub_78:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_78
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9337,7 +12477,27 @@ steam_flat_stub_78:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_78
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9361,7 +12521,27 @@ steam_vtbl_stub_79:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_79
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9390,7 +12570,27 @@ steam_flat_stub_79:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_79
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9414,7 +12614,27 @@ steam_vtbl_stub_80:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_80
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9443,7 +12663,27 @@ steam_flat_stub_80:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_80
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9471,7 +12711,27 @@ steam_vtbl_stub_81:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_81
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9504,7 +12764,27 @@ steam_flat_stub_81:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_81
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9532,7 +12812,27 @@ steam_vtbl_stub_82:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_82
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9565,7 +12865,27 @@ steam_flat_stub_82:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_82
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9587,7 +12907,27 @@ steam_vtbl_stub_83:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_83
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9614,7 +12954,27 @@ steam_flat_stub_83:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_83
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9638,7 +12998,27 @@ steam_vtbl_stub_84:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_84
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -9671,7 +13051,27 @@ steam_flat_stub_84:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_84
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9697,7 +13097,27 @@ steam_vtbl_stub_85:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_85
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9728,7 +13148,27 @@ steam_flat_stub_85:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_85
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9754,7 +13194,27 @@ steam_vtbl_stub_86:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_86
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9785,7 +13245,27 @@ steam_flat_stub_86:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_86
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9817,7 +13297,27 @@ steam_vtbl_stub_87:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_87
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9854,7 +13354,27 @@ steam_flat_stub_87:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_87
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9880,7 +13400,27 @@ steam_vtbl_stub_88:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_88
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9911,7 +13451,27 @@ steam_flat_stub_88:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_88
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9937,7 +13497,27 @@ steam_vtbl_stub_89:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_89
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -9968,7 +13548,27 @@ steam_flat_stub_89:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_89
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -9996,7 +13596,27 @@ steam_vtbl_stub_90:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_90
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -10033,7 +13653,27 @@ steam_flat_stub_90:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_90
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10063,7 +13703,27 @@ steam_vtbl_stub_91:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_91
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10098,7 +13758,27 @@ steam_flat_stub_91:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_91
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10126,7 +13806,27 @@ steam_vtbl_stub_92:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_92
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10159,7 +13859,27 @@ steam_flat_stub_92:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_92
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10183,7 +13903,27 @@ steam_vtbl_stub_93:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_93
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10212,7 +13952,27 @@ steam_flat_stub_93:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_93
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10240,7 +14000,27 @@ steam_vtbl_stub_94:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_94
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10273,7 +14053,27 @@ steam_flat_stub_94:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_94
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10299,7 +14099,27 @@ steam_vtbl_stub_95:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_95
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10330,7 +14150,27 @@ steam_flat_stub_95:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_95
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10356,7 +14196,27 @@ steam_vtbl_stub_96:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_96
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10387,7 +14247,27 @@ steam_flat_stub_96:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_96
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10413,7 +14293,27 @@ steam_vtbl_stub_97:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_97
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10444,7 +14344,27 @@ steam_flat_stub_97:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_97
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10470,7 +14390,27 @@ steam_vtbl_stub_98:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_98
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10501,7 +14441,27 @@ steam_flat_stub_98:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_98
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10527,7 +14487,27 @@ steam_vtbl_stub_99:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_99
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10558,7 +14538,27 @@ steam_flat_stub_99:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_99
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10584,7 +14584,27 @@ steam_vtbl_stub_100:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_100
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10615,7 +14635,27 @@ steam_flat_stub_100:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_100
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10641,7 +14681,27 @@ steam_vtbl_stub_101:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_101
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10672,7 +14732,27 @@ steam_flat_stub_101:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_101
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10700,7 +14780,27 @@ steam_vtbl_stub_102:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_102
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10733,7 +14833,27 @@ steam_flat_stub_102:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_102
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10759,7 +14879,27 @@ steam_vtbl_stub_103:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_103
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10790,7 +14930,27 @@ steam_flat_stub_103:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_103
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10816,7 +14976,27 @@ steam_vtbl_stub_104:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_104
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -10851,7 +15031,27 @@ steam_flat_stub_104:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_104
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10877,7 +15077,27 @@ steam_vtbl_stub_105:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_105
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -10908,7 +15128,27 @@ steam_flat_stub_105:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_105
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10936,7 +15176,27 @@ steam_vtbl_stub_106:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_106
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -10973,7 +15233,27 @@ steam_flat_stub_106:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_106
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -10999,7 +15279,27 @@ steam_vtbl_stub_107:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_107
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11030,7 +15330,27 @@ steam_flat_stub_107:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_107
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11052,7 +15372,27 @@ steam_vtbl_stub_108:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_108
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11079,7 +15419,27 @@ steam_flat_stub_108:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_108
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11107,7 +15467,27 @@ steam_vtbl_stub_109:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_109
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11140,7 +15520,27 @@ steam_flat_stub_109:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_109
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11166,7 +15566,27 @@ steam_vtbl_stub_110:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_110
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11197,7 +15617,27 @@ steam_flat_stub_110:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_110
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11225,7 +15665,27 @@ steam_vtbl_stub_111:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_111
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11258,7 +15718,27 @@ steam_flat_stub_111:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_111
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11284,7 +15764,27 @@ steam_vtbl_stub_112:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_112
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11315,7 +15815,27 @@ steam_flat_stub_112:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_112
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11343,7 +15863,27 @@ steam_vtbl_stub_113:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_113
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11376,7 +15916,27 @@ steam_flat_stub_113:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_113
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11398,7 +15958,27 @@ steam_vtbl_stub_114:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_114
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11425,7 +16005,27 @@ steam_flat_stub_114:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_114
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11449,7 +16049,27 @@ steam_vtbl_stub_115:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_115
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -11482,7 +16102,27 @@ steam_flat_stub_115:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_115
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11508,7 +16148,27 @@ steam_vtbl_stub_116:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_116
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11539,7 +16199,27 @@ steam_flat_stub_116:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_116
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11565,7 +16245,27 @@ steam_vtbl_stub_117:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_117
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11596,7 +16296,27 @@ steam_flat_stub_117:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_117
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11622,7 +16342,27 @@ steam_vtbl_stub_118:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_118
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11653,7 +16393,27 @@ steam_flat_stub_118:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_118
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11679,7 +16439,27 @@ steam_vtbl_stub_119:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_119
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11710,7 +16490,27 @@ steam_flat_stub_119:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_119
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11736,7 +16536,27 @@ steam_vtbl_stub_120:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_120
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11767,7 +16587,27 @@ steam_flat_stub_120:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_120
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11795,7 +16635,27 @@ steam_vtbl_stub_121:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_121
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -11832,7 +16692,27 @@ steam_flat_stub_121:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_121
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11860,7 +16740,27 @@ steam_vtbl_stub_122:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_122
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11893,7 +16793,27 @@ steam_flat_stub_122:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_122
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -11929,7 +16849,27 @@ steam_vtbl_stub_123:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_123
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -11970,7 +16910,27 @@ steam_flat_stub_123:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_123
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12000,7 +16960,27 @@ steam_vtbl_stub_124:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_124
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12035,7 +17015,27 @@ steam_flat_stub_124:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_124
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12061,7 +17061,27 @@ steam_vtbl_stub_125:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_125
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12092,7 +17112,27 @@ steam_flat_stub_125:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_125
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12118,7 +17158,27 @@ steam_vtbl_stub_126:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_126
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12149,7 +17209,27 @@ steam_flat_stub_126:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_126
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12175,7 +17255,27 @@ steam_vtbl_stub_127:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_127
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12206,7 +17306,27 @@ steam_flat_stub_127:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_127
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12230,7 +17350,27 @@ steam_vtbl_stub_128:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_128
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12259,7 +17399,27 @@ steam_flat_stub_128:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_128
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12287,7 +17447,27 @@ steam_vtbl_stub_129:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_129
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12320,7 +17500,27 @@ steam_flat_stub_129:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_129
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12354,7 +17554,27 @@ steam_vtbl_stub_130:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_130
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12393,7 +17613,27 @@ steam_flat_stub_130:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_130
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12419,7 +17659,27 @@ steam_vtbl_stub_131:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_131
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12450,7 +17710,27 @@ steam_flat_stub_131:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_131
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12476,7 +17756,27 @@ steam_vtbl_stub_132:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_132
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12507,7 +17807,27 @@ steam_flat_stub_132:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_132
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12531,7 +17851,27 @@ steam_vtbl_stub_133:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_133
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12560,7 +17900,27 @@ steam_flat_stub_133:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_133
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12586,7 +17946,27 @@ steam_vtbl_stub_134:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_134
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12617,7 +17997,27 @@ steam_flat_stub_134:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_134
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12643,7 +18043,27 @@ steam_vtbl_stub_135:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_135
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12674,7 +18094,27 @@ steam_flat_stub_135:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_135
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12696,7 +18136,27 @@ steam_vtbl_stub_136:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_136
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12723,7 +18183,27 @@ steam_flat_stub_136:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_136
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12749,7 +18229,27 @@ steam_vtbl_stub_137:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_137
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12780,7 +18280,27 @@ steam_flat_stub_137:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_137
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12804,7 +18324,27 @@ steam_vtbl_stub_138:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_138
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12833,7 +18373,27 @@ steam_flat_stub_138:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_138
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12857,7 +18417,27 @@ steam_vtbl_stub_139:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_139
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12886,7 +18466,27 @@ steam_flat_stub_139:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_139
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12912,7 +18512,27 @@ steam_vtbl_stub_140:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_140
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -12943,7 +18563,27 @@ steam_flat_stub_140:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_140
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -12971,7 +18611,27 @@ steam_vtbl_stub_141:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_141
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13004,7 +18664,27 @@ steam_flat_stub_141:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_141
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13034,7 +18714,27 @@ steam_vtbl_stub_142:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_142
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13069,7 +18769,27 @@ steam_flat_stub_142:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_142
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13099,7 +18819,27 @@ steam_vtbl_stub_143:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_143
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13134,7 +18874,27 @@ steam_flat_stub_143:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_143
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13156,7 +18916,27 @@ steam_vtbl_stub_144:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_144
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13183,7 +18963,27 @@ steam_flat_stub_144:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_144
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13205,7 +19005,27 @@ steam_vtbl_stub_145:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_145
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13232,7 +19052,27 @@ steam_flat_stub_145:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_145
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13254,7 +19094,27 @@ steam_vtbl_stub_146:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_146
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13281,7 +19141,27 @@ steam_flat_stub_146:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_146
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13303,7 +19183,27 @@ steam_vtbl_stub_147:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_147
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13330,7 +19230,27 @@ steam_flat_stub_147:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_147
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13352,7 +19272,27 @@ steam_vtbl_stub_148:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_148
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13379,7 +19319,27 @@ steam_flat_stub_148:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_148
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13407,7 +19367,27 @@ steam_vtbl_stub_149:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_149
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13440,7 +19420,27 @@ steam_flat_stub_149:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_149
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13468,7 +19468,27 @@ steam_vtbl_stub_150:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_150
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13501,7 +19521,27 @@ steam_flat_stub_150:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_150
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13523,7 +19563,27 @@ steam_vtbl_stub_151:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_151
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13550,7 +19610,27 @@ steam_flat_stub_151:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_151
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13572,7 +19652,27 @@ steam_vtbl_stub_152:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_152
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13599,7 +19699,27 @@ steam_flat_stub_152:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_152
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13623,7 +19743,27 @@ steam_vtbl_stub_153:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_153
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13652,7 +19792,27 @@ steam_flat_stub_153:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_153
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13680,7 +19840,27 @@ steam_vtbl_stub_154:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_154
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13713,7 +19893,27 @@ steam_flat_stub_154:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_154
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13739,7 +19939,27 @@ steam_vtbl_stub_155:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_155
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13770,7 +19990,27 @@ steam_flat_stub_155:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_155
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13804,7 +20044,27 @@ steam_vtbl_stub_156:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_156
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13843,7 +20103,27 @@ steam_flat_stub_156:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_156
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13865,7 +20145,27 @@ steam_vtbl_stub_157:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_157
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13892,7 +20192,27 @@ steam_flat_stub_157:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_157
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13916,7 +20236,27 @@ steam_vtbl_stub_158:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_158
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13945,7 +20285,27 @@ steam_flat_stub_158:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_158
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -13967,7 +20327,27 @@ steam_vtbl_stub_159:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_159
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -13994,7 +20374,27 @@ steam_flat_stub_159:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_159
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14016,7 +20416,27 @@ steam_vtbl_stub_160:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_160
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14043,7 +20463,27 @@ steam_flat_stub_160:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_160
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14067,7 +20507,27 @@ steam_vtbl_stub_161:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_161
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14096,7 +20556,27 @@ steam_flat_stub_161:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_161
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14128,7 +20608,27 @@ steam_vtbl_stub_162:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_162
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14165,7 +20665,27 @@ steam_flat_stub_162:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_162
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14187,7 +20707,27 @@ steam_vtbl_stub_163:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_163
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14214,7 +20754,27 @@ steam_flat_stub_163:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_163
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14240,7 +20800,27 @@ steam_vtbl_stub_164:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_164
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14271,7 +20851,27 @@ steam_flat_stub_164:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_164
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14293,7 +20893,27 @@ steam_vtbl_stub_165:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_165
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14320,7 +20940,27 @@ steam_flat_stub_165:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_165
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14342,7 +20982,27 @@ steam_vtbl_stub_166:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_166
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14369,7 +21029,27 @@ steam_flat_stub_166:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_166
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14395,7 +21075,27 @@ steam_vtbl_stub_167:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_167
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14426,7 +21126,27 @@ steam_flat_stub_167:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_167
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14448,7 +21168,27 @@ steam_vtbl_stub_168:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_168
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14475,7 +21215,27 @@ steam_flat_stub_168:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_168
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14497,7 +21257,27 @@ steam_vtbl_stub_169:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_169
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14524,7 +21304,27 @@ steam_flat_stub_169:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_169
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14546,7 +21346,27 @@ steam_vtbl_stub_170:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_170
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14573,7 +21393,27 @@ steam_flat_stub_170:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_170
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14597,7 +21437,27 @@ steam_vtbl_stub_171:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_171
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14626,7 +21486,27 @@ steam_flat_stub_171:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_171
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14648,7 +21528,27 @@ steam_vtbl_stub_172:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_172
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14675,7 +21575,27 @@ steam_flat_stub_172:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_172
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14699,7 +21619,27 @@ steam_vtbl_stub_173:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_173
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14728,7 +21668,27 @@ steam_flat_stub_173:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_173
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14762,7 +21722,27 @@ steam_vtbl_stub_174:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_174
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14801,7 +21781,27 @@ steam_flat_stub_174:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_174
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14825,7 +21825,27 @@ steam_vtbl_stub_175:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_175
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14854,7 +21874,27 @@ steam_flat_stub_175:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_175
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14886,7 +21926,27 @@ steam_vtbl_stub_176:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_176
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14923,7 +21983,27 @@ steam_flat_stub_176:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_176
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14947,7 +22027,27 @@ steam_vtbl_stub_177:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_177
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -14976,7 +22076,27 @@ steam_flat_stub_177:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_177
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -14998,7 +22118,27 @@ steam_vtbl_stub_178:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_178
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15025,7 +22165,27 @@ steam_flat_stub_178:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_178
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15047,7 +22207,27 @@ steam_vtbl_stub_179:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_179
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15074,7 +22254,27 @@ steam_flat_stub_179:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_179
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15096,7 +22296,27 @@ steam_vtbl_stub_180:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_180
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15123,7 +22343,27 @@ steam_flat_stub_180:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_180
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15145,7 +22385,27 @@ steam_vtbl_stub_181:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_181
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15172,7 +22432,27 @@ steam_flat_stub_181:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_181
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15194,7 +22474,27 @@ steam_vtbl_stub_182:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_182
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15221,7 +22521,27 @@ steam_flat_stub_182:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_182
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15243,7 +22563,27 @@ steam_vtbl_stub_183:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_183
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15270,7 +22610,27 @@ steam_flat_stub_183:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_183
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15306,7 +22666,27 @@ steam_vtbl_stub_184:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_184
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15347,7 +22727,27 @@ steam_flat_stub_184:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_184
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15381,7 +22781,27 @@ steam_vtbl_stub_185:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_185
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15420,7 +22840,27 @@ steam_flat_stub_185:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_185
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15452,7 +22892,27 @@ steam_vtbl_stub_186:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_186
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15489,7 +22949,27 @@ steam_flat_stub_186:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_186
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15511,7 +22991,27 @@ steam_vtbl_stub_187:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_187
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15538,7 +23038,27 @@ steam_flat_stub_187:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_187
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15566,7 +23086,27 @@ steam_vtbl_stub_188:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_188
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15599,7 +23139,27 @@ steam_flat_stub_188:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_188
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15627,7 +23187,27 @@ steam_vtbl_stub_189:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_189
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15660,7 +23240,27 @@ steam_flat_stub_189:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_189
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15686,7 +23286,27 @@ steam_vtbl_stub_190:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_190
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15717,7 +23337,27 @@ steam_flat_stub_190:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_190
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15741,7 +23381,27 @@ steam_vtbl_stub_191:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_191
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15770,7 +23430,27 @@ steam_flat_stub_191:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_191
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15794,7 +23474,27 @@ steam_vtbl_stub_192:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_192
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15823,7 +23523,27 @@ steam_flat_stub_192:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_192
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15847,7 +23567,27 @@ steam_vtbl_stub_193:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_193
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15876,7 +23616,27 @@ steam_flat_stub_193:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_193
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15902,7 +23662,27 @@ steam_vtbl_stub_194:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_194
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -15933,7 +23713,27 @@ steam_flat_stub_194:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_194
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -15957,7 +23757,27 @@ steam_vtbl_stub_195:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_195
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -15990,7 +23810,27 @@ steam_flat_stub_195:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_195
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16016,7 +23856,27 @@ steam_vtbl_stub_196:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_196
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16047,7 +23907,27 @@ steam_flat_stub_196:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_196
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16073,7 +23953,27 @@ steam_vtbl_stub_197:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_197
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16104,7 +24004,27 @@ steam_flat_stub_197:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_197
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16130,7 +24050,27 @@ steam_vtbl_stub_198:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_198
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16161,7 +24101,27 @@ steam_flat_stub_198:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_198
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16191,7 +24151,27 @@ steam_vtbl_stub_199:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_199
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16226,7 +24206,27 @@ steam_flat_stub_199:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_199
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16252,7 +24252,27 @@ steam_vtbl_stub_200:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_200
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16283,7 +24303,27 @@ steam_flat_stub_200:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_200
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16311,7 +24351,27 @@ steam_vtbl_stub_201:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_201
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -16348,7 +24408,27 @@ steam_flat_stub_201:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_201
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16376,7 +24456,27 @@ steam_vtbl_stub_202:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_202
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16409,7 +24509,27 @@ steam_flat_stub_202:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_202
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16439,7 +24559,27 @@ steam_vtbl_stub_203:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_203
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16474,7 +24614,27 @@ steam_flat_stub_203:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_203
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16500,7 +24660,27 @@ steam_vtbl_stub_204:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_204
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16531,7 +24711,27 @@ steam_flat_stub_204:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_204
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16567,7 +24767,27 @@ steam_vtbl_stub_205:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_205
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16608,7 +24828,27 @@ steam_flat_stub_205:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_205
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16636,7 +24876,27 @@ steam_vtbl_stub_206:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_206
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16669,7 +24929,27 @@ steam_flat_stub_206:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_206
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16701,7 +24981,27 @@ steam_vtbl_stub_207:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_207
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16738,7 +25038,27 @@ steam_flat_stub_207:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_207
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16768,7 +25088,27 @@ steam_vtbl_stub_208:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_208
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16803,7 +25143,27 @@ steam_flat_stub_208:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_208
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16833,7 +25193,27 @@ steam_vtbl_stub_209:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_209
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16868,7 +25248,27 @@ steam_flat_stub_209:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_209
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16904,7 +25304,27 @@ steam_vtbl_stub_210:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_210
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -16945,7 +25365,27 @@ steam_flat_stub_210:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_210
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -16971,7 +25411,27 @@ steam_vtbl_stub_211:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_211
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17002,7 +25462,27 @@ steam_flat_stub_211:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_211
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17036,7 +25516,27 @@ steam_vtbl_stub_212:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_212
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17075,7 +25575,27 @@ steam_flat_stub_212:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_212
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17107,7 +25627,27 @@ steam_vtbl_stub_213:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_213
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17144,7 +25684,27 @@ steam_flat_stub_213:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_213
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17172,7 +25732,27 @@ steam_vtbl_stub_214:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_214
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17205,7 +25785,27 @@ steam_flat_stub_214:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_214
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17231,7 +25831,27 @@ steam_vtbl_stub_215:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_215
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17262,7 +25882,27 @@ steam_flat_stub_215:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_215
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17290,7 +25930,27 @@ steam_vtbl_stub_216:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_216
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17323,7 +25983,27 @@ steam_flat_stub_216:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_216
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17351,7 +26031,27 @@ steam_vtbl_stub_217:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_217
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17384,7 +26084,27 @@ steam_flat_stub_217:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_217
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17410,7 +26130,27 @@ steam_vtbl_stub_218:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_218
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -17445,7 +26185,27 @@ steam_flat_stub_218:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_218
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17475,7 +26235,27 @@ steam_vtbl_stub_219:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_219
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17510,7 +26290,27 @@ steam_flat_stub_219:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_219
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17540,7 +26340,27 @@ steam_vtbl_stub_220:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_220
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17575,7 +26395,27 @@ steam_flat_stub_220:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_220
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17601,7 +26441,27 @@ steam_vtbl_stub_221:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_221
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17632,7 +26492,27 @@ steam_flat_stub_221:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_221
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17658,7 +26538,27 @@ steam_vtbl_stub_222:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_222
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17689,7 +26589,27 @@ steam_flat_stub_222:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_222
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17715,7 +26635,27 @@ steam_vtbl_stub_223:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_223
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17746,7 +26686,27 @@ steam_flat_stub_223:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_223
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17770,7 +26730,27 @@ steam_vtbl_stub_224:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_224
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17799,7 +26779,27 @@ steam_flat_stub_224:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_224
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17821,7 +26821,27 @@ steam_vtbl_stub_225:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_225
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17848,7 +26868,27 @@ steam_flat_stub_225:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_225
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17876,7 +26916,27 @@ steam_vtbl_stub_226:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_226
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17909,7 +26969,27 @@ steam_flat_stub_226:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_226
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17931,7 +27011,27 @@ steam_vtbl_stub_227:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_227
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -17958,7 +27058,27 @@ steam_flat_stub_227:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_227
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -17980,7 +27100,27 @@ steam_vtbl_stub_228:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_228
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18007,7 +27147,27 @@ steam_flat_stub_228:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_228
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18033,7 +27193,27 @@ steam_vtbl_stub_229:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_229
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18064,7 +27244,27 @@ steam_flat_stub_229:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_229
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18086,7 +27286,27 @@ steam_vtbl_stub_230:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_230
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18113,7 +27333,27 @@ steam_flat_stub_230:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_230
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18135,7 +27375,27 @@ steam_vtbl_stub_231:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_231
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18162,7 +27422,27 @@ steam_flat_stub_231:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_231
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18192,7 +27472,27 @@ steam_vtbl_stub_232:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_232
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18227,7 +27527,27 @@ steam_flat_stub_232:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_232
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18249,7 +27569,27 @@ steam_vtbl_stub_233:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_233
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18276,7 +27616,27 @@ steam_flat_stub_233:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_233
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18298,7 +27658,27 @@ steam_vtbl_stub_234:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_234
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18325,7 +27705,27 @@ steam_flat_stub_234:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_234
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18355,7 +27755,27 @@ steam_vtbl_stub_235:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_235
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18390,7 +27810,27 @@ steam_flat_stub_235:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_235
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18416,7 +27856,27 @@ steam_vtbl_stub_236:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_236
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18447,7 +27907,27 @@ steam_flat_stub_236:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_236
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18477,7 +27957,27 @@ steam_vtbl_stub_237:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_237
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18512,7 +28012,27 @@ steam_flat_stub_237:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_237
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18542,7 +28062,27 @@ steam_vtbl_stub_238:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_238
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18577,7 +28117,27 @@ steam_flat_stub_238:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_238
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18607,7 +28167,27 @@ steam_vtbl_stub_239:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_239
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18642,7 +28222,27 @@ steam_flat_stub_239:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_239
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18672,7 +28272,27 @@ steam_vtbl_stub_240:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_240
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18707,7 +28327,27 @@ steam_flat_stub_240:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_240
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18731,7 +28371,27 @@ steam_vtbl_stub_241:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_241
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18760,7 +28420,27 @@ steam_flat_stub_241:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_241
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18786,7 +28466,27 @@ steam_vtbl_stub_242:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_242
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18817,7 +28517,27 @@ steam_flat_stub_242:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_242
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18841,7 +28561,27 @@ steam_vtbl_stub_243:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_243
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18870,7 +28610,27 @@ steam_flat_stub_243:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_243
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18894,7 +28654,27 @@ steam_vtbl_stub_244:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_244
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18923,7 +28703,27 @@ steam_flat_stub_244:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_244
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -18947,7 +28747,27 @@ steam_vtbl_stub_245:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_245
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -18976,7 +28796,27 @@ steam_flat_stub_245:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_245
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19000,7 +28840,27 @@ steam_vtbl_stub_246:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_246
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19029,7 +28889,27 @@ steam_flat_stub_246:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_246
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19055,7 +28935,27 @@ steam_vtbl_stub_247:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_247
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19086,7 +28986,27 @@ steam_flat_stub_247:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_247
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19114,7 +29034,27 @@ steam_vtbl_stub_248:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_248
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19147,7 +29087,27 @@ steam_flat_stub_248:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_248
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19175,7 +29135,27 @@ steam_vtbl_stub_249:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_249
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19208,7 +29188,27 @@ steam_flat_stub_249:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_249
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19236,7 +29236,27 @@ steam_vtbl_stub_250:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_250
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19269,7 +29289,27 @@ steam_flat_stub_250:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_250
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19297,7 +29337,27 @@ steam_vtbl_stub_251:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_251
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19330,7 +29390,27 @@ steam_flat_stub_251:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_251
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19354,7 +29434,27 @@ steam_vtbl_stub_252:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_252
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19383,7 +29483,27 @@ steam_flat_stub_252:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_252
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19405,7 +29525,27 @@ steam_vtbl_stub_253:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_253
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19432,7 +29572,27 @@ steam_flat_stub_253:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_253
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19456,7 +29616,27 @@ steam_vtbl_stub_254:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_254
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19485,7 +29665,27 @@ steam_flat_stub_254:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_254
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19519,7 +29719,27 @@ steam_vtbl_stub_255:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_255
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19558,7 +29778,27 @@ steam_flat_stub_255:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_255
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19584,7 +29824,27 @@ steam_vtbl_stub_256:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_256
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19615,7 +29875,27 @@ steam_flat_stub_256:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_256
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19639,7 +29919,27 @@ steam_vtbl_stub_257:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_257
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19668,7 +29968,27 @@ steam_flat_stub_257:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_257
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19694,7 +30014,27 @@ steam_vtbl_stub_258:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_258
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19725,7 +30065,27 @@ steam_flat_stub_258:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_258
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19755,7 +30115,27 @@ steam_vtbl_stub_259:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_259
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19790,7 +30170,27 @@ steam_flat_stub_259:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_259
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19820,7 +30220,27 @@ steam_vtbl_stub_260:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_260
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19855,7 +30275,27 @@ steam_flat_stub_260:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_260
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19885,7 +30325,27 @@ steam_vtbl_stub_261:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_261
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19920,7 +30380,27 @@ steam_flat_stub_261:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_261
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -19948,7 +30428,27 @@ steam_vtbl_stub_262:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_262
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -19981,7 +30481,27 @@ steam_flat_stub_262:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_262
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20007,7 +30527,27 @@ steam_vtbl_stub_263:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_263
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20038,7 +30578,27 @@ steam_flat_stub_263:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_263
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20068,7 +30628,27 @@ steam_vtbl_stub_264:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_264
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20103,7 +30683,27 @@ steam_flat_stub_264:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_264
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20131,7 +30731,27 @@ steam_vtbl_stub_265:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_265
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20164,7 +30784,27 @@ steam_flat_stub_265:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_265
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20192,7 +30832,27 @@ steam_vtbl_stub_266:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_266
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20225,7 +30885,27 @@ steam_flat_stub_266:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_266
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20253,7 +30933,27 @@ steam_vtbl_stub_267:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_267
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20286,7 +30986,27 @@ steam_flat_stub_267:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_267
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20314,7 +31034,27 @@ steam_vtbl_stub_268:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_268
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20347,7 +31087,27 @@ steam_flat_stub_268:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_268
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20377,7 +31137,27 @@ steam_vtbl_stub_269:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_269
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20412,7 +31192,27 @@ steam_flat_stub_269:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_269
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20436,7 +31236,27 @@ steam_vtbl_stub_270:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_270
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20465,7 +31285,27 @@ steam_flat_stub_270:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_270
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20489,7 +31329,27 @@ steam_vtbl_stub_271:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_271
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20518,7 +31378,27 @@ steam_flat_stub_271:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_271
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20542,7 +31422,27 @@ steam_vtbl_stub_272:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_272
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20571,7 +31471,27 @@ steam_flat_stub_272:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_272
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20597,7 +31517,27 @@ steam_vtbl_stub_273:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_273
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20628,7 +31568,27 @@ steam_flat_stub_273:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_273
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20652,7 +31612,27 @@ steam_vtbl_stub_274:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_274
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20681,7 +31661,27 @@ steam_flat_stub_274:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_274
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20711,7 +31711,27 @@ steam_vtbl_stub_275:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_275
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20746,7 +31766,27 @@ steam_flat_stub_275:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_275
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20772,7 +31812,27 @@ steam_vtbl_stub_276:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_276
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20803,7 +31863,27 @@ steam_flat_stub_276:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_276
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20829,7 +31909,27 @@ steam_vtbl_stub_277:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_277
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20860,7 +31960,27 @@ steam_flat_stub_277:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_277
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20884,7 +32004,27 @@ steam_vtbl_stub_278:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_278
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20913,7 +32053,27 @@ steam_flat_stub_278:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_278
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20937,7 +32097,27 @@ steam_vtbl_stub_279:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_279
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -20966,7 +32146,27 @@ steam_flat_stub_279:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_279
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -20990,7 +32190,27 @@ steam_vtbl_stub_280:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_280
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21019,7 +32239,27 @@ steam_flat_stub_280:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_280
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21043,7 +32283,27 @@ steam_vtbl_stub_281:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_281
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21072,7 +32332,27 @@ steam_flat_stub_281:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_281
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21096,7 +32376,27 @@ steam_vtbl_stub_282:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_282
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21125,7 +32425,27 @@ steam_flat_stub_282:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_282
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21147,7 +32467,27 @@ steam_vtbl_stub_283:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_283
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21174,7 +32514,27 @@ steam_flat_stub_283:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_283
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21200,7 +32560,27 @@ steam_vtbl_stub_284:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_284
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21231,7 +32611,27 @@ steam_flat_stub_284:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_284
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21257,7 +32657,27 @@ steam_vtbl_stub_285:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_285
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21288,7 +32708,27 @@ steam_flat_stub_285:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_285
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21310,7 +32750,27 @@ steam_vtbl_stub_286:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_286
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21337,7 +32797,27 @@ steam_flat_stub_286:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_286
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21359,7 +32839,27 @@ steam_vtbl_stub_287:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_287
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21386,7 +32886,27 @@ steam_flat_stub_287:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_287
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21410,7 +32930,27 @@ steam_vtbl_stub_288:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_288
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21439,7 +32979,27 @@ steam_flat_stub_288:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_288
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21467,7 +33027,27 @@ steam_vtbl_stub_289:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_289
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21500,7 +33080,27 @@ steam_flat_stub_289:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_289
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21530,7 +33130,27 @@ steam_vtbl_stub_290:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_290
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21565,7 +33185,27 @@ steam_flat_stub_290:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_290
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21599,7 +33239,27 @@ steam_vtbl_stub_291:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_291
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21638,7 +33298,27 @@ steam_flat_stub_291:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_291
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21672,7 +33352,27 @@ steam_vtbl_stub_292:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_292
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21711,7 +33411,27 @@ steam_flat_stub_292:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_292
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21733,7 +33453,27 @@ steam_vtbl_stub_293:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_293
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21760,7 +33500,27 @@ steam_flat_stub_293:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_293
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21784,7 +33544,27 @@ steam_vtbl_stub_294:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_294
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21813,7 +33593,27 @@ steam_flat_stub_294:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_294
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21851,7 +33651,27 @@ steam_vtbl_stub_295:
 	movl %eax, 28(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_295
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21894,7 +33714,27 @@ steam_flat_stub_295:
 	movl %eax, 28(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_295
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $36, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21920,7 +33760,27 @@ steam_vtbl_stub_296:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_296
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -21951,7 +33811,27 @@ steam_flat_stub_296:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_296
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -21979,7 +33859,27 @@ steam_vtbl_stub_297:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_297
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22012,7 +33912,27 @@ steam_flat_stub_297:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_297
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22040,7 +33960,27 @@ steam_vtbl_stub_298:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_298
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22073,7 +34013,27 @@ steam_flat_stub_298:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_298
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22101,7 +34061,27 @@ steam_vtbl_stub_299:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_299
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22134,7 +34114,27 @@ steam_flat_stub_299:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_299
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22162,7 +34162,27 @@ steam_vtbl_stub_300:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_300
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22195,7 +34215,27 @@ steam_flat_stub_300:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_300
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22223,7 +34263,27 @@ steam_vtbl_stub_301:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_301
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22256,7 +34316,27 @@ steam_flat_stub_301:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_301
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22284,7 +34364,27 @@ steam_vtbl_stub_302:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_302
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22317,7 +34417,27 @@ steam_flat_stub_302:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_302
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22343,7 +34463,27 @@ steam_vtbl_stub_303:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_303
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22374,7 +34514,27 @@ steam_flat_stub_303:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_303
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22402,7 +34562,27 @@ steam_vtbl_stub_304:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_304
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22435,7 +34615,27 @@ steam_flat_stub_304:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_304
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22461,7 +34661,27 @@ steam_vtbl_stub_305:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_305
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22492,7 +34712,27 @@ steam_flat_stub_305:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_305
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22516,7 +34756,27 @@ steam_vtbl_stub_306:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_306
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22545,7 +34805,27 @@ steam_flat_stub_306:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_306
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22571,7 +34851,27 @@ steam_vtbl_stub_307:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_307
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22602,7 +34902,27 @@ steam_flat_stub_307:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_307
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22626,7 +34946,27 @@ steam_vtbl_stub_308:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_308
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22655,7 +34995,27 @@ steam_flat_stub_308:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_308
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22681,7 +35041,27 @@ steam_vtbl_stub_309:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_309
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22712,7 +35092,27 @@ steam_flat_stub_309:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_309
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22740,7 +35140,27 @@ steam_vtbl_stub_310:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_310
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22773,7 +35193,27 @@ steam_flat_stub_310:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_310
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22799,7 +35239,27 @@ steam_vtbl_stub_311:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_311
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22830,7 +35290,27 @@ steam_flat_stub_311:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_311
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22858,7 +35338,27 @@ steam_vtbl_stub_312:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_312
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22891,7 +35391,27 @@ steam_flat_stub_312:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_312
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22917,7 +35437,27 @@ steam_vtbl_stub_313:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_313
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -22948,7 +35488,27 @@ steam_flat_stub_313:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_313
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -22980,7 +35540,27 @@ steam_vtbl_stub_314:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_314
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23017,7 +35597,27 @@ steam_flat_stub_314:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_314
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23057,7 +35657,27 @@ steam_vtbl_stub_315:
 	movl %eax, 32(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_315
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23102,7 +35722,27 @@ steam_flat_stub_315:
 	movl %eax, 32(%esp)
 	movl 40(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_315
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $40, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23130,7 +35770,27 @@ steam_vtbl_stub_316:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_316
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23163,7 +35823,27 @@ steam_flat_stub_316:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_316
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23189,7 +35869,27 @@ steam_vtbl_stub_317:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_317
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23220,7 +35920,27 @@ steam_flat_stub_317:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_317
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23254,7 +35974,27 @@ steam_vtbl_stub_318:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_318
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23293,7 +36033,27 @@ steam_flat_stub_318:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_318
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23323,7 +36083,27 @@ steam_vtbl_stub_319:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_319
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23358,7 +36138,27 @@ steam_flat_stub_319:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_319
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23380,7 +36180,27 @@ steam_vtbl_stub_320:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_320
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23407,7 +36227,27 @@ steam_flat_stub_320:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_320
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23435,7 +36275,27 @@ steam_vtbl_stub_321:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_321
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23468,7 +36328,27 @@ steam_flat_stub_321:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_321
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23490,7 +36370,27 @@ steam_vtbl_stub_322:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_322
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23517,7 +36417,27 @@ steam_flat_stub_322:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_322
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23539,7 +36459,27 @@ steam_vtbl_stub_323:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_323
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23566,7 +36506,27 @@ steam_flat_stub_323:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_323
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23592,7 +36552,27 @@ steam_vtbl_stub_324:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_324
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23623,7 +36603,27 @@ steam_flat_stub_324:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_324
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23649,7 +36649,27 @@ steam_vtbl_stub_325:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_325
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23680,7 +36700,27 @@ steam_flat_stub_325:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_325
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23706,7 +36746,27 @@ steam_vtbl_stub_326:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_326
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23737,7 +36797,27 @@ steam_flat_stub_326:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_326
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23763,7 +36843,27 @@ steam_vtbl_stub_327:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_327
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23794,7 +36894,27 @@ steam_flat_stub_327:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_327
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23824,7 +36944,27 @@ steam_vtbl_stub_328:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_328
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23859,7 +36999,27 @@ steam_flat_stub_328:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_328
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23885,7 +37045,27 @@ steam_vtbl_stub_329:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_329
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23916,7 +37096,27 @@ steam_flat_stub_329:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_329
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23940,7 +37140,27 @@ steam_vtbl_stub_330:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_330
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -23969,7 +37189,27 @@ steam_flat_stub_330:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_330
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -23993,7 +37233,27 @@ steam_vtbl_stub_331:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_331
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24022,7 +37282,27 @@ steam_flat_stub_331:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_331
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24050,7 +37330,27 @@ steam_vtbl_stub_332:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_332
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24083,7 +37383,27 @@ steam_flat_stub_332:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_332
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24105,7 +37425,27 @@ steam_vtbl_stub_333:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_333
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24132,7 +37472,27 @@ steam_flat_stub_333:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_333
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24156,7 +37516,27 @@ steam_vtbl_stub_334:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_334
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24185,7 +37565,27 @@ steam_flat_stub_334:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_334
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24211,7 +37611,27 @@ steam_vtbl_stub_335:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_335
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24242,7 +37662,27 @@ steam_flat_stub_335:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_335
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24270,7 +37710,27 @@ steam_vtbl_stub_336:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_336
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24303,7 +37763,27 @@ steam_flat_stub_336:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_336
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24325,7 +37805,27 @@ steam_vtbl_stub_337:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_337
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24352,7 +37852,27 @@ steam_flat_stub_337:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_337
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24376,7 +37896,27 @@ steam_vtbl_stub_338:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_338
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24405,7 +37945,27 @@ steam_flat_stub_338:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_338
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24431,7 +37991,27 @@ steam_vtbl_stub_339:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_339
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24462,7 +38042,27 @@ steam_flat_stub_339:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_339
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24492,7 +38092,27 @@ steam_vtbl_stub_340:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_340
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24527,7 +38147,27 @@ steam_flat_stub_340:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_340
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24557,7 +38197,27 @@ steam_vtbl_stub_341:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_341
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24592,7 +38252,27 @@ steam_flat_stub_341:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_341
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24622,7 +38302,27 @@ steam_vtbl_stub_342:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_342
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24657,7 +38357,27 @@ steam_flat_stub_342:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_342
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24689,7 +38409,27 @@ steam_vtbl_stub_343:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_343
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24726,7 +38466,27 @@ steam_flat_stub_343:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_343
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24750,7 +38510,27 @@ steam_vtbl_stub_344:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_344
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24779,7 +38559,27 @@ steam_flat_stub_344:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_344
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24807,7 +38607,27 @@ steam_vtbl_stub_345:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_345
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24840,7 +38660,27 @@ steam_flat_stub_345:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_345
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24864,7 +38704,27 @@ steam_vtbl_stub_346:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_346
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24893,7 +38753,27 @@ steam_flat_stub_346:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_346
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24919,7 +38799,27 @@ steam_vtbl_stub_347:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_347
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -24950,7 +38850,27 @@ steam_flat_stub_347:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_347
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -24976,7 +38896,27 @@ steam_vtbl_stub_348:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_348
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25007,7 +38947,27 @@ steam_flat_stub_348:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_348
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25033,7 +38993,27 @@ steam_vtbl_stub_349:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_349
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25064,7 +39044,27 @@ steam_flat_stub_349:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_349
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25090,7 +39090,27 @@ steam_vtbl_stub_350:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_350
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25121,7 +39141,27 @@ steam_flat_stub_350:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_350
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25153,7 +39193,27 @@ steam_vtbl_stub_351:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_351
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25190,7 +39250,27 @@ steam_flat_stub_351:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_351
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25220,7 +39300,27 @@ steam_vtbl_stub_352:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_352
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25255,7 +39355,27 @@ steam_flat_stub_352:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_352
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25289,7 +39409,27 @@ steam_vtbl_stub_353:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_353
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25328,7 +39468,27 @@ steam_flat_stub_353:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_353
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25362,7 +39522,27 @@ steam_vtbl_stub_354:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_354
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25401,7 +39581,27 @@ steam_flat_stub_354:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_354
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25431,7 +39631,27 @@ steam_vtbl_stub_355:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_355
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25466,7 +39686,27 @@ steam_flat_stub_355:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_355
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25488,7 +39728,27 @@ steam_vtbl_stub_356:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_356
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25515,7 +39775,27 @@ steam_flat_stub_356:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_356
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25537,7 +39817,27 @@ steam_vtbl_stub_357:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_357
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25564,7 +39864,27 @@ steam_flat_stub_357:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_357
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25594,7 +39914,27 @@ steam_vtbl_stub_358:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_358
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25629,7 +39969,27 @@ steam_flat_stub_358:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_358
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25661,7 +40021,27 @@ steam_vtbl_stub_359:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_359
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25698,7 +40078,27 @@ steam_flat_stub_359:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_359
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25724,7 +40124,27 @@ steam_vtbl_stub_360:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_360
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25755,7 +40175,27 @@ steam_flat_stub_360:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_360
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25779,7 +40219,27 @@ steam_vtbl_stub_361:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_361
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25808,7 +40268,27 @@ steam_flat_stub_361:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_361
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25834,7 +40314,27 @@ steam_vtbl_stub_362:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_362
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25865,7 +40365,27 @@ steam_flat_stub_362:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_362
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25891,7 +40411,27 @@ steam_vtbl_stub_363:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_363
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25922,7 +40462,27 @@ steam_flat_stub_363:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_363
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -25950,7 +40510,27 @@ steam_vtbl_stub_364:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_364
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -25983,7 +40563,27 @@ steam_flat_stub_364:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_364
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26011,7 +40611,27 @@ steam_vtbl_stub_365:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_365
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26044,7 +40664,27 @@ steam_flat_stub_365:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_365
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26072,7 +40712,27 @@ steam_vtbl_stub_366:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_366
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26105,7 +40765,27 @@ steam_flat_stub_366:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_366
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26133,7 +40813,27 @@ steam_vtbl_stub_367:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_367
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26166,7 +40866,27 @@ steam_flat_stub_367:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_367
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26188,7 +40908,27 @@ steam_vtbl_stub_368:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_368
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26215,7 +40955,27 @@ steam_flat_stub_368:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_368
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26237,7 +40997,27 @@ steam_vtbl_stub_369:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_369
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26264,7 +41044,27 @@ steam_flat_stub_369:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_369
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26286,7 +41086,27 @@ steam_vtbl_stub_370:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_370
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26313,7 +41133,27 @@ steam_flat_stub_370:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_370
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26335,7 +41175,27 @@ steam_vtbl_stub_371:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_371
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26362,7 +41222,27 @@ steam_flat_stub_371:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_371
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26384,7 +41264,27 @@ steam_vtbl_stub_372:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_372
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26411,7 +41311,27 @@ steam_flat_stub_372:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_372
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26433,7 +41353,27 @@ steam_vtbl_stub_373:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_373
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26460,7 +41400,27 @@ steam_flat_stub_373:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_373
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26484,7 +41444,27 @@ steam_vtbl_stub_374:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_374
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26513,7 +41493,27 @@ steam_flat_stub_374:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_374
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26537,7 +41537,27 @@ steam_vtbl_stub_375:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_375
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26566,7 +41586,27 @@ steam_flat_stub_375:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_375
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26590,7 +41630,27 @@ steam_vtbl_stub_376:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_376
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26619,7 +41679,27 @@ steam_flat_stub_376:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_376
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26641,7 +41721,27 @@ steam_vtbl_stub_377:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_377
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26668,7 +41768,27 @@ steam_flat_stub_377:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_377
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26690,7 +41810,27 @@ steam_vtbl_stub_378:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_378
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26717,7 +41857,27 @@ steam_flat_stub_378:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_378
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26749,7 +41909,27 @@ steam_vtbl_stub_379:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_379
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26786,7 +41966,27 @@ steam_flat_stub_379:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_379
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26810,7 +42010,27 @@ steam_vtbl_stub_380:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_380
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26839,7 +42059,27 @@ steam_flat_stub_380:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_380
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26863,7 +42103,27 @@ steam_vtbl_stub_381:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_381
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26892,7 +42152,27 @@ steam_flat_stub_381:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_381
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26916,7 +42196,27 @@ steam_vtbl_stub_382:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_382
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -26945,7 +42245,27 @@ steam_flat_stub_382:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_382
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -26971,7 +42291,27 @@ steam_vtbl_stub_383:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_383
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27002,7 +42342,27 @@ steam_flat_stub_383:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_383
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27026,7 +42386,27 @@ steam_vtbl_stub_384:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_384
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27055,7 +42435,27 @@ steam_flat_stub_384:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_384
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27083,7 +42483,27 @@ steam_vtbl_stub_385:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_385
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27116,7 +42536,27 @@ steam_flat_stub_385:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_385
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27144,7 +42584,27 @@ steam_vtbl_stub_386:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_386
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27177,7 +42637,27 @@ steam_flat_stub_386:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_386
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27201,7 +42681,27 @@ steam_vtbl_stub_387:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_387
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27230,7 +42730,27 @@ steam_flat_stub_387:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_387
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27252,7 +42772,27 @@ steam_vtbl_stub_388:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_388
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -27283,7 +42823,27 @@ steam_flat_stub_388:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_388
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27307,7 +42867,27 @@ steam_vtbl_stub_389:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_389
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27336,7 +42916,27 @@ steam_flat_stub_389:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_389
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27364,7 +42964,27 @@ steam_vtbl_stub_390:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_390
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27397,7 +43017,27 @@ steam_flat_stub_390:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_390
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27419,7 +43059,27 @@ steam_vtbl_stub_391:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_391
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27446,7 +43106,27 @@ steam_flat_stub_391:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_391
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27468,7 +43148,27 @@ steam_vtbl_stub_392:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_392
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27495,7 +43195,27 @@ steam_flat_stub_392:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_392
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27519,7 +43239,27 @@ steam_vtbl_stub_393:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_393
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27548,7 +43288,27 @@ steam_flat_stub_393:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_393
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27574,7 +43334,27 @@ steam_vtbl_stub_394:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_394
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27605,7 +43385,27 @@ steam_flat_stub_394:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_394
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27627,7 +43427,27 @@ steam_vtbl_stub_395:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_395
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27654,7 +43474,27 @@ steam_flat_stub_395:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_395
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27680,7 +43520,27 @@ steam_vtbl_stub_396:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_396
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27711,7 +43571,27 @@ steam_flat_stub_396:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_396
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27735,7 +43615,27 @@ steam_vtbl_stub_397:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_397
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27764,7 +43664,27 @@ steam_flat_stub_397:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_397
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27790,7 +43710,27 @@ steam_vtbl_stub_398:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_398
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27821,7 +43761,27 @@ steam_flat_stub_398:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_398
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27859,7 +43819,27 @@ steam_vtbl_stub_399:
 	movl %eax, 28(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_399
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27902,7 +43882,27 @@ steam_flat_stub_399:
 	movl %eax, 28(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_399
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $36, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27926,7 +43926,27 @@ steam_vtbl_stub_400:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_400
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -27955,7 +43975,27 @@ steam_flat_stub_400:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_400
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -27979,7 +44019,27 @@ steam_vtbl_stub_401:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_401
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28008,7 +44068,27 @@ steam_flat_stub_401:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_401
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28034,7 +44114,27 @@ steam_vtbl_stub_402:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_402
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28065,7 +44165,27 @@ steam_flat_stub_402:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_402
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28099,7 +44219,27 @@ steam_vtbl_stub_403:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_403
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28138,7 +44278,27 @@ steam_flat_stub_403:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_403
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28164,7 +44324,27 @@ steam_vtbl_stub_404:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_404
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28195,7 +44375,27 @@ steam_flat_stub_404:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_404
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28227,7 +44427,27 @@ steam_vtbl_stub_405:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_405
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28264,7 +44484,27 @@ steam_flat_stub_405:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_405
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28290,7 +44530,27 @@ steam_vtbl_stub_406:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_406
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28321,7 +44581,27 @@ steam_flat_stub_406:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_406
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28347,7 +44627,27 @@ steam_vtbl_stub_407:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_407
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28378,7 +44678,27 @@ steam_flat_stub_407:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_407
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28406,7 +44726,27 @@ steam_vtbl_stub_408:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_408
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28439,7 +44779,27 @@ steam_flat_stub_408:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_408
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28467,7 +44827,27 @@ steam_vtbl_stub_409:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_409
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28500,7 +44880,27 @@ steam_flat_stub_409:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_409
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28524,7 +44924,27 @@ steam_vtbl_stub_410:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_410
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28553,7 +44973,27 @@ steam_flat_stub_410:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_410
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28583,7 +45023,27 @@ steam_vtbl_stub_411:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_411
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28618,7 +45078,27 @@ steam_flat_stub_411:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_411
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28650,7 +45130,27 @@ steam_vtbl_stub_412:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_412
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28687,7 +45187,27 @@ steam_flat_stub_412:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_412
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28715,7 +45235,27 @@ steam_vtbl_stub_413:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_413
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28748,7 +45288,27 @@ steam_flat_stub_413:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_413
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28774,7 +45334,27 @@ steam_vtbl_stub_414:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_414
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28805,7 +45385,27 @@ steam_flat_stub_414:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_414
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28831,7 +45431,27 @@ steam_vtbl_stub_415:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_415
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28862,7 +45482,27 @@ steam_flat_stub_415:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_415
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28892,7 +45532,27 @@ steam_vtbl_stub_416:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_416
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28927,7 +45587,27 @@ steam_flat_stub_416:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_416
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -28953,7 +45633,27 @@ steam_vtbl_stub_417:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_417
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -28984,7 +45684,27 @@ steam_flat_stub_417:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_417
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29014,7 +45734,27 @@ steam_vtbl_stub_418:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_418
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29049,7 +45789,27 @@ steam_flat_stub_418:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_418
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29077,7 +45837,27 @@ steam_vtbl_stub_419:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_419
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29110,7 +45890,27 @@ steam_flat_stub_419:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_419
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29142,7 +45942,27 @@ steam_vtbl_stub_420:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_420
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29179,7 +45999,27 @@ steam_flat_stub_420:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_420
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29211,7 +46051,27 @@ steam_vtbl_stub_421:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_421
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29248,7 +46108,27 @@ steam_flat_stub_421:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_421
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29276,7 +46156,27 @@ steam_vtbl_stub_422:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_422
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29309,7 +46209,27 @@ steam_flat_stub_422:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_422
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29333,7 +46253,27 @@ steam_vtbl_stub_423:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_423
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29362,7 +46302,27 @@ steam_flat_stub_423:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_423
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29386,7 +46346,27 @@ steam_vtbl_stub_424:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_424
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29415,7 +46395,27 @@ steam_flat_stub_424:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_424
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29445,7 +46445,27 @@ steam_vtbl_stub_425:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_425
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29480,7 +46500,27 @@ steam_flat_stub_425:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_425
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29510,7 +46550,27 @@ steam_vtbl_stub_426:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_426
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29545,7 +46605,27 @@ steam_flat_stub_426:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_426
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29567,7 +46647,27 @@ steam_vtbl_stub_427:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_427
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29594,7 +46694,27 @@ steam_flat_stub_427:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_427
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29618,7 +46738,27 @@ steam_vtbl_stub_428:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_428
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29647,7 +46787,27 @@ steam_flat_stub_428:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_428
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29673,7 +46833,27 @@ steam_vtbl_stub_429:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_429
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29704,7 +46884,27 @@ steam_flat_stub_429:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_429
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29732,7 +46932,27 @@ steam_vtbl_stub_430:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_430
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29765,7 +46985,27 @@ steam_flat_stub_430:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_430
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29793,7 +47033,27 @@ steam_vtbl_stub_431:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_431
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29826,7 +47086,27 @@ steam_flat_stub_431:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_431
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29848,7 +47128,27 @@ steam_vtbl_stub_432:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_432
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29875,7 +47175,27 @@ steam_flat_stub_432:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_432
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29903,7 +47223,27 @@ steam_vtbl_stub_433:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_433
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29936,7 +47276,27 @@ steam_flat_stub_433:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_433
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -29958,7 +47318,27 @@ steam_vtbl_stub_434:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_434
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -29985,7 +47365,27 @@ steam_flat_stub_434:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_434
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30007,7 +47407,27 @@ steam_vtbl_stub_435:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_435
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30034,7 +47454,27 @@ steam_flat_stub_435:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_435
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30056,7 +47496,27 @@ steam_vtbl_stub_436:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_436
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30083,7 +47543,27 @@ steam_flat_stub_436:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_436
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30105,7 +47585,27 @@ steam_vtbl_stub_437:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_437
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30132,7 +47632,27 @@ steam_flat_stub_437:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_437
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30154,7 +47674,27 @@ steam_vtbl_stub_438:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_438
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30181,7 +47721,27 @@ steam_flat_stub_438:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_438
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30203,7 +47763,27 @@ steam_vtbl_stub_439:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_439
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30230,7 +47810,27 @@ steam_flat_stub_439:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_439
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30252,7 +47852,27 @@ steam_vtbl_stub_440:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_440
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30279,7 +47899,27 @@ steam_flat_stub_440:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_440
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30303,7 +47943,27 @@ steam_vtbl_stub_441:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_441
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30332,7 +47992,27 @@ steam_flat_stub_441:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_441
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30354,7 +48034,27 @@ steam_vtbl_stub_442:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_442
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30381,7 +48081,27 @@ steam_flat_stub_442:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_442
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30407,7 +48127,27 @@ steam_vtbl_stub_443:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_443
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30438,7 +48178,27 @@ steam_flat_stub_443:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_443
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30466,7 +48226,27 @@ steam_vtbl_stub_444:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_444
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30499,7 +48279,27 @@ steam_flat_stub_444:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_444
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30525,7 +48325,27 @@ steam_vtbl_stub_445:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_445
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30556,7 +48376,27 @@ steam_flat_stub_445:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_445
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30584,7 +48424,27 @@ steam_vtbl_stub_446:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_446
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30617,7 +48477,27 @@ steam_flat_stub_446:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_446
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30645,7 +48525,27 @@ steam_vtbl_stub_447:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_447
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30678,7 +48578,27 @@ steam_flat_stub_447:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_447
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30704,7 +48624,27 @@ steam_vtbl_stub_448:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_448
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30735,7 +48675,27 @@ steam_flat_stub_448:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_448
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30761,7 +48721,27 @@ steam_vtbl_stub_449:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_449
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30792,7 +48772,27 @@ steam_flat_stub_449:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_449
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30816,7 +48816,27 @@ steam_vtbl_stub_450:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_450
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30845,7 +48865,27 @@ steam_flat_stub_450:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_450
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30869,7 +48909,27 @@ steam_vtbl_stub_451:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_451
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30898,7 +48958,27 @@ steam_flat_stub_451:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_451
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30926,7 +49006,27 @@ steam_vtbl_stub_452:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_452
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -30959,7 +49059,27 @@ steam_flat_stub_452:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_452
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -30989,7 +49109,27 @@ steam_vtbl_stub_453:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_453
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31024,7 +49164,27 @@ steam_flat_stub_453:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_453
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31050,7 +49210,27 @@ steam_vtbl_stub_454:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_454
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31081,7 +49261,27 @@ steam_flat_stub_454:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_454
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31109,7 +49309,27 @@ steam_vtbl_stub_455:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_455
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31142,7 +49362,27 @@ steam_flat_stub_455:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_455
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31172,7 +49412,27 @@ steam_vtbl_stub_456:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_456
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31207,7 +49467,27 @@ steam_flat_stub_456:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_456
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31231,7 +49511,27 @@ steam_vtbl_stub_457:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_457
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31260,7 +49560,27 @@ steam_flat_stub_457:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_457
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31286,7 +49606,27 @@ steam_vtbl_stub_458:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_458
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31317,7 +49657,27 @@ steam_flat_stub_458:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_458
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31347,7 +49707,27 @@ steam_vtbl_stub_459:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_459
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31382,7 +49762,27 @@ steam_flat_stub_459:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_459
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31406,7 +49806,27 @@ steam_vtbl_stub_460:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_460
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31435,7 +49855,27 @@ steam_flat_stub_460:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_460
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31459,7 +49899,27 @@ steam_vtbl_stub_461:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_461
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31488,7 +49948,27 @@ steam_flat_stub_461:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_461
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31518,7 +49998,27 @@ steam_vtbl_stub_462:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_462
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31553,7 +50053,27 @@ steam_flat_stub_462:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_462
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31579,7 +50099,27 @@ steam_vtbl_stub_463:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_463
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31610,7 +50150,27 @@ steam_flat_stub_463:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_463
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31636,7 +50196,27 @@ steam_vtbl_stub_464:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_464
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31667,7 +50247,27 @@ steam_flat_stub_464:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_464
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31693,7 +50293,27 @@ steam_vtbl_stub_465:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_465
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31724,7 +50344,27 @@ steam_flat_stub_465:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_465
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31750,7 +50390,27 @@ steam_vtbl_stub_466:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_466
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31781,7 +50441,27 @@ steam_flat_stub_466:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_466
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31807,7 +50487,27 @@ steam_vtbl_stub_467:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_467
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31838,7 +50538,27 @@ steam_flat_stub_467:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_467
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31862,7 +50582,27 @@ steam_vtbl_stub_468:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_468
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31891,7 +50631,27 @@ steam_flat_stub_468:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_468
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31913,7 +50673,27 @@ steam_vtbl_stub_469:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_469
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31940,7 +50720,27 @@ steam_flat_stub_469:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_469
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -31964,7 +50764,27 @@ steam_vtbl_stub_470:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_470
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -31993,7 +50813,27 @@ steam_flat_stub_470:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_470
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32017,7 +50857,27 @@ steam_vtbl_stub_471:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_471
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32046,7 +50906,27 @@ steam_flat_stub_471:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_471
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32072,7 +50952,27 @@ steam_vtbl_stub_472:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_472
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32103,7 +51003,27 @@ steam_flat_stub_472:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_472
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32125,7 +51045,27 @@ steam_vtbl_stub_473:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_473
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32152,7 +51092,27 @@ steam_flat_stub_473:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_473
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32176,7 +51136,27 @@ steam_vtbl_stub_474:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_474
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32205,7 +51185,27 @@ steam_flat_stub_474:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_474
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32227,7 +51227,27 @@ steam_vtbl_stub_475:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_475
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32254,7 +51274,27 @@ steam_flat_stub_475:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_475
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32278,7 +51318,27 @@ steam_vtbl_stub_476:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_476
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32307,7 +51367,27 @@ steam_flat_stub_476:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_476
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32331,7 +51411,27 @@ steam_vtbl_stub_477:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_477
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32360,7 +51460,27 @@ steam_flat_stub_477:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_477
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32390,7 +51510,27 @@ steam_vtbl_stub_478:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_478
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32425,7 +51565,27 @@ steam_flat_stub_478:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_478
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32451,7 +51611,27 @@ steam_vtbl_stub_479:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_479
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32482,7 +51662,27 @@ steam_flat_stub_479:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_479
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32512,7 +51712,27 @@ steam_vtbl_stub_480:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_480
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32547,7 +51767,27 @@ steam_flat_stub_480:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_480
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32577,7 +51817,27 @@ steam_vtbl_stub_481:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_481
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32612,7 +51872,27 @@ steam_flat_stub_481:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_481
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32638,7 +51918,27 @@ steam_vtbl_stub_482:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_482
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32669,7 +51969,27 @@ steam_flat_stub_482:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_482
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32697,7 +52017,27 @@ steam_vtbl_stub_483:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_483
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32730,7 +52070,27 @@ steam_flat_stub_483:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_483
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32754,7 +52114,27 @@ steam_vtbl_stub_484:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_484
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32783,7 +52163,27 @@ steam_flat_stub_484:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_484
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32813,7 +52213,27 @@ steam_vtbl_stub_485:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_485
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32848,7 +52268,27 @@ steam_flat_stub_485:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_485
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32884,7 +52324,27 @@ steam_vtbl_stub_486:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_486
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32925,7 +52385,27 @@ steam_flat_stub_486:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_486
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -32951,7 +52431,27 @@ steam_vtbl_stub_487:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_487
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -32982,7 +52482,27 @@ steam_flat_stub_487:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_487
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33006,7 +52526,27 @@ steam_vtbl_stub_488:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_488
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33035,7 +52575,27 @@ steam_flat_stub_488:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_488
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33065,7 +52625,27 @@ steam_vtbl_stub_489:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_489
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33100,7 +52680,27 @@ steam_flat_stub_489:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_489
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33136,7 +52736,27 @@ steam_vtbl_stub_490:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_490
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33177,7 +52797,27 @@ steam_flat_stub_490:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_490
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33205,7 +52845,27 @@ steam_vtbl_stub_491:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_491
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33238,7 +52898,27 @@ steam_flat_stub_491:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_491
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33264,7 +52944,27 @@ steam_vtbl_stub_492:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_492
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33295,7 +52995,27 @@ steam_flat_stub_492:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_492
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33319,7 +53039,27 @@ steam_vtbl_stub_493:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_493
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33348,7 +53088,27 @@ steam_flat_stub_493:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_493
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33372,7 +53132,27 @@ steam_vtbl_stub_494:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_494
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33401,7 +53181,27 @@ steam_flat_stub_494:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_494
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33427,7 +53227,27 @@ steam_vtbl_stub_495:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_495
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33458,7 +53278,27 @@ steam_flat_stub_495:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_495
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33488,7 +53328,27 @@ steam_vtbl_stub_496:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_496
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33523,7 +53383,27 @@ steam_flat_stub_496:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_496
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33549,7 +53429,27 @@ steam_vtbl_stub_497:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_497
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33580,7 +53480,27 @@ steam_flat_stub_497:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_497
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33610,7 +53530,27 @@ steam_vtbl_stub_498:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_498
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33645,7 +53585,27 @@ steam_flat_stub_498:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_498
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33679,7 +53639,27 @@ steam_vtbl_stub_499:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_499
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33718,7 +53698,27 @@ steam_flat_stub_499:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_499
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33754,7 +53754,27 @@ steam_vtbl_stub_500:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_500
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33795,7 +53815,27 @@ steam_flat_stub_500:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_500
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33829,7 +53869,27 @@ steam_vtbl_stub_501:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_501
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33868,7 +53928,27 @@ steam_flat_stub_501:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_501
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33898,7 +53978,27 @@ steam_vtbl_stub_502:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_502
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -33933,7 +54033,27 @@ steam_flat_stub_502:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_502
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -33969,7 +54089,27 @@ steam_vtbl_stub_503:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_503
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34010,7 +54150,27 @@ steam_flat_stub_503:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_503
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34036,7 +54196,27 @@ steam_vtbl_stub_504:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_504
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34067,7 +54247,27 @@ steam_flat_stub_504:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_504
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34093,7 +54293,27 @@ steam_vtbl_stub_505:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_505
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34124,7 +54344,27 @@ steam_flat_stub_505:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_505
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34148,7 +54388,27 @@ steam_vtbl_stub_506:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_506
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34177,7 +54437,27 @@ steam_flat_stub_506:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_506
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34203,7 +54483,27 @@ steam_vtbl_stub_507:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_507
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34234,7 +54534,27 @@ steam_flat_stub_507:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_507
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34258,7 +54578,27 @@ steam_vtbl_stub_508:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_508
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34287,7 +54627,27 @@ steam_flat_stub_508:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_508
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34311,7 +54671,27 @@ steam_vtbl_stub_509:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_509
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34340,7 +54720,27 @@ steam_flat_stub_509:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_509
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34368,7 +54768,27 @@ steam_vtbl_stub_510:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_510
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34401,7 +54821,27 @@ steam_flat_stub_510:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_510
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34427,7 +54867,27 @@ steam_vtbl_stub_511:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_511
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34458,7 +54918,27 @@ steam_flat_stub_511:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_511
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34488,7 +54968,27 @@ steam_vtbl_stub_512:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_512
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34523,7 +55023,27 @@ steam_flat_stub_512:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_512
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34549,7 +55069,27 @@ steam_vtbl_stub_513:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_513
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34580,7 +55120,27 @@ steam_flat_stub_513:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_513
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34602,7 +55162,27 @@ steam_vtbl_stub_514:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_514
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34629,7 +55209,27 @@ steam_flat_stub_514:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_514
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34657,7 +55257,27 @@ steam_vtbl_stub_515:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_515
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34690,7 +55310,27 @@ steam_flat_stub_515:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_515
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34712,7 +55352,27 @@ steam_vtbl_stub_516:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_516
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34739,7 +55399,27 @@ steam_flat_stub_516:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_516
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34761,7 +55441,27 @@ steam_vtbl_stub_517:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_517
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34788,7 +55488,27 @@ steam_flat_stub_517:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_517
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34810,7 +55530,27 @@ steam_vtbl_stub_518:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_518
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34837,7 +55577,27 @@ steam_flat_stub_518:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_518
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34861,7 +55621,27 @@ steam_vtbl_stub_519:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_519
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34890,7 +55670,27 @@ steam_flat_stub_519:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_519
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34914,7 +55714,27 @@ steam_vtbl_stub_520:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_520
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -34943,7 +55763,27 @@ steam_flat_stub_520:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_520
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -34973,7 +55813,27 @@ steam_vtbl_stub_521:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_521
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35008,7 +55868,27 @@ steam_flat_stub_521:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_521
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35034,7 +55914,27 @@ steam_vtbl_stub_522:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_522
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35065,7 +55965,27 @@ steam_flat_stub_522:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_522
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35095,7 +56015,27 @@ steam_vtbl_stub_523:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_523
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35130,7 +56070,27 @@ steam_flat_stub_523:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_523
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35160,7 +56120,27 @@ steam_vtbl_stub_524:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_524
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35195,7 +56175,27 @@ steam_flat_stub_524:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_524
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35221,7 +56221,27 @@ steam_vtbl_stub_525:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_525
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35252,7 +56272,27 @@ steam_flat_stub_525:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_525
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35280,7 +56320,27 @@ steam_vtbl_stub_526:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_526
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35313,7 +56373,27 @@ steam_flat_stub_526:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_526
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35337,7 +56417,27 @@ steam_vtbl_stub_527:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_527
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35366,7 +56466,27 @@ steam_flat_stub_527:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_527
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35396,7 +56516,27 @@ steam_vtbl_stub_528:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_528
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35431,7 +56571,27 @@ steam_flat_stub_528:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_528
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35467,7 +56627,27 @@ steam_vtbl_stub_529:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_529
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35508,7 +56688,27 @@ steam_flat_stub_529:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_529
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35532,7 +56732,27 @@ steam_vtbl_stub_530:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_530
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35561,7 +56781,27 @@ steam_flat_stub_530:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_530
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35591,7 +56831,27 @@ steam_vtbl_stub_531:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_531
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35626,7 +56886,27 @@ steam_flat_stub_531:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_531
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35662,7 +56942,27 @@ steam_vtbl_stub_532:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_532
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35703,7 +57003,27 @@ steam_flat_stub_532:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_532
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35727,7 +57047,27 @@ steam_vtbl_stub_533:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_533
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35756,7 +57096,27 @@ steam_flat_stub_533:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_533
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35780,7 +57140,27 @@ steam_vtbl_stub_534:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_534
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35809,7 +57189,27 @@ steam_flat_stub_534:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_534
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35839,7 +57239,27 @@ steam_vtbl_stub_535:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_535
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35874,7 +57294,27 @@ steam_flat_stub_535:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_535
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35900,7 +57340,27 @@ steam_vtbl_stub_536:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_536
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35931,7 +57391,27 @@ steam_flat_stub_536:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_536
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -35961,7 +57441,27 @@ steam_vtbl_stub_537:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_537
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -35996,7 +57496,27 @@ steam_flat_stub_537:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_537
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36032,7 +57552,27 @@ steam_vtbl_stub_538:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_538
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36073,7 +57613,27 @@ steam_flat_stub_538:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_538
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36103,7 +57663,27 @@ steam_vtbl_stub_539:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_539
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36138,7 +57718,27 @@ steam_flat_stub_539:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_539
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36172,7 +57772,27 @@ steam_vtbl_stub_540:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_540
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36211,7 +57831,27 @@ steam_flat_stub_540:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_540
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36237,7 +57877,27 @@ steam_vtbl_stub_541:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_541
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36268,7 +57928,27 @@ steam_flat_stub_541:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_541
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36294,7 +57974,27 @@ steam_vtbl_stub_542:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_542
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36325,7 +58025,27 @@ steam_flat_stub_542:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_542
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36349,7 +58069,27 @@ steam_vtbl_stub_543:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_543
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36378,7 +58118,27 @@ steam_flat_stub_543:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_543
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36404,7 +58164,27 @@ steam_vtbl_stub_544:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_544
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36435,7 +58215,27 @@ steam_flat_stub_544:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_544
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36459,7 +58259,27 @@ steam_vtbl_stub_545:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_545
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36488,7 +58308,27 @@ steam_flat_stub_545:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_545
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36512,7 +58352,27 @@ steam_vtbl_stub_546:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_546
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36541,7 +58401,27 @@ steam_flat_stub_546:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_546
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36569,7 +58449,27 @@ steam_vtbl_stub_547:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_547
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36602,7 +58502,27 @@ steam_flat_stub_547:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_547
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36628,7 +58548,27 @@ steam_vtbl_stub_548:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_548
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36659,7 +58599,27 @@ steam_flat_stub_548:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_548
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36689,7 +58649,27 @@ steam_vtbl_stub_549:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_549
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36724,7 +58704,27 @@ steam_flat_stub_549:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_549
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36760,7 +58760,27 @@ steam_vtbl_stub_550:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_550
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36801,7 +58821,27 @@ steam_flat_stub_550:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_550
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36833,7 +58873,27 @@ steam_vtbl_stub_551:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_551
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36870,7 +58930,27 @@ steam_flat_stub_551:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_551
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36902,7 +58982,27 @@ steam_vtbl_stub_552:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_552
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36939,7 +59039,27 @@ steam_flat_stub_552:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_552
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -36965,7 +59085,27 @@ steam_vtbl_stub_553:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_553
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -36996,7 +59136,27 @@ steam_flat_stub_553:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_553
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37022,7 +59182,27 @@ steam_vtbl_stub_554:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_554
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37053,7 +59233,27 @@ steam_flat_stub_554:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_554
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37083,7 +59283,27 @@ steam_vtbl_stub_555:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_555
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37118,7 +59338,27 @@ steam_flat_stub_555:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_555
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37146,7 +59386,27 @@ steam_vtbl_stub_556:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_556
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37179,7 +59439,27 @@ steam_flat_stub_556:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_556
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37213,7 +59493,27 @@ steam_vtbl_stub_557:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_557
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37252,7 +59552,27 @@ steam_flat_stub_557:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_557
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37286,7 +59606,27 @@ steam_vtbl_stub_558:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_558
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37325,7 +59665,27 @@ steam_flat_stub_558:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_558
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37357,7 +59717,27 @@ steam_vtbl_stub_559:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_559
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37394,7 +59774,27 @@ steam_flat_stub_559:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_559
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37426,7 +59826,27 @@ steam_vtbl_stub_560:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_560
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37463,7 +59883,27 @@ steam_flat_stub_560:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_560
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37495,7 +59935,27 @@ steam_vtbl_stub_561:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_561
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37532,7 +59992,27 @@ steam_flat_stub_561:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_561
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37564,7 +60044,27 @@ steam_vtbl_stub_562:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_562
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37601,7 +60101,27 @@ steam_flat_stub_562:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_562
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37629,7 +60149,27 @@ steam_vtbl_stub_563:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_563
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37662,7 +60202,27 @@ steam_flat_stub_563:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_563
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37702,7 +60262,27 @@ steam_vtbl_stub_564:
 	movl %eax, 32(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_564
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37747,7 +60327,27 @@ steam_flat_stub_564:
 	movl %eax, 32(%esp)
 	movl 40(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_564
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $40, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37775,7 +60375,27 @@ steam_vtbl_stub_565:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_565
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37808,7 +60428,27 @@ steam_flat_stub_565:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_565
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37846,7 +60486,27 @@ steam_vtbl_stub_566:
 	movl %eax, 28(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_566
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37889,7 +60549,27 @@ steam_flat_stub_566:
 	movl %eax, 28(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 32(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_566
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $36, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37923,7 +60603,27 @@ steam_vtbl_stub_567:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_567
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -37962,7 +60662,27 @@ steam_flat_stub_567:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_567
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -37990,7 +60710,27 @@ steam_vtbl_stub_568:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_568
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38023,7 +60763,27 @@ steam_flat_stub_568:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_568
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38059,7 +60819,27 @@ steam_vtbl_stub_569:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_569
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38100,7 +60880,27 @@ steam_flat_stub_569:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_569
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38132,7 +60932,27 @@ steam_vtbl_stub_570:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_570
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38169,7 +60989,27 @@ steam_flat_stub_570:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_570
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38195,7 +61035,27 @@ steam_vtbl_stub_571:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_571
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38226,7 +61086,27 @@ steam_flat_stub_571:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_571
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38254,7 +61134,27 @@ steam_vtbl_stub_572:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_572
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38287,7 +61187,27 @@ steam_flat_stub_572:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_572
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38315,7 +61235,27 @@ steam_vtbl_stub_573:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_573
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38348,7 +61288,27 @@ steam_flat_stub_573:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_573
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38376,7 +61336,27 @@ steam_vtbl_stub_574:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_574
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38409,7 +61389,27 @@ steam_flat_stub_574:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_574
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38437,7 +61437,27 @@ steam_vtbl_stub_575:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_575
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38470,7 +61490,27 @@ steam_flat_stub_575:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_575
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38498,7 +61538,27 @@ steam_vtbl_stub_576:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_576
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38531,7 +61591,27 @@ steam_flat_stub_576:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_576
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38559,7 +61639,27 @@ steam_vtbl_stub_577:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_577
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38592,7 +61692,27 @@ steam_flat_stub_577:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_577
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38620,7 +61740,27 @@ steam_vtbl_stub_578:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_578
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38653,7 +61793,27 @@ steam_flat_stub_578:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_578
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38681,7 +61841,27 @@ steam_vtbl_stub_579:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_579
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38714,7 +61894,27 @@ steam_flat_stub_579:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_579
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38742,7 +61942,27 @@ steam_vtbl_stub_580:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_580
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38775,7 +61995,27 @@ steam_flat_stub_580:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_580
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38803,7 +62043,27 @@ steam_vtbl_stub_581:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_581
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38836,7 +62096,27 @@ steam_flat_stub_581:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_581
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38864,7 +62144,27 @@ steam_vtbl_stub_582:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_582
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38897,7 +62197,27 @@ steam_flat_stub_582:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_582
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38925,7 +62245,27 @@ steam_vtbl_stub_583:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_583
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -38958,7 +62298,27 @@ steam_flat_stub_583:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_583
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -38986,7 +62346,27 @@ steam_vtbl_stub_584:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_584
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39019,7 +62399,27 @@ steam_flat_stub_584:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_584
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39047,7 +62447,27 @@ steam_vtbl_stub_585:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_585
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39080,7 +62500,27 @@ steam_flat_stub_585:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_585
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39108,7 +62548,27 @@ steam_vtbl_stub_586:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_586
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39141,7 +62601,27 @@ steam_flat_stub_586:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_586
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39169,7 +62649,27 @@ steam_vtbl_stub_587:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_587
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39202,7 +62702,27 @@ steam_flat_stub_587:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_587
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39230,7 +62750,27 @@ steam_vtbl_stub_588:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_588
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39263,7 +62803,27 @@ steam_flat_stub_588:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_588
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39291,7 +62851,27 @@ steam_vtbl_stub_589:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_589
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39324,7 +62904,27 @@ steam_flat_stub_589:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_589
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39354,7 +62954,27 @@ steam_vtbl_stub_590:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_590
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39389,7 +63009,27 @@ steam_flat_stub_590:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_590
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39419,7 +63059,27 @@ steam_vtbl_stub_591:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_591
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39454,7 +63114,27 @@ steam_flat_stub_591:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_591
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39484,7 +63164,27 @@ steam_vtbl_stub_592:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_592
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39519,7 +63219,27 @@ steam_flat_stub_592:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_592
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39547,7 +63267,27 @@ steam_vtbl_stub_593:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_593
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39580,7 +63320,27 @@ steam_flat_stub_593:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_593
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39606,7 +63366,27 @@ steam_vtbl_stub_594:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_594
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39637,7 +63417,27 @@ steam_flat_stub_594:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_594
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39665,7 +63465,27 @@ steam_vtbl_stub_595:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_595
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39698,7 +63518,27 @@ steam_flat_stub_595:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_595
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39726,7 +63566,27 @@ steam_vtbl_stub_596:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_596
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39759,7 +63619,27 @@ steam_flat_stub_596:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_596
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39787,7 +63667,27 @@ steam_vtbl_stub_597:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_597
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39820,7 +63720,27 @@ steam_flat_stub_597:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_597
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39848,7 +63768,27 @@ steam_vtbl_stub_598:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_598
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39881,7 +63821,27 @@ steam_flat_stub_598:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_598
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39909,7 +63869,27 @@ steam_vtbl_stub_599:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_599
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -39942,7 +63922,27 @@ steam_flat_stub_599:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_599
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -39970,7 +63970,27 @@ steam_vtbl_stub_600:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_600
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40003,7 +64023,27 @@ steam_flat_stub_600:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_600
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40033,7 +64073,27 @@ steam_vtbl_stub_601:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_601
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40068,7 +64128,27 @@ steam_flat_stub_601:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_601
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40096,7 +64176,27 @@ steam_vtbl_stub_602:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_602
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40129,7 +64229,27 @@ steam_flat_stub_602:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_602
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40157,7 +64277,27 @@ steam_vtbl_stub_603:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_603
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40190,7 +64330,27 @@ steam_flat_stub_603:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_603
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40218,7 +64378,27 @@ steam_vtbl_stub_604:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_604
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40251,7 +64431,27 @@ steam_flat_stub_604:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_604
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40277,7 +64477,27 @@ steam_vtbl_stub_605:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_605
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40308,7 +64528,27 @@ steam_flat_stub_605:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_605
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40336,7 +64576,27 @@ steam_vtbl_stub_606:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_606
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40369,7 +64629,27 @@ steam_flat_stub_606:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_606
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40399,7 +64679,27 @@ steam_vtbl_stub_607:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_607
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40434,7 +64734,27 @@ steam_flat_stub_607:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_607
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40464,7 +64784,27 @@ steam_vtbl_stub_608:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_608
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40499,7 +64839,27 @@ steam_flat_stub_608:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_608
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40527,7 +64887,27 @@ steam_vtbl_stub_609:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_609
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40560,7 +64940,27 @@ steam_flat_stub_609:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_609
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40590,7 +64990,27 @@ steam_vtbl_stub_610:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_610
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40625,7 +65045,27 @@ steam_flat_stub_610:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_610
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40655,7 +65095,27 @@ steam_vtbl_stub_611:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_611
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40690,7 +65150,27 @@ steam_flat_stub_611:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_611
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40718,7 +65198,27 @@ steam_vtbl_stub_612:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_612
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40751,7 +65251,27 @@ steam_flat_stub_612:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_612
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40779,7 +65299,27 @@ steam_vtbl_stub_613:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_613
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40812,7 +65352,27 @@ steam_flat_stub_613:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_613
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40840,7 +65400,27 @@ steam_vtbl_stub_614:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_614
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40873,7 +65453,27 @@ steam_flat_stub_614:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_614
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40903,7 +65503,27 @@ steam_vtbl_stub_615:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_615
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40938,7 +65558,27 @@ steam_flat_stub_615:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_615
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -40966,7 +65606,27 @@ steam_vtbl_stub_616:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_616
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -40999,7 +65659,27 @@ steam_flat_stub_616:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_616
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41029,7 +65709,27 @@ steam_vtbl_stub_617:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_617
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41064,7 +65764,27 @@ steam_flat_stub_617:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_617
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41092,7 +65812,27 @@ steam_vtbl_stub_618:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_618
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41125,7 +65865,27 @@ steam_flat_stub_618:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_618
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41151,7 +65911,27 @@ steam_vtbl_stub_619:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_619
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41182,7 +65962,27 @@ steam_flat_stub_619:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_619
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41210,7 +66010,27 @@ steam_vtbl_stub_620:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_620
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41243,7 +66063,27 @@ steam_flat_stub_620:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_620
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41271,7 +66111,27 @@ steam_vtbl_stub_621:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_621
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41304,7 +66164,27 @@ steam_flat_stub_621:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_621
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41330,7 +66210,27 @@ steam_vtbl_stub_622:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_622
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41361,7 +66261,27 @@ steam_flat_stub_622:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_622
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41387,7 +66307,27 @@ steam_vtbl_stub_623:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_623
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41418,7 +66358,27 @@ steam_flat_stub_623:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_623
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41442,7 +66402,27 @@ steam_vtbl_stub_624:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_624
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41471,7 +66451,27 @@ steam_flat_stub_624:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_624
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41499,7 +66499,27 @@ steam_vtbl_stub_625:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_625
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41532,7 +66552,27 @@ steam_flat_stub_625:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_625
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41558,7 +66598,27 @@ steam_vtbl_stub_626:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_626
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41589,7 +66649,27 @@ steam_flat_stub_626:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_626
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41623,7 +66703,27 @@ steam_vtbl_stub_627:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_627
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41662,7 +66762,27 @@ steam_flat_stub_627:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_627
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41692,7 +66812,27 @@ steam_vtbl_stub_628:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_628
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41727,7 +66867,27 @@ steam_flat_stub_628:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_628
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41755,7 +66915,27 @@ steam_vtbl_stub_629:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_629
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41788,7 +66968,27 @@ steam_flat_stub_629:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_629
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41814,7 +67014,27 @@ steam_vtbl_stub_630:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_630
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41845,7 +67065,27 @@ steam_flat_stub_630:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_630
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41869,7 +67109,27 @@ steam_vtbl_stub_631:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_631
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41898,7 +67158,27 @@ steam_flat_stub_631:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_631
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41924,7 +67204,27 @@ steam_vtbl_stub_632:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_632
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -41955,7 +67255,27 @@ steam_flat_stub_632:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_632
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -41981,7 +67301,27 @@ steam_vtbl_stub_633:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_633
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42012,7 +67352,27 @@ steam_flat_stub_633:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_633
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42034,7 +67394,27 @@ steam_vtbl_stub_634:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_634
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42061,7 +67441,27 @@ steam_flat_stub_634:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_634
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42091,7 +67491,27 @@ steam_vtbl_stub_635:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_635
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42126,7 +67546,27 @@ steam_flat_stub_635:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_635
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42156,7 +67596,27 @@ steam_vtbl_stub_636:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_636
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42191,7 +67651,27 @@ steam_flat_stub_636:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_636
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42219,7 +67699,27 @@ steam_vtbl_stub_637:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_637
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42252,7 +67752,27 @@ steam_flat_stub_637:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_637
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42280,7 +67800,27 @@ steam_vtbl_stub_638:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_638
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42313,7 +67853,27 @@ steam_flat_stub_638:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_638
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42339,7 +67899,27 @@ steam_vtbl_stub_639:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_639
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42370,7 +67950,27 @@ steam_flat_stub_639:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_639
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42396,7 +67996,27 @@ steam_vtbl_stub_640:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_640
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42427,7 +68047,27 @@ steam_flat_stub_640:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_640
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42449,7 +68089,27 @@ steam_vtbl_stub_641:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_641
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42476,7 +68136,27 @@ steam_flat_stub_641:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_641
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42498,7 +68178,27 @@ steam_vtbl_stub_642:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_642
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42525,7 +68225,27 @@ steam_flat_stub_642:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_642
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42551,7 +68271,27 @@ steam_vtbl_stub_643:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_643
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42582,7 +68322,27 @@ steam_flat_stub_643:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_643
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42610,7 +68370,27 @@ steam_vtbl_stub_644:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_644
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42643,7 +68423,27 @@ steam_flat_stub_644:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_644
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42669,7 +68469,27 @@ steam_vtbl_stub_645:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_645
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42700,7 +68520,27 @@ steam_flat_stub_645:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_645
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42726,7 +68566,27 @@ steam_vtbl_stub_646:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_646
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42757,7 +68617,27 @@ steam_flat_stub_646:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_646
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42779,7 +68659,27 @@ steam_vtbl_stub_647:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_647
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42806,7 +68706,27 @@ steam_flat_stub_647:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_647
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42832,7 +68752,27 @@ steam_vtbl_stub_648:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_648
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42863,7 +68803,27 @@ steam_flat_stub_648:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_648
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42885,7 +68845,27 @@ steam_vtbl_stub_649:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_649
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42912,7 +68892,27 @@ steam_flat_stub_649:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_649
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42934,7 +68934,27 @@ steam_vtbl_stub_650:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_650
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -42961,7 +68981,27 @@ steam_flat_stub_650:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_650
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -42987,7 +69027,27 @@ steam_vtbl_stub_651:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_651
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43018,7 +69078,27 @@ steam_flat_stub_651:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_651
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43042,7 +69122,27 @@ steam_vtbl_stub_652:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_652
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43071,7 +69171,27 @@ steam_flat_stub_652:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_652
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43099,7 +69219,27 @@ steam_vtbl_stub_653:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_653
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43132,7 +69272,27 @@ steam_flat_stub_653:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_653
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43160,7 +69320,27 @@ steam_vtbl_stub_654:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_654
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43193,7 +69373,27 @@ steam_flat_stub_654:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_654
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43217,7 +69417,27 @@ steam_vtbl_stub_655:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_655
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43246,7 +69466,27 @@ steam_flat_stub_655:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_655
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43270,7 +69510,27 @@ steam_vtbl_stub_656:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_656
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43299,7 +69559,27 @@ steam_flat_stub_656:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_656
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43323,7 +69603,27 @@ steam_vtbl_stub_657:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_657
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43352,7 +69652,27 @@ steam_flat_stub_657:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_657
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43376,7 +69696,27 @@ steam_vtbl_stub_658:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_658
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43405,7 +69745,27 @@ steam_flat_stub_658:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_658
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43433,7 +69793,27 @@ steam_vtbl_stub_659:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_659
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43466,7 +69846,27 @@ steam_flat_stub_659:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_659
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43492,7 +69892,27 @@ steam_vtbl_stub_660:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_660
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43523,7 +69943,27 @@ steam_flat_stub_660:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_660
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43549,7 +69989,27 @@ steam_vtbl_stub_661:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_661
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43580,7 +70040,27 @@ steam_flat_stub_661:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_661
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43606,7 +70086,27 @@ steam_vtbl_stub_662:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_662
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43637,7 +70137,27 @@ steam_flat_stub_662:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_662
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43663,7 +70183,27 @@ steam_vtbl_stub_663:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_663
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43694,7 +70234,27 @@ steam_flat_stub_663:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_663
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43722,7 +70282,27 @@ steam_vtbl_stub_664:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_664
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43755,7 +70335,27 @@ steam_flat_stub_664:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_664
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43781,7 +70381,27 @@ steam_vtbl_stub_665:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_665
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43812,7 +70432,27 @@ steam_flat_stub_665:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_665
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43842,7 +70482,27 @@ steam_vtbl_stub_666:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_666
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43877,7 +70537,27 @@ steam_flat_stub_666:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_666
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43905,7 +70585,27 @@ steam_vtbl_stub_667:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_667
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43938,7 +70638,27 @@ steam_flat_stub_667:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_667
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -43966,7 +70686,27 @@ steam_vtbl_stub_668:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_668
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -43999,7 +70739,27 @@ steam_flat_stub_668:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_668
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44025,7 +70785,27 @@ steam_vtbl_stub_669:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_669
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44056,7 +70836,27 @@ steam_flat_stub_669:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_669
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44082,7 +70882,27 @@ steam_vtbl_stub_670:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_670
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44113,7 +70933,27 @@ steam_flat_stub_670:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_670
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44139,7 +70979,27 @@ steam_vtbl_stub_671:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_671
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44170,7 +71030,27 @@ steam_flat_stub_671:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_671
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44194,7 +71074,27 @@ steam_vtbl_stub_672:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_672
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44223,7 +71123,27 @@ steam_flat_stub_672:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_672
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44247,7 +71167,27 @@ steam_vtbl_stub_673:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_673
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44276,7 +71216,27 @@ steam_flat_stub_673:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_673
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44300,7 +71260,27 @@ steam_vtbl_stub_674:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_674
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44329,7 +71309,27 @@ steam_flat_stub_674:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_674
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44359,7 +71359,27 @@ steam_vtbl_stub_675:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_675
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44394,7 +71414,27 @@ steam_flat_stub_675:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_675
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44418,7 +71458,27 @@ steam_vtbl_stub_676:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_676
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44447,7 +71507,27 @@ steam_flat_stub_676:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_676
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44475,7 +71555,27 @@ steam_vtbl_stub_677:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_677
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44508,7 +71608,27 @@ steam_flat_stub_677:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_677
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44544,7 +71664,27 @@ steam_vtbl_stub_678:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_678
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44585,7 +71725,27 @@ steam_flat_stub_678:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_678
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44615,7 +71775,27 @@ steam_vtbl_stub_679:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_679
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44650,7 +71830,27 @@ steam_flat_stub_679:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_679
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44676,7 +71876,27 @@ steam_vtbl_stub_680:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_680
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44707,7 +71927,27 @@ steam_flat_stub_680:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_680
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44733,7 +71973,27 @@ steam_vtbl_stub_681:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_681
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44764,7 +72024,27 @@ steam_flat_stub_681:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_681
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44788,7 +72068,27 @@ steam_vtbl_stub_682:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_682
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44817,7 +72117,27 @@ steam_flat_stub_682:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_682
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44843,7 +72163,27 @@ steam_vtbl_stub_683:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_683
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44874,7 +72214,27 @@ steam_flat_stub_683:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_683
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44900,7 +72260,27 @@ steam_vtbl_stub_684:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_684
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44931,7 +72311,27 @@ steam_flat_stub_684:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_684
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -44957,7 +72357,27 @@ steam_vtbl_stub_685:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_685
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -44988,7 +72408,27 @@ steam_flat_stub_685:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_685
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45012,7 +72452,27 @@ steam_vtbl_stub_686:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_686
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45041,7 +72501,27 @@ steam_flat_stub_686:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_686
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45069,7 +72549,27 @@ steam_vtbl_stub_687:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_687
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45102,7 +72602,27 @@ steam_flat_stub_687:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_687
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45134,7 +72654,27 @@ steam_vtbl_stub_688:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_688
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45171,7 +72711,27 @@ steam_flat_stub_688:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_688
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45195,7 +72755,27 @@ steam_vtbl_stub_689:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_689
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45224,7 +72804,27 @@ steam_flat_stub_689:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_689
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45252,7 +72852,27 @@ steam_vtbl_stub_690:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_690
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45285,7 +72905,27 @@ steam_flat_stub_690:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_690
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45309,7 +72949,27 @@ steam_vtbl_stub_691:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_691
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45338,7 +72998,27 @@ steam_flat_stub_691:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_691
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45362,7 +73042,27 @@ steam_vtbl_stub_692:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_692
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45391,7 +73091,27 @@ steam_flat_stub_692:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_692
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45419,7 +73139,27 @@ steam_vtbl_stub_693:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_693
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45452,7 +73192,27 @@ steam_flat_stub_693:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_693
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45480,7 +73240,27 @@ steam_vtbl_stub_694:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_694
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45513,7 +73293,27 @@ steam_flat_stub_694:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_694
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45543,7 +73343,27 @@ steam_vtbl_stub_695:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_695
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45578,7 +73398,27 @@ steam_flat_stub_695:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_695
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45608,7 +73448,27 @@ steam_vtbl_stub_696:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_696
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45643,7 +73503,27 @@ steam_flat_stub_696:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_696
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45667,7 +73547,27 @@ steam_vtbl_stub_697:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_697
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45696,7 +73596,27 @@ steam_flat_stub_697:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_697
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45722,7 +73642,27 @@ steam_vtbl_stub_698:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_698
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45753,7 +73693,27 @@ steam_flat_stub_698:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_698
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45781,7 +73741,27 @@ steam_vtbl_stub_699:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_699
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45814,7 +73794,27 @@ steam_flat_stub_699:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_699
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45844,7 +73844,27 @@ steam_vtbl_stub_700:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_700
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45879,7 +73899,27 @@ steam_flat_stub_700:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_700
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45915,7 +73955,27 @@ steam_vtbl_stub_701:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_701
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -45956,7 +74016,27 @@ steam_flat_stub_701:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_701
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -45990,7 +74070,27 @@ steam_vtbl_stub_702:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_702
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46029,7 +74129,27 @@ steam_flat_stub_702:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_702
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46051,7 +74171,27 @@ steam_vtbl_stub_703:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_703
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46078,7 +74218,27 @@ steam_flat_stub_703:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_703
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46104,7 +74264,27 @@ steam_vtbl_stub_704:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_704
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46135,7 +74315,27 @@ steam_flat_stub_704:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_704
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46175,7 +74375,27 @@ steam_vtbl_stub_705:
 	movl %eax, 32(%esp)
 	movl 36(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_705
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46220,7 +74440,27 @@ steam_flat_stub_705:
 	movl %eax, 32(%esp)
 	movl 40(%ebp), %eax
 	movl %eax, 36(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_705
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $40, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46242,7 +74482,27 @@ steam_vtbl_stub_706:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_706
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46269,7 +74529,27 @@ steam_flat_stub_706:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_706
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46295,7 +74575,27 @@ steam_vtbl_stub_707:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_707
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46326,7 +74626,27 @@ steam_flat_stub_707:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_707
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46356,7 +74676,27 @@ steam_vtbl_stub_708:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_708
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46391,7 +74731,27 @@ steam_flat_stub_708:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_708
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46417,7 +74777,27 @@ steam_vtbl_stub_709:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_709
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46448,7 +74828,27 @@ steam_flat_stub_709:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_709
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46478,7 +74878,27 @@ steam_vtbl_stub_710:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_710
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46513,7 +74933,27 @@ steam_flat_stub_710:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_710
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46541,7 +74981,27 @@ steam_vtbl_stub_711:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_711
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46574,7 +75034,27 @@ steam_flat_stub_711:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_711
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46596,7 +75076,27 @@ steam_vtbl_stub_712:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_712
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46623,7 +75123,27 @@ steam_flat_stub_712:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_712
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46645,7 +75165,27 @@ steam_vtbl_stub_713:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_713
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46672,7 +75212,27 @@ steam_flat_stub_713:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_713
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46702,7 +75262,27 @@ steam_vtbl_stub_714:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_714
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46737,7 +75317,27 @@ steam_flat_stub_714:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_714
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46765,7 +75365,27 @@ steam_vtbl_stub_715:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_715
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46798,7 +75418,27 @@ steam_flat_stub_715:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_715
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46820,7 +75460,27 @@ steam_vtbl_stub_716:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_716
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46847,7 +75507,27 @@ steam_flat_stub_716:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_716
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46879,7 +75559,27 @@ steam_vtbl_stub_717:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_717
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46916,7 +75616,27 @@ steam_flat_stub_717:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_717
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -46950,7 +75670,27 @@ steam_vtbl_stub_718:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_718
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -46989,7 +75729,27 @@ steam_flat_stub_718:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_718
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47023,7 +75783,27 @@ steam_vtbl_stub_719:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_719
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47062,7 +75842,27 @@ steam_flat_stub_719:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_719
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47098,7 +75898,27 @@ steam_vtbl_stub_720:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_720
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47139,7 +75959,27 @@ steam_flat_stub_720:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_720
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47173,7 +76013,27 @@ steam_vtbl_stub_721:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_721
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47212,7 +76072,27 @@ steam_flat_stub_721:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_721
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47240,7 +76120,27 @@ steam_vtbl_stub_722:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_722
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47273,7 +76173,27 @@ steam_flat_stub_722:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_722
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47299,7 +76219,27 @@ steam_vtbl_stub_723:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_723
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47330,7 +76270,27 @@ steam_flat_stub_723:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_723
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47356,7 +76316,27 @@ steam_vtbl_stub_724:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_724
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47387,7 +76367,27 @@ steam_flat_stub_724:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_724
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47411,7 +76411,27 @@ steam_vtbl_stub_725:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_725
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47440,7 +76460,27 @@ steam_flat_stub_725:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_725
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47464,7 +76504,27 @@ steam_vtbl_stub_726:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_726
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47493,7 +76553,27 @@ steam_flat_stub_726:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_726
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47527,7 +76607,27 @@ steam_vtbl_stub_727:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_727
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47566,7 +76666,27 @@ steam_flat_stub_727:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_727
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47602,7 +76722,27 @@ steam_vtbl_stub_728:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_728
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47643,7 +76783,27 @@ steam_flat_stub_728:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_728
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47677,7 +76837,27 @@ steam_vtbl_stub_729:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_729
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47716,7 +76896,27 @@ steam_flat_stub_729:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_729
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47752,7 +76952,27 @@ steam_vtbl_stub_730:
 	movl %eax, 24(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_730
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47793,7 +77013,27 @@ steam_flat_stub_730:
 	movl %eax, 24(%esp)
 	movl 32(%ebp), %eax
 	movl %eax, 28(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_730
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $32, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47821,7 +77061,27 @@ steam_vtbl_stub_731:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_731
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47854,7 +77114,27 @@ steam_flat_stub_731:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_731
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47880,7 +77160,27 @@ steam_vtbl_stub_732:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_732
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47911,7 +77211,27 @@ steam_flat_stub_732:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_732
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47937,7 +77257,27 @@ steam_vtbl_stub_733:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_733
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -47968,7 +77308,27 @@ steam_flat_stub_733:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_733
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -47990,7 +77350,27 @@ steam_vtbl_stub_734:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_734
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48017,7 +77397,27 @@ steam_flat_stub_734:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_734
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48039,7 +77439,27 @@ steam_vtbl_stub_735:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_735
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48066,7 +77486,27 @@ steam_flat_stub_735:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_735
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48090,7 +77530,27 @@ steam_vtbl_stub_736:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_736
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48119,7 +77579,27 @@ steam_flat_stub_736:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_736
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48143,7 +77623,27 @@ steam_vtbl_stub_737:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_737
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48172,7 +77672,27 @@ steam_flat_stub_737:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_737
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48202,7 +77722,27 @@ steam_vtbl_stub_738:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_738
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48237,7 +77777,27 @@ steam_flat_stub_738:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_738
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48265,7 +77825,27 @@ steam_vtbl_stub_739:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_739
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48298,7 +77878,27 @@ steam_flat_stub_739:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_739
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48322,7 +77922,27 @@ steam_vtbl_stub_740:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_740
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48351,7 +77971,27 @@ steam_flat_stub_740:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_740
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48377,7 +78017,27 @@ steam_vtbl_stub_741:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_741
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48408,7 +78068,27 @@ steam_flat_stub_741:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_741
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48432,7 +78112,27 @@ steam_vtbl_stub_742:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_742
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48461,7 +78161,27 @@ steam_flat_stub_742:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_742
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48485,7 +78205,27 @@ steam_vtbl_stub_743:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_743
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48514,7 +78254,27 @@ steam_flat_stub_743:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_743
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48538,7 +78298,27 @@ steam_vtbl_stub_744:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_744
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48567,7 +78347,27 @@ steam_flat_stub_744:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_744
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48595,7 +78395,27 @@ steam_vtbl_stub_745:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_745
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48628,7 +78448,27 @@ steam_flat_stub_745:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_745
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48650,7 +78490,27 @@ steam_vtbl_stub_746:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_746
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48677,7 +78537,27 @@ steam_flat_stub_746:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_746
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48699,7 +78579,27 @@ steam_vtbl_stub_747:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_747
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48726,7 +78626,27 @@ steam_flat_stub_747:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_747
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48750,7 +78670,27 @@ steam_vtbl_stub_748:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_748
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48779,7 +78719,27 @@ steam_flat_stub_748:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_748
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48803,7 +78763,27 @@ steam_vtbl_stub_749:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_749
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48832,7 +78812,27 @@ steam_flat_stub_749:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_749
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48856,7 +78856,27 @@ steam_vtbl_stub_750:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_750
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48885,7 +78905,27 @@ steam_flat_stub_750:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_750
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48909,7 +78949,27 @@ steam_vtbl_stub_751:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_751
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48938,7 +78998,27 @@ steam_flat_stub_751:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_751
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -48960,7 +79040,27 @@ steam_vtbl_stub_752:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_752
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -48987,7 +79087,27 @@ steam_flat_stub_752:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_752
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49011,7 +79131,27 @@ steam_vtbl_stub_753:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_753
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49040,7 +79180,27 @@ steam_flat_stub_753:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_753
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49064,7 +79224,27 @@ steam_vtbl_stub_754:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_754
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49093,7 +79273,27 @@ steam_flat_stub_754:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_754
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49117,7 +79317,27 @@ steam_vtbl_stub_755:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_755
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -49150,7 +79370,27 @@ steam_flat_stub_755:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_755
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49174,7 +79414,27 @@ steam_vtbl_stub_756:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_756
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49203,7 +79463,27 @@ steam_flat_stub_756:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_756
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49227,7 +79507,27 @@ steam_vtbl_stub_757:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_757
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49256,7 +79556,27 @@ steam_flat_stub_757:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_757
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49280,7 +79600,27 @@ steam_vtbl_stub_758:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_758
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49309,7 +79649,27 @@ steam_flat_stub_758:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_758
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49333,7 +79693,27 @@ steam_vtbl_stub_759:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_759
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49362,7 +79742,27 @@ steam_flat_stub_759:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_759
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49386,7 +79786,27 @@ steam_vtbl_stub_760:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_760
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49415,7 +79835,27 @@ steam_flat_stub_760:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_760
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49439,7 +79879,27 @@ steam_vtbl_stub_761:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_761
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49468,7 +79928,27 @@ steam_flat_stub_761:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_761
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49496,7 +79976,27 @@ steam_vtbl_stub_762:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_762
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49529,7 +80029,27 @@ steam_flat_stub_762:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_762
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49551,7 +80071,27 @@ steam_vtbl_stub_763:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_763
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49578,7 +80118,27 @@ steam_flat_stub_763:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_763
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49604,7 +80164,27 @@ steam_vtbl_stub_764:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_764
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49635,7 +80215,27 @@ steam_flat_stub_764:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_764
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49657,7 +80257,27 @@ steam_vtbl_stub_765:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_765
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49684,7 +80304,27 @@ steam_flat_stub_765:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_765
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49706,7 +80346,27 @@ steam_vtbl_stub_766:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_766
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49733,7 +80393,27 @@ steam_flat_stub_766:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_766
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49759,7 +80439,27 @@ steam_vtbl_stub_767:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_767
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49790,7 +80490,27 @@ steam_flat_stub_767:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_767
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49816,7 +80536,27 @@ steam_vtbl_stub_768:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_768
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49847,7 +80587,27 @@ steam_flat_stub_768:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_768
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49875,7 +80635,27 @@ steam_vtbl_stub_769:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_769
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49908,7 +80688,27 @@ steam_flat_stub_769:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_769
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -49942,7 +80742,27 @@ steam_vtbl_stub_770:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_770
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -49981,7 +80801,27 @@ steam_flat_stub_770:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_770
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50007,7 +80847,27 @@ steam_vtbl_stub_771:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_771
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50038,7 +80898,27 @@ steam_flat_stub_771:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_771
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50070,7 +80950,27 @@ steam_vtbl_stub_772:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_772
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50107,7 +81007,27 @@ steam_flat_stub_772:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_772
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50135,7 +81055,27 @@ steam_vtbl_stub_773:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_773
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50168,7 +81108,27 @@ steam_flat_stub_773:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_773
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50192,7 +81152,27 @@ steam_vtbl_stub_774:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_774
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50221,7 +81201,27 @@ steam_flat_stub_774:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_774
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50245,7 +81245,27 @@ steam_vtbl_stub_775:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_775
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50274,7 +81294,27 @@ steam_flat_stub_775:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_775
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50300,7 +81340,27 @@ steam_vtbl_stub_776:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_776
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50331,7 +81391,27 @@ steam_flat_stub_776:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_776
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50359,7 +81439,27 @@ steam_vtbl_stub_777:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_777
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50392,7 +81492,27 @@ steam_flat_stub_777:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_777
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50420,7 +81540,27 @@ steam_vtbl_stub_778:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_778
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50453,7 +81593,27 @@ steam_flat_stub_778:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_778
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50481,7 +81641,27 @@ steam_vtbl_stub_779:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_779
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50514,7 +81694,27 @@ steam_flat_stub_779:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_779
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50542,7 +81742,27 @@ steam_vtbl_stub_780:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_780
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50575,7 +81795,27 @@ steam_flat_stub_780:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_780
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50605,7 +81845,27 @@ steam_vtbl_stub_781:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_781
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50640,7 +81900,27 @@ steam_flat_stub_781:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_781
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50664,7 +81944,27 @@ steam_vtbl_stub_782:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_782
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50693,7 +81993,27 @@ steam_flat_stub_782:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_782
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50723,7 +82043,27 @@ steam_vtbl_stub_783:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_783
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50758,7 +82098,27 @@ steam_flat_stub_783:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_783
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50782,7 +82142,27 @@ steam_vtbl_stub_784:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_784
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50811,7 +82191,27 @@ steam_flat_stub_784:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_784
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50839,7 +82239,27 @@ steam_vtbl_stub_785:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_785
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50872,7 +82292,27 @@ steam_flat_stub_785:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_785
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50896,7 +82336,27 @@ steam_vtbl_stub_786:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_786
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50925,7 +82385,27 @@ steam_flat_stub_786:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_786
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -50951,7 +82431,27 @@ steam_vtbl_stub_787:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_787
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -50982,7 +82482,27 @@ steam_flat_stub_787:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_787
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51010,7 +82530,27 @@ steam_vtbl_stub_788:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_788
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51043,7 +82583,27 @@ steam_flat_stub_788:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_788
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51075,7 +82635,27 @@ steam_vtbl_stub_789:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_789
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51112,7 +82692,27 @@ steam_flat_stub_789:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_789
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51142,7 +82742,27 @@ steam_vtbl_stub_790:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_790
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51177,7 +82797,27 @@ steam_flat_stub_790:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_790
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51201,7 +82841,27 @@ steam_vtbl_stub_791:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_791
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51230,7 +82890,27 @@ steam_flat_stub_791:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_791
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51258,7 +82938,27 @@ steam_vtbl_stub_792:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_792
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51291,7 +82991,27 @@ steam_flat_stub_792:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_792
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51317,7 +83037,27 @@ steam_vtbl_stub_793:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_793
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51348,7 +83088,27 @@ steam_flat_stub_793:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_793
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51378,7 +83138,27 @@ steam_vtbl_stub_794:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_794
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51413,7 +83193,27 @@ steam_flat_stub_794:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_794
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51441,7 +83241,27 @@ steam_vtbl_stub_795:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_795
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51474,7 +83294,27 @@ steam_flat_stub_795:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_795
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51500,7 +83340,27 @@ steam_vtbl_stub_796:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_796
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51531,7 +83391,27 @@ steam_flat_stub_796:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_796
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51563,7 +83443,27 @@ steam_vtbl_stub_797:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_797
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51600,7 +83500,27 @@ steam_flat_stub_797:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_797
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51630,7 +83550,27 @@ steam_vtbl_stub_798:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_798
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51665,7 +83605,27 @@ steam_flat_stub_798:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_798
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51689,7 +83649,27 @@ steam_vtbl_stub_799:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_799
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51718,7 +83698,27 @@ steam_flat_stub_799:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_799
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51740,7 +83740,27 @@ steam_vtbl_stub_800:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_800
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51767,7 +83787,27 @@ steam_flat_stub_800:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_800
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51791,7 +83831,27 @@ steam_vtbl_stub_801:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_801
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51820,7 +83880,27 @@ steam_flat_stub_801:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_801
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51842,7 +83922,27 @@ steam_vtbl_stub_802:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_802
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51869,7 +83969,27 @@ steam_flat_stub_802:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_802
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51893,7 +84013,27 @@ steam_vtbl_stub_803:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_803
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51922,7 +84062,27 @@ steam_flat_stub_803:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_803
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -51948,7 +84108,27 @@ steam_vtbl_stub_804:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_804
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -51979,7 +84159,27 @@ steam_flat_stub_804:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_804
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52007,7 +84207,27 @@ steam_vtbl_stub_805:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_805
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52040,7 +84260,27 @@ steam_flat_stub_805:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_805
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52068,7 +84308,27 @@ steam_vtbl_stub_806:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_806
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52101,7 +84361,27 @@ steam_flat_stub_806:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_806
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52129,7 +84409,27 @@ steam_vtbl_stub_807:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_807
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52162,7 +84462,27 @@ steam_flat_stub_807:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_807
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52192,7 +84512,27 @@ steam_vtbl_stub_808:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_808
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52227,7 +84567,27 @@ steam_flat_stub_808:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_808
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52249,7 +84609,27 @@ steam_vtbl_stub_809:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_809
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52276,7 +84656,27 @@ steam_flat_stub_809:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_809
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52298,7 +84698,27 @@ steam_vtbl_stub_810:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_810
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52325,7 +84745,27 @@ steam_flat_stub_810:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_810
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52349,7 +84789,27 @@ steam_vtbl_stub_811:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_811
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52378,7 +84838,27 @@ steam_flat_stub_811:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_811
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52406,7 +84886,27 @@ steam_vtbl_stub_812:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_812
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52439,7 +84939,27 @@ steam_flat_stub_812:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_812
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52467,7 +84987,27 @@ steam_vtbl_stub_813:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_813
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52500,7 +85040,27 @@ steam_flat_stub_813:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_813
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52532,7 +85092,27 @@ steam_vtbl_stub_814:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_814
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52569,7 +85149,27 @@ steam_flat_stub_814:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_814
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52597,7 +85197,27 @@ steam_vtbl_stub_815:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_815
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52630,7 +85250,27 @@ steam_flat_stub_815:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_815
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52658,7 +85298,27 @@ steam_vtbl_stub_816:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_816
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52691,7 +85351,27 @@ steam_flat_stub_816:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_816
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52719,7 +85399,27 @@ steam_vtbl_stub_817:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_817
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52752,7 +85452,27 @@ steam_flat_stub_817:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_817
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52776,7 +85496,27 @@ steam_vtbl_stub_818:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_818
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52805,7 +85545,27 @@ steam_flat_stub_818:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_818
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52827,7 +85587,27 @@ steam_vtbl_stub_819:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_819
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52854,7 +85634,27 @@ steam_flat_stub_819:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_819
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52878,7 +85678,27 @@ steam_vtbl_stub_820:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_820
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52907,7 +85727,27 @@ steam_flat_stub_820:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_820
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52933,7 +85773,27 @@ steam_vtbl_stub_821:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_821
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -52964,7 +85824,27 @@ steam_flat_stub_821:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_821
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -52992,7 +85872,27 @@ steam_vtbl_stub_822:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_822
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53025,7 +85925,27 @@ steam_flat_stub_822:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_822
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53051,7 +85971,27 @@ steam_vtbl_stub_823:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_823
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53082,7 +86022,27 @@ steam_flat_stub_823:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_823
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53106,7 +86066,27 @@ steam_vtbl_stub_824:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_824
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53135,7 +86115,27 @@ steam_flat_stub_824:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_824
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53159,7 +86159,27 @@ steam_vtbl_stub_825:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_825
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53188,7 +86208,27 @@ steam_flat_stub_825:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_825
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53210,7 +86250,27 @@ steam_vtbl_stub_826:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_826
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53237,7 +86297,27 @@ steam_flat_stub_826:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_826
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53261,7 +86341,27 @@ steam_vtbl_stub_827:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_827
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53290,7 +86390,27 @@ steam_flat_stub_827:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_827
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53314,7 +86434,27 @@ steam_vtbl_stub_828:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_828
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53343,7 +86483,27 @@ steam_flat_stub_828:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_828
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53369,7 +86529,27 @@ steam_vtbl_stub_829:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_829
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53400,7 +86580,27 @@ steam_flat_stub_829:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_829
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53424,7 +86624,27 @@ steam_vtbl_stub_830:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_830
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53453,7 +86673,27 @@ steam_flat_stub_830:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_830
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53481,7 +86721,27 @@ steam_vtbl_stub_831:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_831
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53514,7 +86774,27 @@ steam_flat_stub_831:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_831
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53540,7 +86820,27 @@ steam_vtbl_stub_832:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_832
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53571,7 +86871,27 @@ steam_flat_stub_832:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_832
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53595,7 +86915,27 @@ steam_vtbl_stub_833:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_833
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53624,7 +86964,27 @@ steam_flat_stub_833:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_833
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53650,7 +87010,27 @@ steam_vtbl_stub_834:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_834
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53681,7 +87061,27 @@ steam_flat_stub_834:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_834
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53705,7 +87105,27 @@ steam_vtbl_stub_835:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_835
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53734,7 +87154,27 @@ steam_flat_stub_835:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_835
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53756,7 +87196,27 @@ steam_vtbl_stub_836:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_836
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53783,7 +87243,27 @@ steam_flat_stub_836:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_836
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53809,7 +87289,27 @@ steam_vtbl_stub_837:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_837
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53840,7 +87340,27 @@ steam_flat_stub_837:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_837
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53862,7 +87382,27 @@ steam_vtbl_stub_838:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_838
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53889,7 +87429,27 @@ steam_flat_stub_838:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_838
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53915,7 +87475,27 @@ steam_vtbl_stub_839:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_839
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53946,7 +87526,27 @@ steam_flat_stub_839:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_839
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -53970,7 +87570,27 @@ steam_vtbl_stub_840:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_840
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -53999,7 +87619,27 @@ steam_flat_stub_840:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_840
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54023,7 +87663,27 @@ steam_vtbl_stub_841:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_841
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54052,7 +87712,27 @@ steam_flat_stub_841:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_841
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54078,7 +87758,27 @@ steam_vtbl_stub_842:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_842
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54109,7 +87809,27 @@ steam_flat_stub_842:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_842
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54135,7 +87855,27 @@ steam_vtbl_stub_843:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_843
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54166,7 +87906,27 @@ steam_flat_stub_843:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_843
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54192,7 +87952,27 @@ steam_vtbl_stub_844:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_844
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54223,7 +88003,27 @@ steam_flat_stub_844:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_844
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54249,7 +88049,27 @@ steam_vtbl_stub_845:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_845
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54280,7 +88100,27 @@ steam_flat_stub_845:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_845
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54306,7 +88146,27 @@ steam_vtbl_stub_846:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_846
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54337,7 +88197,27 @@ steam_flat_stub_846:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_846
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54365,7 +88245,27 @@ steam_vtbl_stub_847:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_847
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54398,7 +88298,27 @@ steam_flat_stub_847:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_847
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54426,7 +88346,27 @@ steam_vtbl_stub_848:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_848
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54459,7 +88399,27 @@ steam_flat_stub_848:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_848
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54487,7 +88447,27 @@ steam_vtbl_stub_849:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_849
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54520,7 +88500,27 @@ steam_flat_stub_849:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_849
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54544,7 +88544,27 @@ steam_vtbl_stub_850:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_850
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54573,7 +88593,27 @@ steam_flat_stub_850:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_850
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54597,7 +88637,27 @@ steam_vtbl_stub_851:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_851
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54626,7 +88686,27 @@ steam_flat_stub_851:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_851
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54650,7 +88730,27 @@ steam_vtbl_stub_852:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_852
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54679,7 +88779,27 @@ steam_flat_stub_852:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_852
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54703,7 +88823,27 @@ steam_vtbl_stub_853:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_853
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54732,7 +88872,27 @@ steam_flat_stub_853:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_853
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54756,7 +88916,27 @@ steam_vtbl_stub_854:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_854
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54785,7 +88965,27 @@ steam_flat_stub_854:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_854
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54809,7 +89009,27 @@ steam_vtbl_stub_855:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_855
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54838,7 +89058,27 @@ steam_flat_stub_855:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_855
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54870,7 +89110,27 @@ steam_vtbl_stub_856:
 	movl %eax, 16(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_856
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54907,7 +89167,27 @@ steam_flat_stub_856:
 	movl %eax, 16(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 20(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_856
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $24, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -54935,7 +89215,27 @@ steam_vtbl_stub_857:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_857
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -54968,7 +89268,27 @@ steam_flat_stub_857:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_857
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55002,7 +89322,27 @@ steam_vtbl_stub_858:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_858
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55041,7 +89381,27 @@ steam_flat_stub_858:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_858
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55069,7 +89429,27 @@ steam_vtbl_stub_859:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_859
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55102,7 +89482,27 @@ steam_flat_stub_859:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_859
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55128,7 +89528,27 @@ steam_vtbl_stub_860:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_860
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55159,7 +89579,27 @@ steam_flat_stub_860:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_860
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55189,7 +89629,27 @@ steam_vtbl_stub_861:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_861
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55224,7 +89684,27 @@ steam_flat_stub_861:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_861
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55250,7 +89730,27 @@ steam_vtbl_stub_862:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_862
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55281,7 +89781,27 @@ steam_flat_stub_862:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_862
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55305,7 +89825,27 @@ steam_vtbl_stub_863:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_863
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55334,7 +89874,27 @@ steam_flat_stub_863:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_863
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55362,7 +89922,27 @@ steam_vtbl_stub_864:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_864
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55395,7 +89975,27 @@ steam_flat_stub_864:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_864
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55421,7 +90021,27 @@ steam_vtbl_stub_865:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_865
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55452,7 +90072,27 @@ steam_flat_stub_865:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_865
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55476,7 +90116,27 @@ steam_vtbl_stub_866:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_866
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55505,7 +90165,27 @@ steam_flat_stub_866:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_866
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55529,7 +90209,27 @@ steam_vtbl_stub_867:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_867
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55558,7 +90258,27 @@ steam_flat_stub_867:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_867
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55582,7 +90302,27 @@ steam_vtbl_stub_868:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_868
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55611,7 +90351,27 @@ steam_flat_stub_868:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_868
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55635,7 +90395,27 @@ steam_vtbl_stub_869:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_869
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55664,7 +90444,27 @@ steam_flat_stub_869:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_869
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55688,7 +90488,27 @@ steam_vtbl_stub_870:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_870
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55717,7 +90537,27 @@ steam_flat_stub_870:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_870
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55739,7 +90579,27 @@ steam_vtbl_stub_871:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_871
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55766,7 +90626,27 @@ steam_flat_stub_871:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_871
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55788,7 +90668,27 @@ steam_vtbl_stub_872:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_872
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55815,7 +90715,27 @@ steam_flat_stub_872:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_872
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55837,7 +90757,27 @@ steam_vtbl_stub_873:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_873
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55864,7 +90804,27 @@ steam_flat_stub_873:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_873
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55886,7 +90846,27 @@ steam_vtbl_stub_874:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_874
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -55913,7 +90893,27 @@ steam_flat_stub_874:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_874
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55935,7 +90935,27 @@ steam_vtbl_stub_875:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_875
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -55966,7 +90986,27 @@ steam_flat_stub_875:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_875
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -55988,7 +91028,27 @@ steam_vtbl_stub_876:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_876
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56015,7 +91075,27 @@ steam_flat_stub_876:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_876
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56039,7 +91119,27 @@ steam_vtbl_stub_877:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_877
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56068,7 +91168,27 @@ steam_flat_stub_877:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_877
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56092,7 +91212,27 @@ steam_vtbl_stub_878:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_878
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56121,7 +91261,27 @@ steam_flat_stub_878:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_878
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56145,7 +91305,27 @@ steam_vtbl_stub_879:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_879
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56174,7 +91354,27 @@ steam_flat_stub_879:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_879
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56198,7 +91398,27 @@ steam_vtbl_stub_880:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_880
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56227,7 +91447,27 @@ steam_flat_stub_880:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_880
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56251,7 +91491,27 @@ steam_vtbl_stub_881:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_881
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56280,7 +91540,27 @@ steam_flat_stub_881:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_881
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56304,7 +91584,27 @@ steam_vtbl_stub_882:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_882
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56333,7 +91633,27 @@ steam_flat_stub_882:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_882
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56357,7 +91677,27 @@ steam_vtbl_stub_883:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_883
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56386,7 +91726,27 @@ steam_flat_stub_883:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_883
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56408,7 +91768,27 @@ steam_vtbl_stub_884:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_884
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56435,7 +91815,27 @@ steam_flat_stub_884:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_884
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56461,7 +91861,27 @@ steam_vtbl_stub_885:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_885
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56492,7 +91912,27 @@ steam_flat_stub_885:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_885
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56516,7 +91956,27 @@ steam_vtbl_stub_886:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_886
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56545,7 +92005,27 @@ steam_flat_stub_886:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_886
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56569,7 +92049,27 @@ steam_vtbl_stub_887:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_887
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56598,7 +92098,27 @@ steam_flat_stub_887:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_887
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56622,7 +92142,27 @@ steam_vtbl_stub_888:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_888
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56651,7 +92191,27 @@ steam_flat_stub_888:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_888
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56675,7 +92235,27 @@ steam_vtbl_stub_889:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_889
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56704,7 +92284,27 @@ steam_flat_stub_889:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_889
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56734,7 +92334,27 @@ steam_vtbl_stub_890:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_890
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56769,7 +92389,27 @@ steam_flat_stub_890:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_890
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56799,7 +92439,27 @@ steam_vtbl_stub_891:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_891
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56834,7 +92494,27 @@ steam_flat_stub_891:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_891
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56860,7 +92540,27 @@ steam_vtbl_stub_892:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_892
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56891,7 +92591,27 @@ steam_flat_stub_892:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_892
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56915,7 +92635,27 @@ steam_vtbl_stub_893:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_893
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -56944,7 +92684,27 @@ steam_flat_stub_893:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_893
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -56972,7 +92732,27 @@ steam_vtbl_stub_894:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_894
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57005,7 +92785,27 @@ steam_flat_stub_894:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_894
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57035,7 +92835,27 @@ steam_vtbl_stub_895:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_895
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57070,7 +92890,27 @@ steam_flat_stub_895:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_895
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57092,7 +92932,27 @@ steam_vtbl_stub_896:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_896
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57119,7 +92979,27 @@ steam_flat_stub_896:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_896
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57141,7 +93021,27 @@ steam_vtbl_stub_897:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_897
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57168,7 +93068,27 @@ steam_flat_stub_897:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_897
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57190,7 +93110,27 @@ steam_vtbl_stub_898:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_898
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57217,7 +93157,27 @@ steam_flat_stub_898:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_898
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57247,7 +93207,27 @@ steam_vtbl_stub_899:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_899
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57282,7 +93262,27 @@ steam_flat_stub_899:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_899
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57312,7 +93312,27 @@ steam_vtbl_stub_900:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_900
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57347,7 +93367,27 @@ steam_flat_stub_900:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_900
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57373,7 +93413,27 @@ steam_vtbl_stub_901:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_901
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57404,7 +93464,27 @@ steam_flat_stub_901:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_901
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57430,7 +93510,27 @@ steam_vtbl_stub_902:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_902
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57461,7 +93561,27 @@ steam_flat_stub_902:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_902
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57491,7 +93611,27 @@ steam_vtbl_stub_903:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_903
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57526,7 +93666,27 @@ steam_flat_stub_903:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_903
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57548,7 +93708,27 @@ steam_vtbl_stub_904:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_904
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl 4(%ebp), %ecx
 	movl %eax, 0(%ecx)
 	movl %edx, 4(%ecx)
@@ -57579,7 +93759,27 @@ steam_flat_stub_904:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_904
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57605,7 +93805,27 @@ steam_vtbl_stub_905:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_905
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57636,7 +93856,27 @@ steam_flat_stub_905:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_905
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57666,7 +93906,27 @@ steam_vtbl_stub_906:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_906
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57701,7 +93961,27 @@ steam_flat_stub_906:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_906
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57727,7 +94007,27 @@ steam_vtbl_stub_907:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_907
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57758,7 +94058,27 @@ steam_flat_stub_907:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_907
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57788,7 +94108,27 @@ steam_vtbl_stub_908:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_908
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57823,7 +94163,27 @@ steam_flat_stub_908:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_908
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57853,7 +94213,27 @@ steam_vtbl_stub_909:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_909
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57888,7 +94268,27 @@ steam_flat_stub_909:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_909
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57918,7 +94318,27 @@ steam_vtbl_stub_910:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_910
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -57953,7 +94373,27 @@ steam_flat_stub_910:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_910
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -57983,7 +94423,27 @@ steam_vtbl_stub_911:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_911
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58018,7 +94478,27 @@ steam_flat_stub_911:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_911
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58048,7 +94528,27 @@ steam_vtbl_stub_912:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_912
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58083,7 +94583,27 @@ steam_flat_stub_912:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_912
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58117,7 +94637,27 @@ steam_vtbl_stub_913:
 	movl %eax, 20(%esp)
 	movl 24(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_913
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58156,7 +94696,27 @@ steam_flat_stub_913:
 	movl %eax, 20(%esp)
 	movl 28(%ebp), %eax
 	movl %eax, 24(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_913
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $28, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58184,7 +94744,27 @@ steam_vtbl_stub_914:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_914
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58217,7 +94797,27 @@ steam_flat_stub_914:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_914
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58245,7 +94845,27 @@ steam_vtbl_stub_915:
 	movl %eax, 8(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_915
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58278,7 +94898,27 @@ steam_flat_stub_915:
 	movl %eax, 8(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 12(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_915
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $16, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58304,7 +94944,27 @@ steam_vtbl_stub_916:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_916
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58335,7 +94995,27 @@ steam_flat_stub_916:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_916
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58357,7 +95037,27 @@ steam_vtbl_stub_917:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_917
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58384,7 +95084,27 @@ steam_flat_stub_917:
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_917
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $4, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58414,7 +95134,27 @@ steam_vtbl_stub_918:
 	movl %eax, 12(%esp)
 	movl 16(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_918
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58449,7 +95189,27 @@ steam_flat_stub_918:
 	movl %eax, 12(%esp)
 	movl 20(%ebp), %eax
 	movl %eax, 16(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_918
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $20, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58475,7 +95235,27 @@ steam_vtbl_stub_919:
 	movl %eax, 4(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_919
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58506,7 +95286,27 @@ steam_flat_stub_919:
 	movl %eax, 4(%esp)
 	movl 12(%ebp), %eax
 	movl %eax, 8(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_919
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $12, %esp
 	leal -8(%ebp), %esp
 	popl %esi
@@ -58530,7 +95330,27 @@ steam_vtbl_stub_920:
 	movl %eax, 0(%esp)
 	movl 4(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_920
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	movl %esi, %ecx
 	leal -12(%ebp), %esp
 	popl %ebx
@@ -58559,7 +95379,27 @@ steam_flat_stub_920:
 	movl %eax, 0(%esp)
 	movl 8(%ebp), %eax
 	movl %eax, 4(%esp)
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %fs:0xE00, %ax
+	testw %ax, %ax
+	jz 8f
+	movw %ax, %gs
+8:
+#endif
 	call *g_steam_fn_920
+#ifdef MEW4G_STATIC_MUSL
+	movw %fs, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %fs:0xE04, %cx
+	testw %cx, %cx
+	jz 9f
+	movw %cx, %gs
+9:
+#endif
 	addl $8, %esp
 	leal -8(%ebp), %esp
 	popl %esi

@@ -1319,6 +1319,13 @@ BOOL MEW4GAPI CloseWindow(u32 hwnd) {
     return ShowWindow(hwnd, SW_MINIMIZE) ? TRUE_ : FALSE_;
 }
 
+BOOL MEW4GAPI OpenIcon(u32 hwnd) {
+    if (!IsWindow(hwnd))
+        return FALSE_;
+    ShowWindow(hwnd, SW_RESTORE);
+    return TRUE_;
+}
+
 BOOL MEW4GAPI SendNotifyMessageA(u32 hwnd, u32 msg, u32 wp, u32 lp) {
     return PostMessageA(hwnd, msg, wp, lp);
 }

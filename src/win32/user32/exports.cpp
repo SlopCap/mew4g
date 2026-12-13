@@ -129,6 +129,7 @@ static const ModuleExport g_user32_exports[] = {
     {"FlashWindowEx", 0, (void*)(uptr)&FlashWindowEx, nullptr},
     {"AttachThreadInput", 0, (void*)(uptr)&AttachThreadInput, nullptr},
     {"CloseWindow", 0, (void*)(uptr)&CloseWindow, nullptr},
+    {"OpenIcon", 0, (void*)(uptr)&OpenIcon, nullptr},
     {"SendNotifyMessageA", 0, (void*)(uptr)&SendNotifyMessageA, nullptr},
     {"SendNotifyMessageW", 0, (void*)(uptr)&SendNotifyMessageW, nullptr},
     {"SendMessageTimeoutW", 0, (void*)(uptr)&SendMessageTimeoutW, nullptr},
