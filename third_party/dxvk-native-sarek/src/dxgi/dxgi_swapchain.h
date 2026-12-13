@@ -184,6 +184,8 @@ namespace dxvk {
     DXGI_SWAP_CHAIN_DESC1           m_desc;
     DXGI_SWAP_CHAIN_FULLSCREEN_DESC m_descFs;
     UINT                            m_presentCount;
+    UINT                            m_targetWidth  = 0;
+    UINT                            m_targetHeight = 0;
 
     Com<IDXGIVkSwapChain>           m_presenter;
 

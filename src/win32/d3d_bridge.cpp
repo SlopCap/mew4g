@@ -44,8 +44,17 @@ extern "C" void mew4g_sdl_run_on_main(void (*fn)(void*), void* arg) {
 }
 
 extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height);
+extern "C" i32 MEW4GAPI PostMessageA(u32 hwnd, u32 msg, u32 wparam, u32 lparam);
 extern "C" void mew4g_dxvk_hwnd_mode(u32 hwnd, i32 width, i32 height) {
     mew4g_dxvk_window_mode(mew4g_sdl_window_from_hwnd((void*)(uptr)hwnd), width, height);
+}
+extern "C" void mew4g_dxvk_hwnd_resize_target(u32 hwnd, i32 width, i32 height) {
+    mew4g_dxvk_hwnd_mode(hwnd, width, height);
+    if (hwnd && width > 0 && height > 0) {
+        constexpr u32 kWmSize = 0x0005u;
+        u32 lp = ((u32)(u16)height << 16) | (u32)(u16)width;
+        PostMessageA(hwnd, kWmSize, 0 /* SIZE_RESTORED */, lp);
+    }
 }
 
 // Route DXVK's fullscreen transitions through ui_bridge so UiWindowState tracks

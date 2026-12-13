@@ -2,6 +2,8 @@
 #include "dxgi_output.h"
 #include "dxgi_swapchain.h"
 
+extern "C" void mew4g_dxvk_hwnd_resize_target(uint32_t hwnd, int32_t width, int32_t height) __attribute__((weak));
+
 namespace dxvk {
 
   DxgiSwapChain::DxgiSwapChain(
@@ -317,9 +319,25 @@ extern "C" __attribute__((weak)) void mew4g_dxvk_hwnd_mode(uint32_t hwnd, int32_
     m_desc.Width  = Width;
     m_desc.Height = Height;
 
+    // In desktop fullscreen the physical SDL window stays at the monitor's
+    // native resolution, so ResizeBuffers(n, 0, 0, ...) after ResizeTarget
+    // must inherit the requested fullscreen target size rather than the
+    // physical monitor size from wsi::getWindowSize().
+    if (!m_descFs.Windowed) {
+      if (!m_desc.Width && m_targetWidth)
+        m_desc.Width = m_targetWidth;
+      if (!m_desc.Height && m_targetHeight)
+        m_desc.Height = m_targetHeight;
+    }
+
     wsi::getWindowSize(m_window,
       m_desc.Width  ? nullptr : &m_desc.Width,
       m_desc.Height ? nullptr : &m_desc.Height);
+
+    if (!m_descFs.Windowed && m_desc.Width && m_desc.Height) {
+      m_targetWidth  = m_desc.Width;
+      m_targetHeight = m_desc.Height;
+    }
 
     if (BufferCount != 0)
       m_desc.BufferCount = BufferCount;
@@ -391,10 +409,27 @@ extern "C" __attribute__((weak)) void mew4g_dxvk_hwnd_mode(uint32_t hwnd, int32_
         return E_FAIL;
       }
 
+      // Remember the requested fullscreen target size for subsequent
+      // ResizeBuffers(0, 0) calls (desktop fullscreen keeps the host window
+      // at the native monitor resolution).
+      if (pNewTargetParameters->Width && pNewTargetParameters->Height) {
+        m_targetWidth  = pNewTargetParameters->Width;
+        m_targetHeight = pNewTargetParameters->Height;
+      }
+
       // If the swap chain allows it, change the display mode
       if (m_desc.Flags & DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH) {
         ChangeDisplayMode(output.ptr(), pNewTargetParameters);
         NotifyModeChange(m_monitor, FALSE);
+      }
+
+      if (m_targetWidth && m_targetHeight) {
+        if (mew4g_dxvk_hwnd_resize_target)
+          mew4g_dxvk_hwnd_resize_target(uint32_t(uintptr_t(m_window)),
+            int32_t(m_targetWidth), int32_t(m_targetHeight));
+        else if (mew4g_dxvk_hwnd_mode)
+          mew4g_dxvk_hwnd_mode(uint32_t(uintptr_t(m_window)),
+            int32_t(m_targetWidth), int32_t(m_targetHeight));
       }
 
       wsi::updateFullscreenWindow(m_monitor, m_window, false);
@@ -601,6 +636,8 @@ extern "C" __attribute__((weak)) void mew4g_dxvk_hwnd_mode(uint32_t hwnd, int32_
 
     // Update swap chain description
     m_descFs.Windowed = FALSE;
+    m_targetWidth     = m_desc.Width;
+    m_targetHeight    = m_desc.Height;
 
     const bool modeSwitch = (m_desc.Flags & DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH) != 0u;
 
@@ -663,6 +700,9 @@ extern "C" __attribute__((weak)) void mew4g_dxvk_hwnd_mode(uint32_t hwnd, int32_
       Logger::err("DXGI: LeaveFullscreenMode: Failed to exit fullscreen mode");
       return DXGI_ERROR_NOT_CURRENTLY_AVAILABLE;
     }
+
+    m_targetWidth  = 0;
+    m_targetHeight = 0;
 
     wsi::restoreWindowState(m_window, &m_windowState, true);
 
