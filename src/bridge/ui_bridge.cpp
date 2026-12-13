@@ -456,9 +456,9 @@ i32 ui_bridge_display_height(void) {
 
 #if MEW4G_FEASIBLE_RESOLUTIONS
 // Common desktop resolutions not every display reports. They are merged with
-// the modes SDL reports, deduplicated by size, so the guest sees the real modes
-// plus these fallbacks. A fallback is only advertised when it fits within the
-// current display.
+// the modes SDL reports so the guest sees the real modes plus these fallbacks.
+// A fallback is only advertised when it fits within the current display and no
+// real mode already covers that size.
 struct FeasibleResolution {
     i32 w, h;
 };
@@ -481,60 +481,120 @@ static constexpr FeasibleResolution kFeasibleResolutions[] = {
 
 struct AdvertisedResolution {
     i32 width, height;
-    i32 refresh;
+    u32 refresh_num, refresh_den;
+    i32 refresh_hz;
     i32 bpp;
 };
 
 static constexpr i32 kMaxAdvertisedResolutions =
     (i32)(sizeof(kFeasibleResolutions) / sizeof(kFeasibleResolutions[0])) + 128;
 
+static mew4g_mutex_t g_advertised_lock = MEW4G_MUTEX_INITIALIZER;
+static AdvertisedResolution g_advertised_modes[kMaxAdvertisedResolutions];
+static i32 g_advertised_mode_count = 0;
+static SDL_DisplayID g_advertised_display = 0;
+static bool g_advertised_valid = false;
+
 static bool feasible_resolution_fits(const FeasibleResolution& r, i32 max_w, i32 max_h) {
     return r.w <= max_w && r.h <= max_h;
 }
 
-// Append one resolution, ignoring a size that is already listed.
+static void mode_refresh_rational(const SDL_DisplayMode* mode, u32* num, u32* den, i32* hz) {
+    if (mode && mode->refresh_rate_numerator > 0 && mode->refresh_rate_denominator > 0) {
+        *num = (u32)mode->refresh_rate_numerator;
+        *den = (u32)mode->refresh_rate_denominator;
+        *hz = (i32)((double)*num / (double)*den + 0.5);
+        if (*hz <= 0)
+            *hz = 60;
+        return;
+    }
+    if (mode && mode->refresh_rate > 0.0f) {
+        *num = (u32)(mode->refresh_rate * 1000.0f + 0.5f);
+        *den = 1000u;
+        *hz = (i32)(mode->refresh_rate + 0.5f);
+        if (*hz <= 0)
+            *hz = 60;
+        return;
+    }
+    *num = 60000u;
+    *den = 1000u;
+    *hz = 60;
+}
+
+// Append one resolution. Real modes deduplicate by (width, height, refresh_hz)
+// so distinct refresh rates are preserved; fallback modes deduplicate by
+// (width, height) so they only fill in sizes missing from the display's list.
 static void advertised_resolution_add(AdvertisedResolution* list, i32* count, i32 width,
-                                      i32 height, i32 refresh, i32 bpp) {
-    for (i32 i = 0; i < *count; ++i)
-        if (list[i].width == width && list[i].height == height)
+                                      i32 height, u32 refresh_num, u32 refresh_den,
+                                      i32 refresh_hz, i32 bpp, bool match_refresh) {
+    if (width <= 0 || height <= 0)
+        return;
+    for (i32 i = 0; i < *count; ++i) {
+        if (list[i].width == width && list[i].height == height &&
+            (!match_refresh || list[i].refresh_hz == refresh_hz))
             return;
+    }
     if (*count >= kMaxAdvertisedResolutions)
         return;
-    list[*count] = {width, height, refresh, bpp};
+    list[*count] = {width, height, refresh_num, refresh_den, refresh_hz, bpp};
     ++*count;
 }
 
-// Build the advertised mode list: the real display modes followed by the
-// feasible fallbacks, deduplicated by size and sorted largest area first.
-// Must run on the main thread.
-static i32 collect_advertised_resolutions(AdvertisedResolution* list) {
+static bool advertised_resolution_before(const AdvertisedResolution& a,
+                                         const AdvertisedResolution& b) {
+    i64 area_a = (i64)a.width * (i64)a.height;
+    i64 area_b = (i64)b.width * (i64)b.height;
+    if (area_a != area_b)
+        return area_a > area_b;
+    if (a.width != b.width)
+        return a.width > b.width;
+    return a.refresh_hz > b.refresh_hz;
+}
+
+// Build the advertised mode list: the real display modes (physical pixels,
+// preserving distinct refresh rates), guaranteed current desktop mode, and
+// feasible fallbacks, sorted largest area first. Must run on the main thread.
+static i32 collect_advertised_resolutions(SDL_DisplayID display, AdvertisedResolution* list) {
     i32 count = 0;
-    // Real modes first: on a size collision they win and keep their own refresh.
     int mode_count = 0;
-    SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(g_primary_display, &mode_count);
+    SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(display, &mode_count);
     if (modes) {
         for (int i = 0; i < mode_count; ++i) {
             const SDL_DisplayMode* mode = modes[i];
             if (!mode)
                 continue;
-            i32 refresh = mode->refresh_rate > 0.0f ? (i32)(mode->refresh_rate + 0.5f) : 60;
-            advertised_resolution_add(list, &count, mode->w, mode->h, refresh, 32);
+            float density = mode->pixel_density > 0.0f ? mode->pixel_density : 1.0f;
+            i32 pw = pts_to_px(mode->w, density);
+            i32 ph = pts_to_px(mode->h, density);
+            u32 num = 60000u, den = 1000u;
+            i32 hz = 60;
+            mode_refresh_rational(mode, &num, &den, &hz);
+            advertised_resolution_add(list, &count, pw, ph, num, den, hz, 32, true);
         }
         SDL_free(modes); // one allocation for the whole array
     }
-    i32 current_refresh = 60;
-    if (const SDL_DisplayMode* current = SDL_GetCurrentDisplayMode(g_primary_display))
-        if (current->refresh_rate > 0.0f)
-            current_refresh = (i32)(current->refresh_rate + 0.5f);
+    u32 cur_num = 60000u, cur_den = 1000u;
+    i32 cur_hz = 60;
     i32 max_w = ui_bridge_display_width();
     i32 max_h = ui_bridge_display_height();
+    if (const SDL_DisplayMode* current = SDL_GetCurrentDisplayMode(display)) {
+        mode_refresh_rational(current, &cur_num, &cur_den, &cur_hz);
+        if (current->w > 0 && current->h > 0) {
+            float density = current->pixel_density > 0.0f ? current->pixel_density : 1.0f;
+            max_w = pts_to_px(current->w, density);
+            max_h = pts_to_px(current->h, density);
+        }
+    }
+    // Always expose the current desktop resolution even if SDL returned 0 modes
+    // and the native size is not in kFeasibleResolutions (e.g. ultrawide).
+    advertised_resolution_add(list, &count, max_w, max_h, cur_num, cur_den, cur_hz, 32, true);
     for (const FeasibleResolution& r : kFeasibleResolutions)
         if (feasible_resolution_fits(r, max_w, max_h))
-            advertised_resolution_add(list, &count, r.w, r.h, current_refresh, 32);
+            advertised_resolution_add(list, &count, r.w, r.h, cur_num, cur_den, cur_hz, 32, false);
     for (i32 i = 1; i < count; ++i) {
         AdvertisedResolution item = list[i];
         i32 j = i;
-        while (j > 0 && list[j - 1].width * list[j - 1].height < item.width * item.height) {
+        while (j > 0 && advertised_resolution_before(item, list[j - 1])) {
             list[j] = list[j - 1];
             --j;
         }
@@ -542,28 +602,62 @@ static i32 collect_advertised_resolutions(AdvertisedResolution* list) {
     }
     return count;
 }
-#endif
 
+static void* ui_refresh_advertised_modes_main(void* p) {
+    (void)p;
+    ui_bridge_assert_main_thread("ui_refresh_advertised_modes");
+    if (!ui_bridge_ensure_sdl())
+        return nullptr;
+    AdvertisedResolution tmp[kMaxAdvertisedResolutions];
+    i32 count = collect_advertised_resolutions(g_primary_display, tmp);
+    mew4g_mutex_lock(&g_advertised_lock);
+    memcpy(g_advertised_modes, tmp, (usize)count * sizeof(AdvertisedResolution));
+    g_advertised_mode_count = count;
+    g_advertised_display = g_primary_display;
+    g_advertised_valid = true;
+    mew4g_mutex_unlock(&g_advertised_lock);
+    return nullptr;
+}
+
+static bool ensure_advertised_modes_cached(void) {
+    mew4g_mutex_lock(&g_advertised_lock);
+    bool valid = g_advertised_valid && g_advertised_display == g_primary_display;
+    mew4g_mutex_unlock(&g_advertised_lock);
+    if (valid)
+        return true;
+    if (ui_bridge_is_main_thread())
+        ui_refresh_advertised_modes_main(nullptr);
+    else
+        ui_bridge_call(ui_refresh_advertised_modes_main, nullptr);
+    mew4g_mutex_lock(&g_advertised_lock);
+    valid = g_advertised_valid;
+    mew4g_mutex_unlock(&g_advertised_lock);
+    return valid;
+}
+#else
 static void* ui_display_mode_count_main(void* p) {
     ui_bridge_assert_main_thread("ui_bridge_display_mode_count");
     i32* out = (i32*)p;
     *out = 0;
     if (!ui_bridge_ensure_sdl())
         return nullptr;
-#if MEW4G_FEASIBLE_RESOLUTIONS
-    AdvertisedResolution list[kMaxAdvertisedResolutions];
-    *out = collect_advertised_resolutions(list);
-    return nullptr;
-#else
     int count = 0;
     SDL_DisplayMode** modes = SDL_GetFullscreenDisplayModes(g_primary_display, &count);
     SDL_free(modes); // one allocation for the whole array
     *out = count;
     return nullptr;
-#endif
 }
+#endif
 
 i32 ui_bridge_display_mode_count(void) {
+#if MEW4G_FEASIBLE_RESOLUTIONS
+    if (!ensure_advertised_modes_cached())
+        return 0;
+    mew4g_mutex_lock(&g_advertised_lock);
+    i32 count = g_advertised_mode_count;
+    mew4g_mutex_unlock(&g_advertised_lock);
+    return count;
+#else
     i32 count = 0;
     if (ui_bridge_is_main_thread()) {
         ui_display_mode_count_main(&count);
@@ -571,8 +665,10 @@ i32 ui_bridge_display_mode_count(void) {
     }
     ui_bridge_call(ui_display_mode_count_main, &count);
     return count;
+#endif
 }
 
+#if !MEW4G_FEASIBLE_RESOLUTIONS
 struct UiDisplayModeCall {
     i32 index;
     i32 width;
@@ -588,17 +684,6 @@ static void* ui_display_mode_main(void* p) {
     call->result = false;
     if (!ui_bridge_ensure_sdl() || call->index < 0)
         return nullptr;
-#if MEW4G_FEASIBLE_RESOLUTIONS
-    AdvertisedResolution list[kMaxAdvertisedResolutions];
-    i32 count = collect_advertised_resolutions(list);
-    if (call->index >= count)
-        return nullptr;
-    call->width = list[call->index].width;
-    call->height = list[call->index].height;
-    call->refresh = list[call->index].refresh;
-    call->bpp = list[call->index].bpp;
-    call->result = true;
-#else
     int count = 0;
     SDL_DisplayMode** modes =
         SDL_GetFullscreenDisplayModes(g_primary_display, &count);
@@ -608,18 +693,34 @@ static void* ui_display_mode_main(void* p) {
     }
     const SDL_DisplayMode* mode = modes[call->index];
     if (mode) {
-        call->width = mode->w;
-        call->height = mode->h;
+        float density = mode->pixel_density > 0.0f ? mode->pixel_density : 1.0f;
+        call->width = pts_to_px(mode->w, density);
+        call->height = pts_to_px(mode->h, density);
         call->refresh = mode->refresh_rate > 0.0f ? (i32)(mode->refresh_rate + 0.5f) : 60;
         call->bpp = 32;
         call->result = true;
     }
     SDL_free(modes);
-#endif
     return call->result ? (void*)1 : nullptr;
 }
+#endif
 
 bool ui_bridge_display_mode(i32 index, i32* width, i32* height, i32* refresh, i32* bpp) {
+#if MEW4G_FEASIBLE_RESOLUTIONS
+    if (index < 0 || !ensure_advertised_modes_cached())
+        return false;
+    mew4g_mutex_lock(&g_advertised_lock);
+    bool ok = index < g_advertised_mode_count;
+    AdvertisedResolution m = ok ? g_advertised_modes[index] : AdvertisedResolution{};
+    mew4g_mutex_unlock(&g_advertised_lock);
+    if (!ok)
+        return false;
+    if (width) *width = m.width;
+    if (height) *height = m.height;
+    if (refresh) *refresh = m.refresh_hz;
+    if (bpp) *bpp = m.bpp;
+    return true;
+#else
     UiDisplayModeCall call = {index, 0, 0, 0, 0, false};
     if (ui_bridge_is_main_thread())
         ui_display_mode_main(&call);
@@ -632,6 +733,41 @@ bool ui_bridge_display_mode(i32 index, i32* width, i32* height, i32* refresh, i3
         if (bpp) *bpp = call.bpp;
     }
     return call.result;
+#endif
+}
+
+// Called from DXVK's SDL3 WSI (getDisplayMode) so D3D8/9/10/11/DXGI see the
+// same merged feasible-resolution list as user32!EnumDisplaySettings*.
+// Returns 1 if index is valid, 0 if out of range, -1 to fall back to raw SDL.
+extern "C" int mew4g_sdl_display_mode(u32 display_id, u32 index,
+                                      i32* width, i32* height,
+                                      u32* refresh_num, u32* refresh_den,
+                                      u32* bpp) {
+#if MEW4G_FEASIBLE_RESOLUTIONS
+    if (!ensure_advertised_modes_cached())
+        return -1;
+    mew4g_mutex_lock(&g_advertised_lock);
+    if (display_id != (u32)g_advertised_display) {
+        mew4g_mutex_unlock(&g_advertised_lock);
+        return -1;
+    }
+    if (index >= (u32)g_advertised_mode_count) {
+        mew4g_mutex_unlock(&g_advertised_lock);
+        return 0;
+    }
+    AdvertisedResolution m = g_advertised_modes[index];
+    mew4g_mutex_unlock(&g_advertised_lock);
+    if (width) *width = m.width;
+    if (height) *height = m.height;
+    if (refresh_num) *refresh_num = m.refresh_num;
+    if (refresh_den) *refresh_den = m.refresh_den;
+    if (bpp) *bpp = (u32)m.bpp;
+    return 1;
+#else
+    (void)display_id; (void)index; (void)width; (void)height;
+    (void)refresh_num; (void)refresh_den; (void)bpp;
+    return -1;
+#endif
 }
 
 void* ui_bridge_call(void* (*fn)(void*), void* arg) {

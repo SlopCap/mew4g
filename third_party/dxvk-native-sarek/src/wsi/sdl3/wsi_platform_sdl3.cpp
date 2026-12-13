@@ -17,6 +17,9 @@ extern "C" int mew4g_sdl_vulkan_create_surface(void* window, void* instance,
 // linkable on their own.
 extern "C" __attribute__((weak)) void mew4g_dxvk_window_mode(void* window, int32_t width, int32_t height);
 extern "C" __attribute__((weak)) int mew4g_sdl_set_window_fullscreen(void* window, int fullscreen);
+extern "C" __attribute__((weak)) int mew4g_sdl_display_mode(
+    uint32_t display_id, uint32_t index, int32_t* width, int32_t* height,
+    uint32_t* refresh_num, uint32_t* refresh_den, uint32_t* bpp);
 extern "C" uint32_t mew4g_sdl_primary_display(void);
 extern "C" int mew4g_sdl_primary_override(void);
 
@@ -100,6 +103,23 @@ namespace dxvk::wsi {
         SDL_DisplayID displayId = display_id(fromHmonitor(hMonitor));
         if (!displayId)
           return false;
+
+        if (mew4g_sdl_display_mode) {
+          int32_t w = 0, h = 0;
+          uint32_t num = 60000, den = 1000, bpp = 32;
+          int rc = mew4g_sdl_display_mode(uint32_t(displayId), modeNumber,
+                                          &w, &h, &num, &den, &bpp);
+          if (rc >= 0) {
+            if (rc == 0)
+              return false;
+            pMode->width        = uint32_t(w);
+            pMode->height       = uint32_t(h);
+            pMode->refreshRate  = WsiRational{ num, den };
+            pMode->bitsPerPixel = bpp;
+            pMode->interlaced   = false;
+            return true;
+          }
+        }
 
         int count = 0;
         SDL_DisplayMode** modes = wsiOnMainThread(
