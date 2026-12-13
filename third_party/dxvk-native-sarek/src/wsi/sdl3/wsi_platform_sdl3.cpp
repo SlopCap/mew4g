@@ -20,6 +20,7 @@ extern "C" __attribute__((weak)) int mew4g_sdl_set_window_fullscreen(void* windo
 extern "C" __attribute__((weak)) int mew4g_sdl_display_mode(
     uint32_t display_id, uint32_t index, int32_t* width, int32_t* height,
     uint32_t* refresh_num, uint32_t* refresh_den, uint32_t* bpp);
+extern "C" __attribute__((weak)) int mew4g_sdl_force_60hz(void);
 extern "C" uint32_t mew4g_sdl_primary_display(void);
 extern "C" int mew4g_sdl_primary_override(void);
 
@@ -376,9 +377,13 @@ namespace dxvk::wsi {
         float density       = mode.pixel_density > 0.0f ? mode.pixel_density : 1.0f;
         pMode->width        = uint32_t(double(mode.w) * density + 0.5);
         pMode->height       = uint32_t(double(mode.h) * density + 0.5);
-        pMode->refreshRate  = mode.refresh_rate_denominator
-          ? WsiRational{ uint32_t(mode.refresh_rate_numerator), uint32_t(mode.refresh_rate_denominator) }
-          : WsiRational{ uint32_t(mode.refresh_rate * 1000.0f), 1000 };
+        if (mew4g_sdl_force_60hz && mew4g_sdl_force_60hz()) {
+          pMode->refreshRate = WsiRational{ 60000, 1000 };
+        } else {
+          pMode->refreshRate = mode.refresh_rate_denominator
+            ? WsiRational{ uint32_t(mode.refresh_rate_numerator), uint32_t(mode.refresh_rate_denominator) }
+            : WsiRational{ uint32_t(mode.refresh_rate * 1000.0f), 1000 };
+        }
         pMode->bitsPerPixel = roundToNextPow2(SDL_BITSPERPIXEL(mode.format));
         pMode->interlaced   = false;
       }

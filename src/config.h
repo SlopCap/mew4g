@@ -24,7 +24,7 @@
 // MEW4G_PE_PATH, and an absolute path is used as-is. The executable's
 // directory below C:\gamedir becomes the guest's initial current directory,
 // matching a Windows launch; the mount root stays the whole game tree.
-#define MEW4G_EXE "RFG.exe"
+#define MEW4G_EXE "game.exe"
 
 // Reserve less guest address space so DXVK and its driver have room for assets.
 #define MEW4G_ARENA_SIZE 0x60000000u
@@ -87,6 +87,11 @@
 // current display are exposed, so a game never sees a mode larger than the
 // desktop. Set to 0 to advertise SDL's mode list only.
 #define MEW4G_FEASIBLE_RESOLUTIONS 1
+
+// Always report a 60 Hz refresh rate for every enumerated and current display
+// mode (user32 EnumDisplaySettings* and DXVK/D3D/DXGI). Useful for older games
+// that freak out when high or fractional refresh rates are advertised.
+#define MEW4G_FORCE_60HZ_MODES 1
 
 // ---------------------------------------------------------------------------
 // Runtime behaviour

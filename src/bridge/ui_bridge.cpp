@@ -500,6 +500,13 @@ static bool feasible_resolution_fits(const FeasibleResolution& r, i32 max_w, i32
 }
 
 static void mode_refresh_rational(const SDL_DisplayMode* mode, u32* num, u32* den, i32* hz) {
+#if MEW4G_FORCE_60HZ_MODES
+    (void)mode;
+    *num = 60000u;
+    *den = 1000u;
+    *hz = 60;
+    return;
+#else
     if (mode && mode->refresh_rate_numerator > 0 && mode->refresh_rate_denominator > 0) {
         *num = (u32)mode->refresh_rate_numerator;
         *den = (u32)mode->refresh_rate_denominator;
@@ -519,6 +526,7 @@ static void mode_refresh_rational(const SDL_DisplayMode* mode, u32* num, u32* de
     *num = 60000u;
     *den = 1000u;
     *hz = 60;
+#endif
 }
 
 // Append one resolution. Real modes deduplicate by (width, height, refresh_hz)
@@ -696,7 +704,11 @@ static void* ui_display_mode_main(void* p) {
         float density = mode->pixel_density > 0.0f ? mode->pixel_density : 1.0f;
         call->width = pts_to_px(mode->w, density);
         call->height = pts_to_px(mode->h, density);
+#if MEW4G_FORCE_60HZ_MODES
+        call->refresh = 60;
+#else
         call->refresh = mode->refresh_rate > 0.0f ? (i32)(mode->refresh_rate + 0.5f) : 60;
+#endif
         call->bpp = 32;
         call->result = true;
     }
@@ -734,6 +746,10 @@ bool ui_bridge_display_mode(i32 index, i32* width, i32* height, i32* refresh, i3
     }
     return call.result;
 #endif
+}
+
+extern "C" int mew4g_sdl_force_60hz(void) {
+    return MEW4G_FORCE_60HZ_MODES ? 1 : 0;
 }
 
 // Called from DXVK's SDL3 WSI (getDisplayMode) so D3D8/9/10/11/DXGI see the

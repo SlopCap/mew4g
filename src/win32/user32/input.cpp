@@ -154,7 +154,11 @@ static bool display_mode_info(i32 mode, i32* w, i32* h, i32* refresh, i32* bpp) 
         g_display_mode.w > 0 && g_display_mode.h > 0) {
         *w = g_display_mode.w;
         *h = g_display_mode.h;
+#if MEW4G_FORCE_60HZ_MODES
+        *refresh = 60;
+#else
         *refresh = g_display_mode.refresh > 0 ? g_display_mode.refresh : 60;
+#endif
         *bpp = 32;
         return true;
     }
