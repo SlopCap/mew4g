@@ -27,17 +27,12 @@ namespace dxvk {
 
   namespace {
     constexpr uint32_t PsoMagic = 0x34575350; // PSW4
-    constexpr uint32_t PsoVersion = 1;
+    constexpr uint32_t PsoVersion = 2;
     constexpr uint32_t PsoMaxRecord = 16 * 1024 * 1024;
 
-    struct PsoDevice {
-      uint32_t vendor, device, driver, api;
-      uint8_t uuid[VK_UUID_SIZE];
-      Sha1Digest features;
-    };
     struct PsoHeader {
       uint32_t magic, version, type, size;
-      PsoDevice device;
+      Sha1Digest revision;
       Sha1Digest checksum;
     };
     struct PsoGraphics {
@@ -49,37 +44,27 @@ namespace dxvk {
       Sha1Digest shader;
       DxvkComputePipelineStateInfo state;
     };
-    PsoDevice psoDevice(const DxvkDevice* device) {
-      const auto& p = device->properties().core.properties;
-      PsoDevice result = { };
-      result.vendor = p.vendorID; result.device = p.deviceID;
-      result.driver = p.driverVersion; result.api = p.apiVersion;
-      std::memcpy(result.uuid, p.pipelineCacheUUID, sizeof(result.uuid));
-      const auto& f = device->features();
-      // Ignore sType/pNext pointers; hash the enabled feature values only.
-      std::vector<Sha1Data> chunks;
-      chunks.push_back({ MEW4G_PSO_REVISION, sizeof(MEW4G_PSO_REVISION) - 1 });
-      chunks.push_back({ &f.core.features, sizeof(f.core.features) });
-#define PSO_FEATURES(member, first) \
-      chunks.push_back({ &f.member.first, sizeof(f.member) - offsetof(decltype(f.member), first) })
-      PSO_FEATURES(shaderDrawParameters, shaderDrawParameters);
-      PSO_FEATURES(ext4444Formats, formatA4R4G4B4);
-      PSO_FEATURES(extCustomBorderColor, customBorderColors);
-      PSO_FEATURES(extDepthClipEnable, depthClipEnable);
-      PSO_FEATURES(extExtendedDynamicState, extendedDynamicState);
-      PSO_FEATURES(extHostQueryReset, hostQueryReset);
-      PSO_FEATURES(extMemoryPriority, memoryPriority);
-      PSO_FEATURES(extNonSeamlessCubeMap, nonSeamlessCubeMap);
-      PSO_FEATURES(extRobustness2, robustBufferAccess2);
-      PSO_FEATURES(extShaderDemoteToHelperInvocation, shaderDemoteToHelperInvocation);
-      PSO_FEATURES(extTransformFeedback, transformFeedback);
-      PSO_FEATURES(extVertexAttributeDivisor, vertexAttributeInstanceRateDivisor);
-      PSO_FEATURES(khrBufferDeviceAddress, bufferDeviceAddress);
-      PSO_FEATURES(khrTimelineSemaphore, timelineSemaphore);
-#undef PSO_FEATURES
-      Sha1Hash hash = Sha1Hash::compute(chunks.size(), chunks.data());
-      std::memcpy(result.features.data(), hash.digest(), result.features.size());
+    Sha1Digest psoRevision() {
+      Sha1Hash hash = Sha1Hash::compute(MEW4G_PSO_REVISION, sizeof(MEW4G_PSO_REVISION) - 1);
+      Sha1Digest result;
+      std::memcpy(result.data(), hash.digest(), result.size());
       return result;
+    }
+    void remapRenderPassFormatForDevice(const DxvkDevice* device, DxvkRenderPassFormat& fmt) {
+      if (!fmt.depth.format)
+        return;
+      auto adapter = device->adapter();
+      auto supported = [&](VkFormat f) {
+        VkFormatProperties props = adapter->formatProperties(f);
+        return ((props.linearTilingFeatures | props.optimalTilingFeatures)
+                & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0;
+      };
+      if (supported(fmt.depth.format))
+        return;
+      if (fmt.depth.format == VK_FORMAT_D24_UNORM_S8_UINT && supported(VK_FORMAT_D32_SFLOAT_S8_UINT))
+        fmt.depth.format = VK_FORMAT_D32_SFLOAT_S8_UINT;
+      else if (fmt.depth.format == VK_FORMAT_X8_D24_UNORM_PACK32 && supported(VK_FORMAT_D32_SFLOAT))
+        fmt.depth.format = VK_FORMAT_D32_SFLOAT;
     }
     Sha1Digest digest(const std::string& data) {
       Sha1Hash hash = Sha1Hash::compute(data.data(), data.size());
@@ -98,8 +83,8 @@ namespace dxvk {
 
   class Mew4gPsoCapture {
   public:
-    explicit Mew4gPsoCapture(const DxvkDevice* device)
-    : m_device(psoDevice(device)), m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
+    explicit Mew4gPsoCapture(const DxvkDevice* /*device*/)
+    : m_revision(psoRevision()), m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
       if (!m_file)
         Logger::err(str::format("PSO capture: cannot open ", g_psoCapturePath));
     }
@@ -145,7 +130,7 @@ namespace dxvk {
       if (!m_file) return false;
       PsoHeader h = { };
       h.magic = PsoMagic; h.version = PsoVersion; h.type = type; h.size = uint32_t(size);
-      h.device = m_device;
+      h.revision = m_revision;
       Sha1Hash hash = Sha1Hash::compute(data, size);
       std::memcpy(h.checksum.data(), hash.digest(), h.checksum.size());
       std::lock_guard<dxvk::mutex> fileLock(g_psoFileMutex);
@@ -155,7 +140,7 @@ namespace dxvk {
       if (!m_file) Logger::err("PSO capture: write failed");
       return bool(m_file);
     }
-    PsoDevice m_device;
+    Sha1Digest m_revision;
     std::ofstream m_file;
     dxvk::mutex m_mutex;
     std::unordered_set<std::string> m_shaders;
@@ -258,7 +243,7 @@ namespace dxvk {
 
     struct Record { uint32_t type; const unsigned char* data; size_t size; Sha1Digest hash; };
     std::vector<Record> records;
-    PsoDevice current = psoDevice(m_device);
+    Sha1Digest current = psoRevision();
     size_t offset = 0, skipped = 0;
     while (offset < g_psoSize) {
       if (g_psoSize - offset < sizeof(PsoHeader)) {
@@ -275,20 +260,21 @@ namespace dxvk {
       if (std::memcmp(h.checksum.data(), actual.digest(), h.checksum.size())) {
         Logger::warn("PSO warmup: corrupt capture record"); return;
       }
-      if (!std::memcmp(&h.device, &current, sizeof(current)))
+      if (h.revision == current)
         records.push_back({ h.type, g_psoData + offset, h.size, h.checksum });
       else
         skipped++;
       offset += h.size;
     }
     if (records.empty()) {
-      Logger::warn("PSO warmup: no records match this GPU and driver"); return;
+      Logger::warn("PSO warmup: no records match this DXVK build"); return;
     }
+    const auto& features = m_device->features();
     std::unordered_map<std::string, Rc<DxvkShader>> shaders;
     for (const auto& record : records) {
       if (record.type != 1) continue;
       std::string data(reinterpret_cast<const char*>(record.data), record.size);
-      Rc<DxvkShader> shader = DxvkShader::fromCaptureData(data);
+      Rc<DxvkShader> shader = DxvkShader::fromCaptureData(data, &features);
       if (shader == nullptr) { skipped++; continue; }
       auto inserted = shaders.emplace(digestKey(record.hash), shader);
       if (inserted.second)
@@ -307,6 +293,7 @@ namespace dxvk {
           DxvkGraphicsPipelineShaders s;
           s.vs = findShader(e.shaders[0]); s.tcs = findShader(e.shaders[1]);
           s.tes = findShader(e.shaders[2]); s.gs = findShader(e.shaders[3]); s.fs = findShader(e.shaders[4]);
+          remapRenderPassFormatForDevice(m_device, e.format);
           if (s.vs == nullptr || (!nullDigest(e.shaders[1]) && s.tcs == nullptr)
            || (!nullDigest(e.shaders[2]) && s.tes == nullptr)
            || (!nullDigest(e.shaders[3]) && s.gs == nullptr)

@@ -1,4 +1,5 @@
 #include "dxvk_shader.h"
+#include "dxvk_device_info.h"
 
 #include <algorithm>
 #include <unordered_map>
@@ -163,7 +164,47 @@ namespace dxvk {
     return data;
   }
 
-  Rc<DxvkShader> DxvkShader::fromCaptureData(const std::string& data) {
+  namespace {
+    bool psoCapabilitySupported(const DxvkDeviceFeatures& f, uint32_t cap) {
+      switch (cap) {
+        case spv::CapabilityGeometry:
+          return f.core.features.geometryShader;
+        case spv::CapabilityTessellation:
+          return f.core.features.tessellationShader;
+        case spv::CapabilityTransformFeedback:
+        case spv::CapabilityGeometryStreams:
+          return f.extTransformFeedback.transformFeedback;
+        case spv::CapabilityDemoteToHelperInvocationEXT:
+          return f.extShaderDemoteToHelperInvocation.shaderDemoteToHelperInvocation;
+        case spv::CapabilityDrawParameters:
+          return f.shaderDrawParameters.shaderDrawParameters;
+        case spv::CapabilityFloat64:
+          return f.core.features.shaderFloat64;
+        case spv::CapabilityInt64:
+          return f.core.features.shaderInt64;
+        case spv::CapabilitySampleRateShading:
+          return f.core.features.sampleRateShading;
+        case spv::CapabilityImageCubeArray:
+          return f.core.features.imageCubeArray;
+        case spv::CapabilityStorageImageExtendedFormats:
+          return f.core.features.shaderStorageImageExtendedFormats;
+        case spv::CapabilityClipDistance:
+          return f.core.features.shaderClipDistance;
+        case spv::CapabilityCullDistance:
+          return f.core.features.shaderCullDistance;
+        case spv::CapabilityMultiViewport:
+          return f.core.features.multiViewport;
+        case spv::CapabilityPhysicalStorageBufferAddressesEXT:
+          return f.khrBufferDeviceAddress.bufferDeviceAddress;
+        default:
+          return true;
+      }
+    }
+  }
+
+  Rc<DxvkShader> DxvkShader::fromCaptureData(
+    const std::string&        data,
+    const DxvkDeviceFeatures* features) {
     if (data.size() < sizeof(CapturedShaderHeader))
       return nullptr;
     CapturedShaderHeader h;
@@ -176,6 +217,20 @@ namespace dxvk {
      || h.slotCount > MaxNumResourceSlots || h.uniformSize > 1024 * 1024
      || h.codeWords < 5 || h.codeWords > 2 * 1024 * 1024)
       return nullptr;
+    if (features != nullptr) {
+      if ((h.stage == VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT
+        || h.stage == VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT)
+       && !features->core.features.tessellationShader)
+        return nullptr;
+      if (h.stage == VK_SHADER_STAGE_GEOMETRY_BIT
+       && !features->core.features.geometryShader)
+        return nullptr;
+      bool usesXfb = h.xfbStream >= 0;
+      for (uint32_t i = 0; i < MaxNumXfbBuffers && !usesXfb; i++)
+        usesXfb = h.xfbStrides[i] != 0;
+      if (usesXfb && !features->extTransformFeedback.transformFeedback)
+        return nullptr;
+    }
     size_t slotBytes = size_t(h.slotCount) * sizeof(DxvkResourceSlot);
     size_t expected = sizeof(h) + slotBytes + h.uniformSize + size_t(h.codeWords) * 4;
     if (data.size() != expected)
@@ -190,6 +245,11 @@ namespace dxvk {
     for (size_t i = 5; i < words.size();) {
       uint32_t count = words[i] >> spv::WordCountShift;
       if (!count || count > words.size() - i)
+        return nullptr;
+      if (features != nullptr
+       && (words[i] & spv::OpCodeMask) == spv::OpCapability
+       && count == 2
+       && !psoCapabilitySupported(*features, words[i + 1]))
         return nullptr;
       i += count;
     }

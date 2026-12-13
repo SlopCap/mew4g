@@ -117,12 +117,14 @@ captured pipelines are compiled before the device is returned to the game.
 This is independent of the selected shader compilation method; uncaptured
 pipelines still use that method. Capture does not apply to the OpenGL fallback.
 
-Captures are tied to the capture GPU, driver, and compatible DXVK build; other
-GPUs or drivers skip them and fall back to normal compilation. Warmup can add
-substantial startup time and memory use. Capture more gameplay and settings to
-improve coverage, but missing or unsupported pipelines can still cause artifacts
-or stutters. Capture files contain translated game shaders; check your rights
-before distributing them.
+Captures store GPU- and driver-independent SPIR-V shaders and pipeline state,
+which are compiled for the user's GPU and driver at startup. Pipelines that use
+formats or shader capabilities unsupported on another GPU are skipped and fall
+back to normal compilation. Captures are tied to a compatible DXVK build. Warmup
+can add substantial startup time and memory use. Capture more gameplay and
+settings to improve coverage, but missing or unsupported pipelines can still
+cause artifacts or stutters. Capture files contain translated game shaders;
+check your rights before distributing them.
 
 Other:
 
