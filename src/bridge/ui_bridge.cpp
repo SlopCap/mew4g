@@ -2267,7 +2267,8 @@ bool ui_bridge_load_image_argb(const char* host_path, u32** pixels_out,
 
 bool ui_bridge_save_image_argb(const char* host_path, const u32* pixels,
                                u32 width, u32 height, bool png) {
-    if (!host_path || !pixels || !width || !height)
+    if (!host_path || !pixels || !width || !height ||
+        width > 0x7FFFFFFFu || height > 0x7FFFFFFFu)
         return false;
     SDL_Surface* surface =
         SDL_CreateSurface((int)width, (int)height, SDL_PIXELFORMAT_ARGB8888);

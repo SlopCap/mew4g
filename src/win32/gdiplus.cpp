@@ -7,6 +7,8 @@
 #include "vfs/vfs.h"
 #include "win32/win32.h"
 
+#include <limits.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -53,6 +55,12 @@ constexpr GpEncoderId kTiffEncoder = {0x557CF405u, 0x1A04u, 0x11D3u,
 constexpr GpEncoderId kPngEncoder = {0x557CF406u, 0x1A04u, 0x11D3u,
                                      {0x9A, 0x73, 0x00, 0x00, 0xF8, 0x1E, 0xF3, 0x2E}};
 
+// Standard GDI+ ImageFormat GUIDs.
+constexpr GpEncoderId kFormatBmp = {0xB96B3CABu, 0x0728u, 0x11D3u,
+                                    {0x9D, 0x7B, 0x00, 0x00, 0xF8, 0x1E, 0xF3, 0x2E}};
+constexpr GpEncoderId kFormatPng = {0xB96B3CAFu, 0x0728u, 0x11D3u,
+                                    {0x9D, 0x7B, 0x00, 0x00, 0xF8, 0x1E, 0xF3, 0x2E}};
+
 static GpImageObj* gp_image_from(void* p) {
     if (!p)
         return nullptr;
@@ -60,31 +68,53 @@ static GpImageObj* gp_image_from(void* p) {
     return img->magic == kGpImageMagic ? img : nullptr;
 }
 
-// 32-bit ImageCodecInfo: CLSID (16) + three 4-byte string pointers.
+// 32-bit Windows Gdiplus::ImageCodecInfo (76 bytes).
 struct GpCodecInfo {
-    GpEncoderId clsid;
-    const u16* filename_extension;
-    const u16* mime_type;
-    const u16* format_description;
+    GpEncoderId Clsid;
+    GpEncoderId FormatID;
+    const u16* CodecName;
+    const u16* DllName;
+    const u16* FormatDescription;
+    const u16* FilenameExtension;
+    const u16* MimeType;
+    u32 Flags;
+    u32 Version;
+    u32 SigCount;
+    u32 SigSize;
+    const u8* SigPattern;
+    const u8* SigMask;
 };
-static_assert(sizeof(GpCodecInfo) == 28, "ImageCodecInfo must match the 32-bit GDI+ layout");
+static_assert(sizeof(GpCodecInfo) == 76, "ImageCodecInfo must match the 32-bit GDI+ layout");
 
-constexpr char16_t kBmpExtension[] = u"*.bmp";
+constexpr u32 kCodecFlagsBuiltinRw = 0x00010007u; // Encoder | Decoder | SupportBitmap | Builtin
+
+constexpr char16_t kBmpCodecName[] = u"Built-in BMP Codec";
+constexpr char16_t kBmpExtension[] = u"*.BMP";
 constexpr char16_t kBmpMime[] = u"image/bmp";
 constexpr char16_t kBmpDescription[] = u"BMP";
-constexpr char16_t kPngExtension[] = u"*.png";
+constexpr u8 kBmpSigPattern[] = {0x42, 0x4D};
+constexpr u8 kBmpSigMask[] = {0xFF, 0xFF};
+
+constexpr char16_t kPngCodecName[] = u"Built-in PNG Codec";
+constexpr char16_t kPngExtension[] = u"*.PNG";
 constexpr char16_t kPngMime[] = u"image/png";
 constexpr char16_t kPngDescription[] = u"PNG";
+constexpr u8 kPngSigPattern[] = {0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+constexpr u8 kPngSigMask[] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 
 // Only the formats the runtime can actually read and write are advertised;
 // GdipGetImageEncoders consumers that look for "image/png" find it.
 const GpCodecInfo kCodecInfos[] = {
-    {kPngEncoder, reinterpret_cast<const u16*>(kPngExtension),
-     reinterpret_cast<const u16*>(kPngMime),
-     reinterpret_cast<const u16*>(kPngDescription)},
-    {kBmpEncoder, reinterpret_cast<const u16*>(kBmpExtension),
-     reinterpret_cast<const u16*>(kBmpMime),
-     reinterpret_cast<const u16*>(kBmpDescription)},
+    {kPngEncoder, kFormatPng, reinterpret_cast<const u16*>(kPngCodecName), nullptr,
+     reinterpret_cast<const u16*>(kPngDescription),
+     reinterpret_cast<const u16*>(kPngExtension),
+     reinterpret_cast<const u16*>(kPngMime), kCodecFlagsBuiltinRw, 1, 1,
+     sizeof(kPngSigPattern), kPngSigPattern, kPngSigMask},
+    {kBmpEncoder, kFormatBmp, reinterpret_cast<const u16*>(kBmpCodecName), nullptr,
+     reinterpret_cast<const u16*>(kBmpDescription),
+     reinterpret_cast<const u16*>(kBmpExtension),
+     reinterpret_cast<const u16*>(kBmpMime), kCodecFlagsBuiltinRw, 1, 1,
+     sizeof(kBmpSigPattern), kBmpSigPattern, kBmpSigMask},
 };
 
 static bool gp_clsid_is(const void* clsid, const GpEncoderId& id) {
@@ -176,22 +206,30 @@ static i32 MEW4GAPI GdipCreateBitmapFromScan0(i32 width, i32 height, i32 stride,
     *bitmap = nullptr;
     // The format's bits 8..15 hold the pixel depth; 0 is tolerated as the
     // default 32-bpp ARGB because some callers pass an uninitialised value.
+    constexpr u32 kPixelFormatAlpha = 0x00040000u;
     u32 bpp = (format >> 8) & 0xFFu;
     if (bpp == 0)
         bpp = 32;
     if (bpp != 24 && bpp != 32)
         return kGdipInvalidParameter;
-    usize row_bytes = (usize)(u32)width * (bpp / 8);
-    if (stride == 0)
-        stride = (i32)row_bytes;
-    usize step = (usize)(stride < 0 ? -stride : stride);
-    if (step < row_bytes)
+    u64 row_bytes64 = (u64)(u32)width * (bpp / 8);
+    if (row_bytes64 > (u64)INT32_MAX)
         return kGdipInvalidParameter;
+    if (stride == 0)
+        stride = (i32)row_bytes64;
+    i64 stride64 = (i64)stride;
+    u64 step64 = (u64)(stride64 < 0 ? -stride64 : stride64);
+    if (step64 < row_bytes64)
+        return kGdipInvalidParameter;
+
+    u64 pixel_count64 = (u64)(u32)width * (u64)(u32)height;
+    if (pixel_count64 > (u64)(SIZE_MAX / sizeof(u32)))
+        return kGdipOutOfMemory;
 
     GpImageObj* img = (GpImageObj*)calloc(1, sizeof(GpImageObj));
     if (!img)
         return kGdipOutOfMemory;
-    usize pixel_count = (usize)(u32)width * (usize)(u32)height;
+    usize pixel_count = (usize)pixel_count64;
     img->pixels = (u32*)calloc(pixel_count ? pixel_count : 1, sizeof(u32));
     if (!img->pixels) {
         free(img);
@@ -202,13 +240,21 @@ static i32 MEW4GAPI GdipCreateBitmapFromScan0(i32 width, i32 height, i32 stride,
     img->height = (u32)height;
 
     if (scan0) {
-        bool bottom_up = stride < 0;
+        // In GDI+, a negative stride means scan0 points to the first (top)
+        // scanline at the high end of the buffer and each subsequent row sits
+        // at scan0 + y * stride (stepping backwards in memory).
+        bool has_alpha = (format == 0) || ((format & kPixelFormatAlpha) != 0);
         for (u32 y = 0; y < img->height; y++) {
-            u32 src_row = bottom_up ? img->height - 1 - y : y;
-            const u8* src = scan0 + (usize)src_row * step;
+            const u8* src = stride64 < 0
+                ? scan0 - (usize)((u64)y * step64)
+                : scan0 + (usize)((u64)y * step64);
             u32* dst = img->pixels + (usize)y * img->width;
             if (bpp == 32) {
                 memcpy(dst, src, (usize)img->width * sizeof(u32));
+                if (!has_alpha) {
+                    for (u32 x = 0; x < img->width; x++)
+                        dst[x] |= 0xFF000000u;
+                }
             } else {
                 for (u32 x = 0; x < img->width; x++)
                     dst[x] = 0xFF000000u | ((u32)src[x * 3]) |

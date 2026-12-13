@@ -10,6 +10,8 @@
 
 #include <stdlib.h>
 
+extern "C" u32 MEW4GAPI GetCurrentProcessId(void);
+
 // wtsapi32 models one local console session. Everything the runtime knows
 // about sessions (id 0, station "Console", the synthetic guest user and
 // computer name) is reported consistently; the remote-administration surface
@@ -19,6 +21,11 @@
 namespace {
 
 constexpr u32 kWtsActive = 0;
+constexpr u32 kWtsCurrentSession = 0xFFFFFFFFu;
+
+bool is_valid_session_id(u32 session_id) {
+    return session_id == kWtsCurrentSession || session_id == 0;
+}
 
 constexpr u32 kErrorAccessDenied = 5;
 constexpr u32 kErrorOutOfMemory = 8;
@@ -513,8 +520,7 @@ bool build_client_info_w(u16** out, u32* bytes) {
     copy_utf8_to_wide(info->Domain, 18, guest_computer_name());
     copy_utf8_to_wide(info->UserName, 21, guest_user_name());
     info->ClientAddressFamily = 2; // AF_INET
-    info->ClientAddress[0] = 127;
-    info->ClientAddress[3] = 1;
+    copy_utf8_to_wide(info->ClientAddress, 31, "127.0.0.1");
     info->HRes = (u16)ui_bridge_display_width();
     info->VRes = (u16)ui_bridge_display_height();
     info->ColorDepth = 32;
@@ -533,8 +539,7 @@ bool build_client_info_a(char** out, u32* bytes) {
     copy_utf8_to_ansi(info->Domain, 18, guest_computer_name());
     copy_utf8_to_ansi(info->UserName, 21, guest_user_name());
     info->ClientAddressFamily = 2; // AF_INET
-    info->ClientAddress[0] = 127;
-    info->ClientAddress[3] = 1;
+    copy_utf8_to_wide(info->ClientAddress, 31, "127.0.0.1");
     info->HRes = (u16)ui_bridge_display_width();
     info->VRes = (u16)ui_bridge_display_height();
     info->ColorDepth = 32;
@@ -578,13 +583,20 @@ bool query_info_w(u32 info_class, u16** buffer, u32* bytes) {
         return true;
     }
     case WTSClientBuildNumber:
-    case WTSClientHardwareId:
-    case WTSIsRemoteSession: {
+    case WTSClientHardwareId: {
         u32* value = (u32*)calloc(1, sizeof(u32));
         if (!value) break;
         *value = 0;
         *buffer = (u16*)value;
         *bytes = sizeof(u32);
+        return true;
+    }
+    case WTSIsRemoteSession: {
+        u8* value = (u8*)calloc(1, sizeof(u8));
+        if (!value) break;
+        *value = 0;
+        *buffer = (u16*)value;
+        *bytes = sizeof(u8);
         return true;
     }
     case WTSClientProductId:
@@ -663,13 +675,20 @@ bool query_info_a(u32 info_class, char** buffer, u32* bytes) {
     case WTSSessionId:
     case WTSConnectState:
     case WTSClientBuildNumber:
-    case WTSClientHardwareId:
-    case WTSIsRemoteSession: {
+    case WTSClientHardwareId: {
         u32* value = (u32*)calloc(1, sizeof(u32));
         if (!value) break;
         *value = 0;
         *buffer = (char*)value;
         *bytes = sizeof(u32);
+        return true;
+    }
+    case WTSIsRemoteSession: {
+        u8* value = (u8*)calloc(1, sizeof(u8));
+        if (!value) break;
+        *value = 0;
+        *buffer = (char*)value;
+        *bytes = sizeof(u8);
         return true;
     }
     case WTSClientProductId:
@@ -792,7 +811,7 @@ u32 MEW4GAPI WTSEnumerateSessionsExW(u32 server, u32* level, u32 filter,
                                      WtsSessionInfo1W** info, u32* count) {
     (void)server;
     (void)filter;
-    if (!level || !info || !count) {
+    if (!level || !info || !count || *level != 1) {
         teb_set_last_error(kErrorInvalidParameter);
         return FALSE_;
     }
@@ -835,7 +854,7 @@ u32 MEW4GAPI WTSEnumerateSessionsExA(u32 server, u32* level, u32 filter,
                                      WtsSessionInfo1A** info, u32* count) {
     (void)server;
     (void)filter;
-    if (!level || !info || !count) {
+    if (!level || !info || !count || *level != 1) {
         teb_set_last_error(kErrorInvalidParameter);
         return FALSE_;
     }
@@ -894,7 +913,7 @@ u32 MEW4GAPI WTSEnumerateProcessesW(u32 server, u32 reserved, u32 version,
         return FALSE_;
     }
     result->SessionId = 0;
-    result->ProcessId = 1;
+    result->ProcessId = GetCurrentProcessId();
     result->pProcessName = (u16*)(result + 1);
     result->pUserSid = nullptr;
     copy_utf8_to_wide(result->pProcessName, name_bytes / sizeof(u16), name);
@@ -923,7 +942,7 @@ u32 MEW4GAPI WTSEnumerateProcessesA(u32 server, u32 reserved, u32 version,
         return FALSE_;
     }
     result->SessionId = 0;
-    result->ProcessId = 1;
+    result->ProcessId = GetCurrentProcessId();
     result->pProcessName = (char*)(result + 1);
     result->pUserSid = nullptr;
     copy_utf8_to_ansi(result->pProcessName, name_bytes, name);
@@ -1013,26 +1032,32 @@ u32 MEW4GAPI WTSEnumerateServersA(char* domain, u32 reserved, u32 version,
 u32 MEW4GAPI WTSQuerySessionInformationW(u32 server, u32 session_id, u32 info_class,
                                          u16** buffer, u32* bytes) {
     (void)server;
-    (void)session_id;
     if (!buffer || !bytes) {
         teb_set_last_error(kErrorInvalidUserBuffer);
         return FALSE_;
     }
     *buffer = nullptr;
     *bytes = 0;
+    if (!is_valid_session_id(session_id)) {
+        teb_set_last_error(kErrorNotFound);
+        return FALSE_;
+    }
     return query_info_w(info_class, buffer, bytes) ? TRUE_ : FALSE_;
 }
 
 u32 MEW4GAPI WTSQuerySessionInformationA(u32 server, u32 session_id, u32 info_class,
                                          char** buffer, u32* bytes) {
     (void)server;
-    (void)session_id;
     if (!buffer || !bytes) {
         teb_set_last_error(kErrorInvalidUserBuffer);
         return FALSE_;
     }
     *buffer = nullptr;
     *bytes = 0;
+    if (!is_valid_session_id(session_id)) {
+        teb_set_last_error(kErrorNotFound);
+        return FALSE_;
+    }
     // Numeric/scalar results have the same byte layout in both variants.
     if (info_class == WTSConnectState || info_class == WTSClientProtocolType)
         return WTSQuerySessionInformationW(server, session_id, info_class,
