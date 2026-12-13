@@ -60,16 +60,17 @@ static MEW4GALIGN void xcontext_capture_fp(XContext* c) {
 // Sane FP environment for synthesized resume contexts (unwind targets). The
 // Windows x86 ABI makes the FP environment volatile across an abnormal
 // transfer, so a clean environment is what the target expects. fxsave image
-// header: x87 control word at +0, abridged tag word at +4, MXCSR at +24.
+// header: x87 control word at +0, abridged tag word at +4 (0 = empty, 1 =
+// valid; opposite of FSAVE's 0xffff), MXCSR at +24.
 static void xcontext_sane_fp(XContext* c) {
     memset(c->ExtendedRegisters, 0, 0x200);
-    u32 cw = 0x037f;
-    memcpy(c->ExtendedRegisters + 0, &cw, 4);
-    memset(c->ExtendedRegisters + 4, 0xff, 2); // all registers empty
+    u16 cw = 0x027f; // Windows default 53-bit x87 precision, all masked
+    memcpy(c->ExtendedRegisters + 0, &cw, sizeof(cw));
+    // ExtendedRegisters[4] (abridged FTW) stays 0x00: all 8 x87 registers empty.
     u32 mxcsr = 0x1f80;
-    memcpy(c->ExtendedRegisters + 24, &mxcsr, 2);
+    memcpy(c->ExtendedRegisters + 24, &mxcsr, sizeof(mxcsr));
     memset(c->FloatSave, 0, sizeof(c->FloatSave));
-    *(u32*)(c->FloatSave + 0) = 0x037f;
+    *(u32*)(c->FloatSave + 0) = 0x027f;
     *(u32*)(c->FloatSave + 8) = 0xffff;
 }
 
