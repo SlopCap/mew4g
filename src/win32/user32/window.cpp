@@ -1104,6 +1104,7 @@ BOOL MEW4GAPI SetWindowPlacement(u32 hwnd, const WINDOWPLACEMENT* wp) {
         RECT frame = window_frame(w);
         w->w = client_extent(nw, frame.left, frame.right);
         w->h = client_extent(nh, frame.top, frame.bottom);
+        purge_queued_messages(hwnd, WM_SIZE);
         // In fullscreen SDL owns the geometry; only the logical client changes.
         if (w->sdl && !window_fullscreen_active(w)) {
             ui_bridge_set_window_position(w->sdl, w->x, w->y);

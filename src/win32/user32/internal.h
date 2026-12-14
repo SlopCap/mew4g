@@ -1321,6 +1321,7 @@ void msg_init(void);
 bool peek_message(MSG* out, u32 filter_hwnd, u32 filter_min, u32 filter_max);
 bool pop_message(MSG* out, u32 filter_hwnd, u32 filter_min, u32 filter_max);
 void post_message(u32 hwnd, u32 msg, u32 wp, u32 lp);
+void purge_queued_messages(u32 hwnd, u32 msg);
 void post_thread_message(u32 thread_id, u32 msg, u32 wp, u32 lp);
 extern "C" void purge_window_props(u32 hwnd);
 void queue_message(u32 target_thread, u32 hwnd, u32 msg, u32 wp, u32 lp);

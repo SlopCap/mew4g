@@ -4,6 +4,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 
+#include <mutex>
+
 #include <windows.h>
 #include <wsi/native_wsi.h>
 
@@ -139,6 +141,14 @@ namespace dxvk::wsi {
         if (!displayId)
           return false;
 
+        {
+          std::lock_guard<std::mutex> lock(m_virtualModeMutex);
+          if (m_virtualModeActive && (!m_virtualModeMonitor || m_virtualModeMonitor == hMonitor)) {
+            *pMode = m_virtualMode;
+            return true;
+          }
+        }
+
         const SDL_DisplayMode* mode = wsiOnMainThread([&] {
           const SDL_DisplayMode* result = SDL_GetCurrentDisplayMode(displayId);
           if (!result)
@@ -206,8 +216,36 @@ namespace dxvk::wsi {
       bool setWindowMode(HMONITOR hMonitor, HWND hWindow,
                          DxvkWindowState* pState, const WsiMode& mode) override {
         // The requested mode describes the guest backbuffer only. Never
-        // change the host display mode or request exclusive fullscreen.
-        (void)hMonitor; (void)pState;
+        // change the host display mode or request exclusive fullscreen, but
+        // remember the active virtual fullscreen mode so getCurrentDisplayMode
+        // reports what the guest actually set instead of the host desktop.
+        (void)pState;
+        if (mode.width > 0 && mode.height > 0) {
+          WsiMode active = mode;
+          if (mew4g_sdl_force_60hz && mew4g_sdl_force_60hz()) {
+            active.refreshRate = WsiRational{ 60000, 1000 };
+          } else if (active.refreshRate.numerator == 0 || active.refreshRate.denominator == 0) {
+            SDL_DisplayID displayId = display_id(fromHmonitor(hMonitor));
+            WsiMode desktop = { };
+            if (displayId) {
+              const SDL_DisplayMode* dm = wsiOnMainThread([&] {
+                return SDL_GetCurrentDisplayMode(displayId);
+              });
+              if (dm)
+                convertMode(*dm, &desktop);
+            }
+            active.refreshRate = desktop.refreshRate.denominator
+              ? desktop.refreshRate
+              : WsiRational{ 60000, 1000 };
+          }
+          if (active.bitsPerPixel == 0)
+            active.bitsPerPixel = 32;
+
+          std::lock_guard<std::mutex> lock(m_virtualModeMutex);
+          m_virtualMode        = active;
+          m_virtualModeMonitor = hMonitor;
+          m_virtualModeActive  = true;
+        }
         mew4g_dxvk_window_mode(fromHwnd(hWindow), mode.width, mode.height);
         return true;
       }
@@ -231,6 +269,12 @@ namespace dxvk::wsi {
       }
 
       bool leaveFullscreenMode(HWND hWindow, DxvkWindowState* pState) override {
+        (void)pState;
+        {
+          std::lock_guard<std::mutex> lock(m_virtualModeMutex);
+          m_virtualModeActive  = false;
+          m_virtualModeMonitor = nullptr;
+        }
         SDL_Window* window = fromHwnd(hWindow);
         mew4g_dxvk_window_mode(window, 0, 0);
         return wsiOnMainThread([&] {
@@ -244,6 +288,9 @@ namespace dxvk::wsi {
       }
 
       bool restoreDisplayMode() override {
+        std::lock_guard<std::mutex> lock(m_virtualModeMutex);
+        m_virtualModeActive  = false;
+        m_virtualModeMonitor = nullptr;
         return true;
       }
 
@@ -280,6 +327,11 @@ namespace dxvk::wsi {
       }
 
     private:
+
+      std::mutex m_virtualModeMutex;
+      bool       m_virtualModeActive  = false;
+      HMONITOR   m_virtualModeMonitor = nullptr;
+      WsiMode    m_virtualMode        = { };
 
       static SDL_DisplayID display_id(int32_t index) {
         SDL_DisplayID result = 0;

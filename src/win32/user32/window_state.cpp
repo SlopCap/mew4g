@@ -166,6 +166,8 @@ void window_sync_window(Window* w) {
 // switching to the monitor's native mode, because resizes are ignored while a
 // mode is active.
 void apply_display_mode_client_size(bool active, i32 mode_w, i32 mode_h) {
+    u32 purge[128];
+    u32 purge_n = 0;
     mew4g_mutex_lock(&g_window_lock);
     for (u32 i = 0; i < g_window_count; i++) {
         Window* win = g_windows[i];
@@ -180,6 +182,8 @@ void apply_display_mode_client_size(bool active, i32 mode_w, i32 mode_h) {
             }
             win->w = mode_w;
             win->h = mode_h;
+            if (purge_n < ARRAY_SIZE(purge))
+                purge[purge_n++] = win->handle;
         } else if (win->fullscreen_sized) {
             win->w = win->windowed_w;
             win->h = win->windowed_h;
@@ -187,6 +191,8 @@ void apply_display_mode_client_size(bool active, i32 mode_w, i32 mode_h) {
         }
     }
     mew4g_mutex_unlock(&g_window_lock);
+    for (u32 i = 0; i < purge_n; i++)
+        purge_queued_messages(purge[i], WM_SIZE);
 }
 
 Window* game_window(void);
@@ -876,6 +882,31 @@ void post_thread_message(u32 thread_id, u32 msg, u32 wp, u32 lp) {
     queue_message(thread_id, 0, msg, wp, lp);
 }
 
+// Drop queued messages of type `msg` for `hwnd` that have been superseded by a
+// newer synchronous resize or fullscreen mode change (e.g. an async Wayland/SDL
+// resize posted before SetWindowPos or DXVK fullscreen took effect).
+void purge_queued_messages(u32 hwnd, u32 msg) {
+    if (!hwnd)
+        return;
+    mew4g_mutex_lock(&g_msgs.lock);
+    u32 cap = ARRAY_SIZE(g_msgs.msgs);
+    u32 kept = 0;
+    for (u32 i = 0; i < g_msgs.count; i++) {
+        u32 src = (g_msgs.head + i) % cap;
+        if (g_msgs.msgs[src].msg.hwnd == hwnd && g_msgs.msgs[src].msg.message == msg) {
+            unpin_raw_message(g_msgs.msgs[src].msg);
+            continue;
+        }
+        u32 dst = (g_msgs.head + kept) % cap;
+        if (dst != src)
+            g_msgs.msgs[dst] = g_msgs.msgs[src];
+        kept++;
+    }
+    g_msgs.count = kept;
+    g_msgs.tail = (g_msgs.head + kept) % cap;
+    mew4g_mutex_unlock(&g_msgs.lock);
+}
+
 // Releasing a slot does not erase its bytes; repeated reads remain possible
 // until that slot is eventually reused.
 void unpin_raw_message(const MSG& msg) {
@@ -1139,6 +1170,7 @@ Window* find_window_by_id(u32 id) {
 // display. Keep cursor and Win32 client coordinates in that resolution.
 extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {
     Window* resized = nullptr;
+    u32 purge_hwnd = 0;
     mew4g_mutex_lock(&g_window_lock);
     for (u32 i = 0; i < g_window_count; i++) {
         Window* win = g_windows[i];
@@ -1155,6 +1187,7 @@ extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {
                 resized = win;
             win->w = width;
             win->h = height;
+            purge_hwnd = win->handle;
         } else if (win->fullscreen_sized && !g_display_mode.active) {
             win->w = win->windowed_w;
             win->h = win->windowed_h;
@@ -1164,6 +1197,8 @@ extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {
         break;
     }
     mew4g_mutex_unlock(&g_window_lock);
+    if (purge_hwnd)
+        purge_queued_messages(purge_hwnd, WM_SIZE);
     // A guest clip rect is stored in guest pixels, so the host barrier derived
     // from it is only right for the resolution it was set in. DXVK reports the
     // new swap chain size on every present, so this only fires on a change.

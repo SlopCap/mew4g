@@ -1769,9 +1769,11 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
         w = window_from_handle(hwnd);
         if (!w)
             return TRUE_;
-        if (w->w != prev_w || w->h != prev_h)
+        if (w->w != prev_w || w->h != prev_h) {
+            purge_queued_messages(hwnd, WM_SIZE);
             SendMessageA(hwnd, WM_SIZE, 0,
                          (u32)(((u32)w->h << 16) | ((u32)w->w & 0xffff)));
+        }
         w = window_from_handle(hwnd);
         if (w && (w->x != prev_x || w->y != prev_y))
             // WM_MOVE carries the client area's top-left corner in screen space.
