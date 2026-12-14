@@ -1166,6 +1166,23 @@ Window* find_window_by_id(u32 id) {
     return found;
 }
 
+extern "C" void user32_set_dxvk_fullscreen(void* sdl, bool fullscreen) {
+    if (!sdl)
+        return;
+#if MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS
+    if (!fullscreen && __atomic_load_n(&g_focus_lost, __ATOMIC_ACQUIRE))
+        return;
+#endif
+    mew4g_mutex_lock(&g_window_lock);
+    for (u32 i = 0; i < g_window_count; i++) {
+        if (g_windows[i] && g_windows[i]->sdl == sdl) {
+            g_windows[i]->guest_fullscreen = fullscreen;
+            break;
+        }
+    }
+    mew4g_mutex_unlock(&g_window_lock);
+}
+
 // DXVK's WSI supplies the requested guest mode without changing the host
 // display. Keep cursor and Win32 client coordinates in that resolution.
 extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {
@@ -1189,10 +1206,15 @@ extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {
             win->h = height;
             purge_hwnd = win->handle;
         } else if (win->fullscreen_sized && !g_display_mode.active) {
-            win->w = win->windowed_w;
-            win->h = win->windowed_h;
-            win->fullscreen_sized = false;
-            resized = win;
+#if MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS
+            if (!__atomic_load_n(&g_focus_lost, __ATOMIC_ACQUIRE))
+#endif
+            {
+                win->w = win->windowed_w;
+                win->h = win->windowed_h;
+                win->fullscreen_sized = false;
+                resized = win;
+            }
         }
         break;
     }

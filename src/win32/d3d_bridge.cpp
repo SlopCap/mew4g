@@ -57,11 +57,16 @@ extern "C" void mew4g_dxvk_hwnd_resize_target(u32 hwnd, i32 width, i32 height) {
     }
 }
 
+extern "C" void user32_set_dxvk_fullscreen(void* sdl, bool fullscreen);
+
 // Route DXVK's fullscreen transitions through ui_bridge so UiWindowState tracks
 // fullscreen_requested, synchronizes async transitions, and defers windowed
 // decoration/geometry updates until fullscreen is actually exited.
 extern "C" int mew4g_sdl_set_window_fullscreen(void* window, int fullscreen) {
-    return ui_bridge_set_window_fullscreen(window, fullscreen != 0, 0, 0, 0) ? 1 : 0;
+    bool ok = ui_bridge_set_window_fullscreen(window, fullscreen != 0, 0, 0, 0);
+    if (ok)
+        user32_set_dxvk_fullscreen(window, fullscreen != 0);
+    return ok ? 1 : 0;
 }
 
 // Fullscreen scaling policy for the D3D9 swap chain (MEW4G_FULLSCREEN_SCALING

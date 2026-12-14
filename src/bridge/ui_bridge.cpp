@@ -398,6 +398,9 @@ bool ui_bridge_ensure_sdl(void) {
         LOG_ERROR("bridge: SDL attempted from non-main thread");
         return false;
     }
+#if MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS
+    SDL_SetHint(SDL_HINT_VIDEO_MINIMIZE_ON_FOCUS_LOSS, "0");
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
         LOG_ERROR("bridge: SDL_Init failed: %s", SDL_GetError());
         return false;
@@ -1366,6 +1369,17 @@ static void* ui_set_window_fullscreen_main(void* p) {
         call->result = true;
         return (void*)1;
     }
+#if MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS
+    // Desktop fullscreen never takes exclusive display ownership, so keep
+    // the SDL window fullscreen when an unfocused game drops out of
+    // fullscreen on Alt-Tab / focus loss. Explicit in-game switches to
+    // windowed mode happen while the window has input focus.
+    if (!call->fullscreen && st->fullscreen_requested &&
+        !(SDL_GetWindowFlags(win) & SDL_WINDOW_INPUT_FOCUS)) {
+        call->result = true;
+        return (void*)1;
+    }
+#endif
     st->fullscreen_requested = call->fullscreen;
     st->fullscreen_retries = 0;
     if (!call->fullscreen) {

@@ -219,14 +219,22 @@ void user32_on_sdl_event(void* evp) {
             if (!(u32)g_focus_hwnd)
                 __atomic_store_n(&g_focus_lost, true, __ATOMIC_RELEASE);
             post_message(w->handle, WM_KILLFOCUS, 0, 0);
-            post_message(w->handle, WM_ACTIVATE, 0, 0); // WA_INACTIVE
             // Desktop fullscreen never takes exclusive display ownership, so
-            // omit WM_ACTIVATEAPP(0) while fullscreen to avoid triggering
-            // D3D9 exclusive-fullscreen device loss / minimize / mode-restore
-            // churn on Alt-Tab (e.g. freezing cinematics until they end).
-            // Engines still receive WM_KILLFOCUS and WM_ACTIVATE(WA_INACTIVE).
-            if (!window_fullscreen_active(w))
+            // omit WM_ACTIVATEAPP(0) (and WM_ACTIVATE(WA_INACTIVE) when
+            // MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS is enabled) while fullscreen
+            // to avoid triggering D3D9/D3D11 exclusive-fullscreen device loss /
+            // SetFullscreenState(FALSE) / minimize / mode-restore churn on Alt-Tab.
+            bool fs = window_fullscreen_active(w);
+#if MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS
+            if (!fs) {
+                post_message(w->handle, WM_ACTIVATE, 0, 0); // WA_INACTIVE
                 post_message(w->handle, WM_ACTIVATEAPP, 0, 0);
+            }
+#else
+            post_message(w->handle, WM_ACTIVATE, 0, 0); // WA_INACTIVE
+            if (!fs)
+                post_message(w->handle, WM_ACTIVATEAPP, 0, 0);
+#endif
         }
         break;
     }

@@ -95,6 +95,12 @@
 // which most of the times is harmless.
 #define MEW4G_FORCE_60HZ_MODES 1
 
+// Keep fullscreen windows in desktop fullscreen when the window loses focus
+// (e.g. on Alt-Tab) instead of letting the game's exclusive-fullscreen focus-
+// loss handler drop the window to bordered windowed mode. Explicit in-game
+// switches to windowed mode while the window has focus still work normally.
+#define MEW4G_KEEP_FULLSCREEN_ON_FOCUS_LOSS 1
+
 // ---------------------------------------------------------------------------
 // Runtime behaviour
 // ---------------------------------------------------------------------------
