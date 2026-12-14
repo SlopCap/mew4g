@@ -1,5 +1,6 @@
 #include "pe/loader.h"
 #include "pe/image.h"
+#include "config.h"
 #include "core/arena.h"
 #include "core/fp_state.h"
 #include "core/guest_thread.h"
@@ -262,6 +263,11 @@ static bool resolve_imports(u8* image, const PeImage* pe, Module* self) {
             LOG_ERROR("loader: cannot load import DLL '%s'", dll_name);
             return false;
         }
+        if (!MEW4G_BUILTIN_MSVCRT && dll->builtin && strcasecmp(dll->name, "msvcrt.dll") == 0) {
+            LOG_ERROR("loader: %s requires msvcrt.dll, but no real msvcrt.dll is present",
+                      self ? self->name : "<module>");
+            return false;
+        }
         // Recorded before binding so a later failure rolls the reference (and
         // a freshly loaded dependency) back.
         if (self ? !module_add_dependency(self, dll) : false) {
@@ -364,6 +370,13 @@ static bool resolve_delay_imports(u8* image, const PeImage* pe, Module* self) {
         Module* dll = find_or_load_module(dll_name);
         if (!dll) {
             LOG_WARN("loader: delay-load DLL '%s' not found; leaving unbound", dll_name);
+            failed++;
+            pos += sizeof(DelayImportDescriptor);
+            continue;
+        }
+        if (!MEW4G_BUILTIN_MSVCRT && dll->builtin && strcasecmp(dll->name, "msvcrt.dll") == 0) {
+            LOG_WARN("loader: %s delay-loads msvcrt.dll, but no real msvcrt.dll is present; leaving unbound",
+                     self ? self->name : "<module>");
             failed++;
             pos += sizeof(DelayImportDescriptor);
             continue;

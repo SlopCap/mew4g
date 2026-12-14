@@ -61,6 +61,7 @@ void ucrt_sse2_sqrt(void);
 void ucrt_sse2_pow(void);
 
 double ucrt_ci_log10(double x) {
+    HostFpCwGuard fp;
     return log10(x);
 }
 } // extern "C"
@@ -757,9 +758,9 @@ static i32 MEW4GCDECL ucrt_clock(void) {
 
 // --- Math ------------------------------------------------------------------
 
-static double MEW4GCDECL ucrt_floor(double x) { return floor(x); }
-static double MEW4GCDECL ucrt_ceil(double x) { return ceil(x); }
-static double MEW4GCDECL ucrt_ldexp(double x, i32 exp) { return ldexp(x, exp); }
+static double MEW4GCDECL ucrt_floor(double x) { HostFpCwGuard fp; return floor(x); }
+static double MEW4GCDECL ucrt_ceil(double x) { HostFpCwGuard fp; return ceil(x); }
+static double MEW4GCDECL ucrt_ldexp(double x, i32 exp) { HostFpCwGuard fp; return ldexp(x, exp); }
 static i32 MEW4GCDECL ucrt_isnan(double x) { return isnan(x) ? 1 : 0; }
 static void MEW4GCDECL ucrt_setusermatherr(void* fn) { (void)fn; }
 static double MEW4GCDECL ucrt_except1(u32 flags, u32 opcode, double arg, double res,

@@ -209,26 +209,26 @@ i32 MEW4GCDECL msvcrt_iswpunct(u32 ch) { return iswpunct(ch) != 0; }
 
 i32 MEW4GCDECL msvcrt_isnan(double value) { return isnan(value) != 0; }
 i32 MEW4GCDECL msvcrt_finite(double value) { return isfinite(value) != 0; }
-double MEW4GCDECL msvcrt_floor(double value) { return floor(value); }
+double MEW4GCDECL msvcrt_floor(double value) { HostFpCwGuard fp; return floor(value); }
 // The _CI* entry points use the MSVC inline floating-point ABI (argument in
 // x87 st(0), result in st(0)). Their stubs live in msvcrt_ci.S and call these
 // ordinary cdecl helpers.
 extern "C" {
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_atan(double v) { return atan(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_cos(double v) { return cos(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_asin(double v) { return asin(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sin(double v) { return sin(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_atan2(double y, double x) { return atan2(y, x); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_acos(double v) { return acos(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sqrt(double v) { return sqrt(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_cosh(double v) { return cosh(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_exp(double v) { return exp(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sinh(double v) { return sinh(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_tan(double v) { return tan(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_tanh(double v) { return tanh(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_log(double v) { return log(v); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_fmod(double a, double b) { return fmod(a, b); }
-__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_pow(double a, double b) { return pow(a, b); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_atan(double v) { HostFpCwGuard fp; return atan(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_cos(double v) { HostFpCwGuard fp; return cos(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_asin(double v) { HostFpCwGuard fp; return asin(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sin(double v) { HostFpCwGuard fp; return sin(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_atan2(double y, double x) { HostFpCwGuard fp; return atan2(y, x); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_acos(double v) { HostFpCwGuard fp; return acos(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sqrt(double v) { HostFpCwGuard fp; return sqrt(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_cosh(double v) { HostFpCwGuard fp; return cosh(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_exp(double v) { HostFpCwGuard fp; return exp(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_sinh(double v) { HostFpCwGuard fp; return sinh(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_tan(double v) { HostFpCwGuard fp; return tan(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_tanh(double v) { HostFpCwGuard fp; return tanh(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_log(double v) { HostFpCwGuard fp; return log(v); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_fmod(double a, double b) { HostFpCwGuard fp; return fmod(a, b); }
+__attribute__((used, noinline)) MEW4GALIGN double msvcrt_ci_pow(double a, double b) { HostFpCwGuard fp; return pow(a, b); }
 
 void msvcrt_CIatan();
 void msvcrt_CIcos();
@@ -1298,10 +1298,10 @@ i32 MEW4GCDECL msvcrt_fpclass(double v) {
     default:           return neg ? 0x0008 : 0x0100; // _FPCLASS_NN / _FPCLASS_PN
     }
 }
-double MEW4GCDECL msvcrt_ceil(double v) { return ceil(v); }
-double MEW4GCDECL msvcrt_ldexp(double v, i32 e) { return ldexp(v,e); }
-double MEW4GCDECL msvcrt_frexp(double v, i32* e) { return frexp(v,e); }
-double MEW4GCDECL msvcrt_modf(double v, double* ip) { return modf(v,ip); }
+double MEW4GCDECL msvcrt_ceil(double v) { HostFpCwGuard fp; return ceil(v); }
+double MEW4GCDECL msvcrt_ldexp(double v, i32 e) { HostFpCwGuard fp; return ldexp(v,e); }
+double MEW4GCDECL msvcrt_frexp(double v, i32* e) { HostFpCwGuard fp; return frexp(v,e); }
+double MEW4GCDECL msvcrt_modf(double v, double* ip) { HostFpCwGuard fp; return modf(v,ip); }
 char* MEW4GCDECL msvcrt_setlocale(i32 category, const char* locale) {
     (void)category;
     (void)locale;
