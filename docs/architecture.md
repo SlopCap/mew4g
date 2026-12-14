@@ -309,6 +309,11 @@ thread. There are no exceptions. Guest code calls UI functions that
 need SDL through `ui_bridge_call(fn, arg)`: the guest enqueues a call and waits
 on a per-call condvar; the main thread drains the queue, executes the function,
 and signals completion. `ui_bridge_assert_main_thread` aborts on violations.
+The sole non-main-thread SDL calls are SDL3's explicitly thread-safe
+`SDL_AudioStream` queue operations (`SDL_GetAudioStreamQueued` and
+`SDL_PutAudioStreamData`), called from the dedicated `mew4g-audio-mix` host
+thread in `src/bridge/audio_out.cpp` (never from guest threads); audio device
+lifecycle still stays on the main thread.
 `ui_bridge_call` also pushes a registered SDL user event, so the main loop
 blocks in `ui_bridge_wait` for SDL events or bridge calls instead of polling;
 its timeout is bounded by the next Win32 timer (10 ms otherwise).
@@ -788,6 +793,23 @@ multi-device enumeration (`SDL_GetAudioPlaybackDevices`) or per-device routing:
 - `mmdevice.cpp`, WASAPI, FAudio/XAudio2, and `waveOut` all present that same
   single default render endpoint. Output-sink selection belongs to the host
   audio server (PipeWire/PulseAudio), not per-game device lists.
+
+**Audio bridge threading (`src/bridge/audio_out.cpp`):** Audio subsystem and
+device lifecycle calls (`SDL_InitSubSystem(SDL_INIT_AUDIO)`,
+`SDL_OpenAudioDeviceStream`, `SDL_DestroyAudioStream`,
+`SDL_GetAudioDeviceFormat`, `SDL_PauseAudioStreamDevice`,
+`SDL_ResumeAudioStreamDevice`) and guest-thread push calls (`AudioOut`) are
+marshaled onto the SDL main thread through `ui_bridge_call()`. For pull-based
+mixers (`AudioOutStream`, used by OpenAL Soft / DSOAL and FAudio), the
+dedicated `mew4g-audio-mix` host thread (`mew4g_thread_create`) calls SDL3's
+thread-safe `SDL_GetAudioStreamQueued` and `SDL_PutAudioStreamData` directly
+(bracketed with `HostCallFp`; the generated SDL wrappers handle musl/glibc TLS
+switching automatically under `MEW4G_STATIC_MUSL`). Keeping those stream-queue
+calls off the main thread prevents UI/Wayland stalls from causing audio
+underruns, while strict 1-period-per-tick `CLOCK_MONOTONIC` pacing (~10 ms mix
+quantum, prefills before resuming the device) prevents mixer bursts from
+overtaking DirectSound/XAudio2 streaming write cursors. Guest threads never
+call SDL audio functions directly.
 
 `dsound.dll` is a built-in module backed by the vendored `kcat/dsoal` sources.
 Unlike the Windows build, dsoal is not turned into a PE DLL: its C files are
