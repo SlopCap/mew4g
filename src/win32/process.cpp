@@ -172,6 +172,36 @@ BOOL MEW4GAPI GetProcessTimes(u32 process, FILETIME* creation, FILETIME* exit_ti
     return TRUE_;
 }
 
+BOOL MEW4GAPI GetSystemTimes(FILETIME* idle, FILETIME* kernel, FILETIME* user) {
+    u64 idle_ticks = 0, kernel_ticks = 0, user_ticks = 0;
+    FILE* f = fopen("/proc/stat", "r");
+    if (f) {
+        char line[256];
+        if (fgets(line, sizeof(line), f)) {
+            unsigned long long u = 0, n = 0, s = 0, id = 0, iow = 0, irq = 0, sirq = 0;
+            if (sscanf(line, "cpu %llu %llu %llu %llu %llu %llu %llu",
+                       &u, &n, &s, &id, &iow, &irq, &sirq) >= 4) {
+                long hz = sysconf(_SC_CLK_TCK);
+                if (hz <= 0)
+                    hz = 100;
+                u64 scale = 10000000ull / (u64)hz;
+                idle_ticks = (id + iow) * scale;
+                // On Windows, kernel time includes idle time.
+                kernel_ticks = (s + irq + sirq + id + iow) * scale;
+                user_ticks = (u + n) * scale;
+            }
+        }
+        fclose(f);
+    }
+    if (idle)
+        set_filetime(idle, idle_ticks);
+    if (kernel)
+        set_filetime(kernel, kernel_ticks);
+    if (user)
+        set_filetime(user, user_ticks);
+    return TRUE_;
+}
+
 BOOL MEW4GAPI GetThreadTimes(u32 thread, FILETIME* creation, FILETIME* exit_time,
                            FILETIME* kernel, FILETIME* user) {
     u32 id = guest_thread_current_id();
@@ -344,6 +374,7 @@ static const ModuleExport g_process_exports[] = {
     {"GetProcessId", 0, (void*)(uptr)&GetProcessId, nullptr},
     {"GetThreadId", 0, (void*)(uptr)&GetThreadId, nullptr},
     {"GetProcessTimes", 0, (void*)(uptr)&GetProcessTimes, nullptr},
+    {"GetSystemTimes", 0, (void*)(uptr)&GetSystemTimes, nullptr},
     {"GetThreadTimes", 0, (void*)(uptr)&GetThreadTimes, nullptr},
     {"GetProcessHandleCount", 0, (void*)(uptr)&GetProcessHandleCount, nullptr},
     {"GetPriorityClass", 0, (void*)(uptr)&GetPriorityClass, nullptr},
@@ -363,9 +394,12 @@ void process_init(void) {
     if (!m)
         return;
     u32 installed = 0;
-    for (u32 i = 0; i < ARRAY_SIZE(g_process_exports); i++)
-        installed += module_set_export_fn(m, g_process_exports[i].name,
-                                          g_process_exports[i].fn);
+    for (u32 i = 0; i < ARRAY_SIZE(g_process_exports); i++) {
+        if (module_set_export_fn(m, g_process_exports[i].name, g_process_exports[i].fn))
+            installed++;
+        else if (module_add_export(m, g_process_exports[i].name, g_process_exports[i].fn))
+            installed++;
+    }
     installed += module_set_export_fn(m, "GetEnvironmentStrings",
                                       (void*)(uptr)&GetEnvironmentStringsA);
     LOG_DEBUG("kernel32: installed %u process/environment exports", installed);

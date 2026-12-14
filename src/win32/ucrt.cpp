@@ -14,12 +14,15 @@
 #include <ctype.h>
 #include <errno.h>
 #include <math.h>
+#include <sched.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/stat.h>
 #include <time.h>
+#include <unistd.h>
 
 extern "C" {
 u32 MEW4GAPI GetProcessHeap(void);
@@ -27,6 +30,10 @@ void* MEW4GAPI HeapAlloc(u32 heap, u32 flags, u32 size);
 BOOL MEW4GAPI HeapFree(u32 heap, u32 flags, void* mem);
 void* MEW4GAPI HeapReAlloc(u32 heap, u32 flags, void* mem, u32 size);
 void MEW4GAPI ExitProcess(u32 code);
+void MEW4GAPI ExitThread(u32 code);
+void user32_note_d3d12_init_failed(void);
+u32 MEW4GAPI CreateThread(void* sa, u32 stack, void* start, void* param, u32 flags, u32* tid);
+u32 MEW4GAPI GetCurrentProcessId(void);
 char* MEW4GAPI GetCommandLineA(void);
 BOOL MEW4GAPI InitializeCriticalSectionEx(void* cs, u32 spin, u32 flags);
 
@@ -34,6 +41,8 @@ BOOL MEW4GAPI InitializeCriticalSectionEx(void* cs, u32 spin, u32 flags);
 i32 MEW4GCDECL __CxxFrameHandler3(void*, void*, void*, void*);
 void msvcrt_eh_throw(void* obj, void* info);
 i32 MEW4GCDECL crt_except_handler4_common(void*, void*, void*, void*, void*, void*);
+i32 MEW4GCDECL msvcrt_setjmp3_asm(void*, i32, ...);
+void MEW4GCDECL msvcrt_longjmp_asm(void*, i32);
 void mew4g_ftol2(void);
 void msvcrt_CIatan2(void);
 void msvcrt_CIpow(void);
@@ -800,19 +809,476 @@ static i32 MEW4GCDECL ucrt_configthreadlocale(i32 flag) {
     return 2; // _DISABLE_PER_THREAD_LOCALE
 }
 
+static u32 MEW4GCDECL ucrt_lc_codepage_func(void) {
+    return 0; // CP_ACP
+}
+
+// --- Additional VCRUNTIME140 / UCRT helpers --------------------------------
+
+struct StdExceptionData {
+    const char* what;
+    u8 do_free;
+};
+
+static i32 MEW4GCDECL ucrt_memcmp(const void* a, const void* b, u32 n) {
+    return memcmp(a, b, n);
+}
+
+static void MEW4GCDECL ucrt_std_exception_copy(const StdExceptionData* from,
+                                               StdExceptionData* to) {
+    if (!to)
+        return;
+    to->what = nullptr;
+    to->do_free = 0;
+    if (!from || !from->what)
+        return;
+    if (from->do_free) {
+        usize len = strlen(from->what) + 1;
+        char* copy = (char*)ucrt_malloc((u32)len);
+        if (copy) {
+            memcpy(copy, from->what, len);
+            to->what = copy;
+            to->do_free = 1;
+        }
+    } else {
+        to->what = from->what;
+        to->do_free = 0;
+    }
+}
+
+static void MEW4GCDECL ucrt_std_exception_destroy(StdExceptionData* data) {
+    if (!data)
+        return;
+    if (data->do_free && data->what)
+        ucrt_free((void*)data->what);
+    data->what = nullptr;
+    data->do_free = 0;
+}
+
+static void MEW4GCDECL ucrt_std_type_info_destroy_list(void* root) {
+    (void)root;
+}
+
+static i32 MEW4GCDECL ucrt_callnewh(u32 size) {
+    (void)size;
+    return 0;
+}
+
+static void MEW4GCDECL ucrt_abort(void) {
+    LOG_ERROR("ucrt: abort()");
+    ExitProcess(3);
+}
+
+static u32 MEW4GCDECL ucrt_beginthreadex(void* security, u32 stack_size,
+                                         void* start_address, void* arglist,
+                                         u32 initflag, u32* thrdaddr) {
+    return CreateThread(security, stack_size, start_address, arglist, initflag, thrdaddr);
+}
+
+static void MEW4GCDECL ucrt_endthreadex(u32 retval) {
+    ExitThread(retval);
+}
+
+static i32 MEW4GCDECL ucrt_getpid(void) {
+    return (i32)GetCurrentProcessId();
+}
+
+static i32 MEW4GCDECL ucrt_execute_onexit_table(void* table) {
+    (void)table;
+    return 0;
+}
+
+static i32 MEW4GCDECL ucrt_seh_filter_dll(u32 code, void* ep) {
+    (void)code;
+    (void)ep;
+    return 0;
+}
+
+static i32 g_ucrt_errno = 0;
+static i32* MEW4GCDECL ucrt_errno(void) {
+    g_ucrt_errno = errno;
+    return &g_ucrt_errno;
+}
+
+static void MEW4GCDECL ucrt_invalid_param_noreturn(void) {
+    LOG_ERROR("ucrt: _invalid_parameter_noinfo_noreturn");
+    ExitProcess(3);
+}
+
+static u32 MEW4GCDECL ucrt_set_abort_behavior(u32 flags, u32 mask) {
+    (void)flags;
+    (void)mask;
+    return 0;
+}
+
+static void* MEW4GCDECL ucrt_signal(i32 sig, void* func) {
+    (void)sig;
+    (void)func;
+    return nullptr;
+}
+
+static u32 MEW4GCDECL ucrt_strlen(const char* s) { return s ? (u32)strlen(s) : 0; }
+static u32 MEW4GCDECL ucrt_wcslen(const u16* s) {
+    u32 n = 0;
+    while (s && s[n])
+        n++;
+    return n;
+}
+static u32 MEW4GCDECL ucrt_strspn(const char* s, const char* accept) {
+    return (s && accept) ? (u32)strspn(s, accept) : 0;
+}
+static u32 MEW4GCDECL ucrt_strcspn(const char* s, const char* reject) {
+    return (s && reject) ? (u32)strcspn(s, reject) : 0;
+}
+static char* MEW4GCDECL ucrt_strcat(char* dst, const char* src) {
+    return (dst && src) ? strcat(dst, src) : dst;
+}
+
+static i32 MEW4GCDECL ucrt_fputs(const char* s, void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return (fp && s) ? fputs(s, fp) : -1;
+}
+static i32 MEW4GCDECL ucrt_fputc(i32 c, void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? fputc(c, fp) : -1;
+}
+static i32 MEW4GCDECL ucrt_fgetc(void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? fgetc(fp) : -1;
+}
+static i32 MEW4GCDECL ucrt_ungetc(i32 c, void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? ungetc(c, fp) : -1;
+}
+static char* MEW4GCDECL ucrt_fgets(char* buf, i32 n, void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return (fp && buf && n > 0) ? fgets(buf, n, fp) : nullptr;
+}
+static i32 MEW4GCDECL ucrt_fileno(void* stream) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? fileno(fp) : -1;
+}
+static i32 MEW4GCDECL ucrt_fseeki64(void* stream, i64 off, i32 origin) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? fseeko(fp, (off_t)off, origin) : -1;
+}
+static i32 MEW4GCDECL ucrt_fgetpos(void* stream, i64* pos) {
+    FILE* fp = ucrt_fp(stream);
+    if (!fp || !pos)
+        return -1;
+    off_t cur = ftello(fp);
+    if (cur < 0)
+        return -1;
+    *pos = (i64)cur;
+    return 0;
+}
+static i32 MEW4GCDECL ucrt_fsetpos(void* stream, const i64* pos) {
+    FILE* fp = ucrt_fp(stream);
+    if (!fp || !pos)
+        return -1;
+    return fseeko(fp, (off_t)*pos, SEEK_SET);
+}
+static i32 MEW4GCDECL ucrt_setvbuf(void* stream, char* buf, i32 mode, u32 size) {
+    FILE* fp = ucrt_fp(stream);
+    return fp ? setvbuf(fp, buf, mode, size) : -1;
+}
+static i32 MEW4GCDECL ucrt_get_stream_buffer_pointers(void* stream, char*** base,
+                                                      char*** ptr, i32** cnt) {
+    (void)stream;
+    if (base) *base = nullptr;
+    if (ptr) *ptr = nullptr;
+    if (cnt) *cnt = nullptr;
+    return 0;
+}
+static void* MEW4GCDECL ucrt_popen(const char* cmd, const char* mode) {
+    (void)cmd;
+    (void)mode;
+    return nullptr;
+}
+static i32 MEW4GCDECL ucrt_pclose(void* stream) {
+    return ucrt_fclose(stream);
+}
+
+// Win32 _stat64 layout (48 bytes on x86).
+struct WinStat64 {
+    u32 st_dev;
+    u16 st_ino;
+    u16 st_mode;
+    i16 st_nlink;
+    i16 st_uid;
+    i16 st_gid;
+    u16 pad0;
+    u32 st_rdev;
+    u32 pad1;
+    i64 st_size;
+    i64 st_atime_;
+    i64 st_mtime_;
+    i64 st_ctime_;
+};
+
+static i32 MEW4GCDECL ucrt_wstat64(const u16* wpath, WinStat64* out) {
+    if (!wpath || !out)
+        return -1;
+    char utf8[1024];
+    utf16_to_utf8(wpath, -1, utf8, sizeof(utf8));
+    char host[1024];
+    if (!vfs_resolve(utf8, host, sizeof(host), false))
+        return -1;
+    struct stat st;
+    if (stat(host, &st) != 0)
+        return -1;
+    memset(out, 0, sizeof(*out));
+    out->st_mode = (u16)(S_ISDIR(st.st_mode) ? 0040777 : 0100666);
+    out->st_nlink = (i16)st.st_nlink;
+    out->st_size = (i64)st.st_size;
+    out->st_atime_ = (i64)st.st_atime;
+    out->st_mtime_ = (i64)st.st_mtime;
+    out->st_ctime_ = (i64)st.st_ctime;
+    return 0;
+}
+
+static i32 MEW4GCDECL ucrt_wmkdir(const u16* wpath) {
+    if (!wpath)
+        return -1;
+    char utf8[1024];
+    utf16_to_utf8(wpath, -1, utf8, sizeof(utf8));
+    char host[1024];
+    if (!vfs_resolve(utf8, host, sizeof(host), true))
+        return -1;
+    return mkdir(host, 0755) == 0 || errno == EEXIST ? 0 : -1;
+}
+
+static void MEW4GCDECL ucrt_lock_file(void* stream) { (void)stream; }
+static void MEW4GCDECL ucrt_unlock_file(void* stream) { (void)stream; }
+
+static i64 MEW4GCDECL ucrt_time64(i64* out) {
+    i64 now = (i64)time(nullptr);
+    if (out)
+        *out = now;
+    return now;
+}
+
+static struct tm g_ucrt_tm64 = {};
+static struct tm* MEW4GCDECL ucrt_localtime64(const i64* t) {
+    time_t tt = t ? (time_t)*t : time(nullptr);
+    localtime_r(&tt, &g_ucrt_tm64);
+    return &g_ucrt_tm64;
+}
+
+static u32 MEW4GCDECL ucrt_strftime(char* dst, u32 maxsize, const char* fmt,
+                                    const struct tm* tmptr) {
+    if (!dst || !maxsize || !fmt || !tmptr)
+        return 0;
+    return (u32)strftime(dst, maxsize, fmt, tmptr);
+}
+
+static const char* MEW4GCDECL ucrt_getenv(const char* name) {
+    return name ? getenv(name) : nullptr;
+}
+
+static i16 MEW4GCDECL ucrt_fdclass(float x) {
+    int c = fpclassify(x);
+    if (c == FP_INFINITE) return 1;
+    if (c == FP_NAN) return 2;
+    if (c == FP_ZERO) return 0;
+    if (c == FP_SUBNORMAL) return -2;
+    return -1;
+}
+static i16 MEW4GCDECL ucrt_dclass(double x) {
+    int c = fpclassify(x);
+    if (c == FP_INFINITE) return 1;
+    if (c == FP_NAN) return 2;
+    if (c == FP_ZERO) return 0;
+    if (c == FP_SUBNORMAL) return -2;
+    return -1;
+}
+static i32 MEW4GCDECL ucrt_fdsign(float x) { return signbit(x) ? 1 : 0; }
+static i32 MEW4GCDECL ucrt_dsign(double x) { return signbit(x) ? 1 : 0; }
+
+static double MEW4GCDECL ucrt_strtod(const char* s, char** endp) {
+    return s ? strtod(s, endp) : 0.0;
+}
+static float MEW4GCDECL ucrt_strtof(const char* s, char** endp) {
+    return s ? strtof(s, endp) : 0.0f;
+}
+
+// --- MSVCP140 minimal builtin ----------------------------------------------
+
+static i32 g_msvcp_id_cnt = 1;
+static u32 g_msvcp_codecvt_id = 1;
+static u32 g_msvcp_dummy_locimp[16] = {};
+static u32 g_msvcp_dummy_facet[8] = {};
+
+static void MEW4GCDECL msvcp_xlength_error(const char* msg) {
+    LOG_ERROR("msvcp140: length_error: %s", msg ? msg : "");
+    ExitProcess(3);
+}
+static void MEW4GCDECL msvcp_xout_of_range(const char* msg) {
+    LOG_ERROR("msvcp140: out_of_range: %s", msg ? msg : "");
+    ExitProcess(3);
+}
+static void MEW4GCDECL msvcp_xbad_alloc(void) {
+    LOG_ERROR("msvcp140: bad_alloc");
+    ExitProcess(3);
+}
+static void MEW4GCDECL msvcp_xbad_function_call(void) {
+    LOG_ERROR("msvcp140: bad_function_call");
+    ExitProcess(3);
+}
+static const char* MEW4GCDECL msvcp_syserror_map(i32 err) {
+    const char* s = strerror(err);
+    return s ? s : "unknown error";
+}
+static i32 MEW4GCDECL msvcp_winerror_map(i32 err) { return err; }
+static u32 MEW4GCDECL msvcp_winerror_message(u32 err, char* buf, u32 cap) {
+    if (!buf || !cap)
+        return 0;
+    int n = snprintf(buf, cap, "winerror %u", err);
+    return n > 0 ? (u32)n : 0;
+}
+static void MEW4GCDECL msvcp_mtx_init_in_situ(void* mtx, i32 type) {
+    (void)type;
+    if (mtx)
+        memset(mtx, 0, 48);
+}
+static void MEW4GCDECL msvcp_mtx_destroy_in_situ(void* mtx) { (void)mtx; }
+static i32 MEW4GCDECL msvcp_execute_once(u32* flag,
+                                         BOOL (MEW4GAPI *fn)(void*, void*, void**),
+                                         void* arg) {
+    if (!flag || !fn)
+        return 0;
+    if (__atomic_load_n(flag, __ATOMIC_ACQUIRE) == 2)
+        return 1;
+    u32 expected = 0;
+    if (__atomic_compare_exchange_n(flag, &expected, 1, false,
+                                    __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+        void* ctx = nullptr;
+        BOOL ok = fn(flag, arg, &ctx);
+        __atomic_store_n(flag, ok ? 2u : 0u, __ATOMIC_RELEASE);
+        return ok ? 1 : 0;
+    }
+    while (__atomic_load_n(flag, __ATOMIC_ACQUIRE) == 1)
+        sched_yield();
+    return __atomic_load_n(flag, __ATOMIC_ACQUIRE) == 2 ? 1 : 0;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_lockit_ctor(void* self, i32 kind) {
+    (void)kind;
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_lockit_dtor(void* self) { (void)self; }
+
+static void* MEW4GCDECL msvcp_fiopen(const char* path, i32 mode, i32 prot) {
+    (void)prot;
+    if (!path)
+        return nullptr;
+    bool in = (mode & 1) != 0;
+    bool out = (mode & 2) != 0;
+    bool app = (mode & 8) != 0;
+    bool trunc = (mode & 16) != 0;
+    const char* m = "rb";
+    if (app) m = in ? "a+b" : "ab";
+    else if (out && in) m = trunc ? "w+b" : "r+b";
+    else if (out) m = "wb";
+    return ucrt_fopen(path, m);
+}
+static void* MEW4GCDECL msvcp_getgloballocale(void) { return g_msvcp_dummy_locimp; }
+static u32 MEW4GCDECL msvcp_codecvt_getcat(void** pfacet, void* ploc) {
+    (void)ploc;
+    if (pfacet)
+        *pfacet = g_msvcp_dummy_facet;
+    return 2;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ios_base_ctor(void* self) { return self; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ios_base_dtor(void* self) { (void)self; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ios_init(void* self, void* sb, u8 isstd) {
+    (void)self; (void)sb; (void)isstd;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ios_clear(void* self, i32 state, u8 reraise) {
+    (void)self; (void)state; (void)reraise;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_ctor(void* self) { return self; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_dtor(void* self) { (void)self; }
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_getloc(void* self, void** out_locale) {
+    (void)self;
+    if (out_locale)
+        *out_locale = g_msvcp_dummy_locimp;
+    return out_locale;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_showmanyc(void* self) { (void)self; return 0; }
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_xsputn(void* self, const char* s, i64 n) {
+    (void)self; (void)s;
+    return n;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_xsgetn(void* self, char* s, i64 n) {
+    (void)self; (void)s; (void)n;
+    return 0;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_write(void* self, const char* s, i64 n) {
+    (void)s; (void)n;
+    return self;
+}
+
+// --- D3D12 / DComp minimal failure stubs (for overlay/hook DLLs) -----------
+
+static i32 MEW4GAPI stub_d3d12_create_device(void* adapter, u32 level,
+                                             const void* riid, void** out) {
+    (void)adapter; (void)level; (void)riid;
+    if (out) *out = nullptr;
+    user32_note_d3d12_init_failed();
+    return (i32)0x80004002u; // E_NOINTERFACE
+}
+static i32 MEW4GAPI stub_d3d12_serialize_root_sig(const void* desc, u32 ver,
+                                                  void** blob, void** err) {
+    (void)desc; (void)ver;
+    if (blob) *blob = nullptr;
+    if (err) *err = nullptr;
+    return (i32)0x80004002u;
+}
+static i32 MEW4GAPI stub_d3d12_serialize_versioned_root_sig(const void* desc,
+                                                            void** blob, void** err) {
+    (void)desc;
+    if (blob) *blob = nullptr;
+    if (err) *err = nullptr;
+    return (i32)0x80004002u;
+}
+static i32 MEW4GAPI stub_dcomp_create_device(void* dxgi, const void* riid, void** out) {
+    (void)dxgi; (void)riid;
+    if (out) *out = nullptr;
+    return (i32)0x80004002u;
+}
+
 } // namespace
 
 static const ModuleExport g_vcruntime140_exports[] = {
     {"_purecall", 0, (void*)(uptr)&ucrt_purecall, nullptr},
     {"__std_terminate", 0, (void*)(uptr)&ucrt_terminate, nullptr},
+    {"__std_exception_copy", 0, (void*)(uptr)&ucrt_std_exception_copy, nullptr},
+    {"__std_exception_destroy", 0, (void*)(uptr)&ucrt_std_exception_destroy, nullptr},
+    {"__std_type_info_destroy_list", 0, (void*)(uptr)&ucrt_std_type_info_destroy_list, nullptr},
     {"memcpy", 0, (void*)(uptr)&ucrt_memcpy, nullptr},
     {"memmove", 0, (void*)(uptr)&ucrt_memmove, nullptr},
     {"memset", 0, (void*)(uptr)&ucrt_memset, nullptr},
     {"memchr", 0, (void*)(uptr)&ucrt_memchr, nullptr},
+    {"memcmp", 0, (void*)(uptr)&ucrt_memcmp, nullptr},
     {"strchr", 0, (void*)(uptr)&ucrt_strchr, nullptr},
     {"strrchr", 0, (void*)(uptr)&ucrt_strrchr, nullptr},
     {"strstr", 0, (void*)(uptr)&ucrt_strstr, nullptr},
     {"wcsstr", 0, (void*)(uptr)&ucrt_wcsstr, nullptr},
+    {"_setjmp3", 0, (void*)(uptr)&msvcrt_setjmp3_asm, nullptr},
+    {"longjmp", 0, (void*)(uptr)&msvcrt_longjmp_asm, nullptr},
     {"_set_se_translator", 0, (void*)(uptr)&ucrt_set_se_translator, nullptr},
     {"__RTDynamicCast", 0, (void*)(uptr)&ucrt_rtdynamic_cast, nullptr},
     {"_CxxThrowException", 0, (void*)(uptr)&ucrt_cxx_throw, nullptr},
@@ -824,11 +1290,16 @@ static const ModuleExport g_vcruntime140_exports[] = {
 static const ModuleExport g_ucrt_runtime_exports[] = {
     {"_exit", 0, (void*)(uptr)&ucrt__exit, nullptr},
     {"exit", 0, (void*)(uptr)&ucrt_exit, nullptr},
+    {"abort", 0, (void*)(uptr)&ucrt_abort, nullptr},
+    {"_beginthreadex", 0, (void*)(uptr)&ucrt_beginthreadex, nullptr},
+    {"_endthreadex", 0, (void*)(uptr)&ucrt_endthreadex, nullptr},
+    {"_getpid", 0, (void*)(uptr)&ucrt_getpid, nullptr},
     {"_controlfp_s", 0, (void*)(uptr)&ucrt_controlfp_s, nullptr},
     {"terminate", 0, (void*)(uptr)&ucrt_terminate, nullptr},
     {"_crt_atexit", 0, (void*)(uptr)&ucrt_crt_atexit, nullptr},
     {"_register_onexit_function", 0, (void*)(uptr)&ucrt_register_onexit_function, nullptr},
     {"_initialize_onexit_table", 0, (void*)(uptr)&ucrt_initialize_onexit_table, nullptr},
+    {"_execute_onexit_table", 0, (void*)(uptr)&ucrt_execute_onexit_table, nullptr},
     {"_register_thread_local_exe_atexit_callback", 0, (void*)(uptr)&ucrt_register_tls_atexit, nullptr},
     {"_c_exit", 0, (void*)(uptr)&ucrt_c_exit, nullptr},
     {"_cexit", 0, (void*)(uptr)&ucrt_cexit, nullptr},
@@ -839,6 +1310,11 @@ static const ModuleExport g_ucrt_runtime_exports[] = {
     {"_configure_narrow_argv", 0, (void*)(uptr)&ucrt_configure_narrow_argv, nullptr},
     {"_set_app_type", 0, (void*)(uptr)&ucrt_set_app_type, nullptr},
     {"_seh_filter_exe", 0, (void*)(uptr)&ucrt_seh_filter_exe, nullptr},
+    {"_seh_filter_dll", 0, (void*)(uptr)&ucrt_seh_filter_dll, nullptr},
+    {"_errno", 0, (void*)(uptr)&ucrt_errno, nullptr},
+    {"_invalid_parameter_noinfo_noreturn", 0, (void*)(uptr)&ucrt_invalid_param_noreturn, nullptr},
+    {"_set_abort_behavior", 0, (void*)(uptr)&ucrt_set_abort_behavior, nullptr},
+    {"signal", 0, (void*)(uptr)&ucrt_signal, nullptr},
 };
 
 static const ModuleExport g_ucrt_stdio_exports[] = {
@@ -847,13 +1323,26 @@ static const ModuleExport g_ucrt_stdio_exports[] = {
     {"__stdio_common_vfprintf", 0, (void*)(uptr)&ucrt_stdio_common_vfprintf, nullptr},
     {"_flushall", 0, (void*)(uptr)&ucrt_flushall, nullptr},
     {"fseek", 0, (void*)(uptr)&ucrt_fseek, nullptr},
+    {"_fseeki64", 0, (void*)(uptr)&ucrt_fseeki64, nullptr},
+    {"fgetpos", 0, (void*)(uptr)&ucrt_fgetpos, nullptr},
+    {"fsetpos", 0, (void*)(uptr)&ucrt_fsetpos, nullptr},
+    {"setvbuf", 0, (void*)(uptr)&ucrt_setvbuf, nullptr},
+    {"_get_stream_buffer_pointers", 0, (void*)(uptr)&ucrt_get_stream_buffer_pointers, nullptr},
     {"fopen", 0, (void*)(uptr)&ucrt_fopen, nullptr},
+    {"_popen", 0, (void*)(uptr)&ucrt_popen, nullptr},
+    {"_pclose", 0, (void*)(uptr)&ucrt_pclose, nullptr},
     {"__p__commode", 0, (void*)(uptr)&ucrt_p_commode, nullptr},
     {"fflush", 0, (void*)(uptr)&ucrt_fflush, nullptr},
     {"__stdio_common_vfscanf", 0, (void*)(uptr)&ucrt_stdio_common_vfscanf, nullptr},
     {"__stdio_common_vsprintf", 0, (void*)(uptr)&ucrt_stdio_common_vsprintf, nullptr},
     {"__stdio_common_vsnprintf_s", 0, (void*)(uptr)&ucrt_stdio_common_vsnprintf_s, nullptr},
     {"fwrite", 0, (void*)(uptr)&ucrt_fwrite, nullptr},
+    {"fputs", 0, (void*)(uptr)&ucrt_fputs, nullptr},
+    {"fputc", 0, (void*)(uptr)&ucrt_fputc, nullptr},
+    {"fgetc", 0, (void*)(uptr)&ucrt_fgetc, nullptr},
+    {"fgets", 0, (void*)(uptr)&ucrt_fgets, nullptr},
+    {"ungetc", 0, (void*)(uptr)&ucrt_ungetc, nullptr},
+    {"_fileno", 0, (void*)(uptr)&ucrt_fileno, nullptr},
     {"__acrt_iob_func", 0, (void*)(uptr)&ucrt_acrt_iob_func, nullptr},
     {"ferror", 0, (void*)(uptr)&ucrt_ferror, nullptr},
     {"fclose", 0, (void*)(uptr)&ucrt_fclose, nullptr},
@@ -867,6 +1356,7 @@ static const ModuleExport g_ucrt_stdio_exports[] = {
 
 static const ModuleExport g_ucrt_heap_exports[] = {
     {"_set_new_mode", 0, (void*)(uptr)&ucrt_set_new_mode, nullptr},
+    {"_callnewh", 0, (void*)(uptr)&ucrt_callnewh, nullptr},
     {"free", 0, (void*)(uptr)&ucrt_free, nullptr},
     {"malloc", 0, (void*)(uptr)&ucrt_malloc, nullptr},
     {"realloc", 0, (void*)(uptr)&ucrt_realloc, nullptr},
@@ -874,6 +1364,11 @@ static const ModuleExport g_ucrt_heap_exports[] = {
 };
 
 static const ModuleExport g_ucrt_string_exports[] = {
+    {"strlen", 0, (void*)(uptr)&ucrt_strlen, nullptr},
+    {"wcslen", 0, (void*)(uptr)&ucrt_wcslen, nullptr},
+    {"strspn", 0, (void*)(uptr)&ucrt_strspn, nullptr},
+    {"strcspn", 0, (void*)(uptr)&ucrt_strcspn, nullptr},
+    {"strcat", 0, (void*)(uptr)&ucrt_strcat, nullptr},
     {"strncat", 0, (void*)(uptr)&ucrt_strncat, nullptr},
     {"strncpy", 0, (void*)(uptr)&ucrt_strncpy, nullptr},
     {"_strdup", 0, (void*)(uptr)&ucrt_strdup, nullptr},
@@ -893,13 +1388,18 @@ static const ModuleExport g_ucrt_convert_exports[] = {
     {"atol", 0, (void*)(uptr)&ucrt_atol, nullptr},
     {"_ltoa", 0, (void*)(uptr)&ucrt_ltoa, nullptr},
     {"atof", 0, (void*)(uptr)&ucrt_atof, nullptr},
+    {"strtod", 0, (void*)(uptr)&ucrt_strtod, nullptr},
+    {"strtof", 0, (void*)(uptr)&ucrt_strtof, nullptr},
 };
 
 static const ModuleExport g_ucrt_time_exports[] = {
     {"_ctime32", 0, (void*)(uptr)&ucrt_ctime32, nullptr},
     {"_time32", 0, (void*)(uptr)&ucrt_time32, nullptr},
+    {"_time64", 0, (void*)(uptr)&ucrt_time64, nullptr},
     {"clock", 0, (void*)(uptr)&ucrt_clock, nullptr},
     {"_localtime32", 0, (void*)(uptr)&ucrt_localtime32, nullptr},
+    {"_localtime64", 0, (void*)(uptr)&ucrt_localtime64, nullptr},
+    {"strftime", 0, (void*)(uptr)&ucrt_strftime, nullptr},
 };
 
 static const ModuleExport g_ucrt_math_exports[] = {
@@ -927,6 +1427,10 @@ static const ModuleExport g_ucrt_math_exports[] = {
     {"_CIacos", 0, (void*)(uptr)&msvcrt_CIacos, nullptr},
     {"_libm_sse2_log10_precise", 0, (void*)(uptr)&ucrt_sse2_log10, nullptr},
     {"_isnan", 0, (void*)(uptr)&ucrt_isnan, nullptr},
+    {"_fdclass", 0, (void*)(uptr)&ucrt_fdclass, nullptr},
+    {"_dclass", 0, (void*)(uptr)&ucrt_dclass, nullptr},
+    {"_fdsign", 0, (void*)(uptr)&ucrt_fdsign, nullptr},
+    {"_dsign", 0, (void*)(uptr)&ucrt_dsign, nullptr},
 };
 
 static const ModuleExport g_ucrt_utility_exports[] = {
@@ -938,11 +1442,71 @@ static const ModuleExport g_ucrt_utility_exports[] = {
 
 static const ModuleExport g_ucrt_locale_exports[] = {
     {"_configthreadlocale", 0, (void*)(uptr)&ucrt_configthreadlocale, nullptr},
+    {"___lc_codepage_func", 0, (void*)(uptr)&ucrt_lc_codepage_func, nullptr},
+};
+
+static const ModuleExport g_ucrt_filesystem_exports[] = {
+    {"_wstat64", 0, (void*)(uptr)&ucrt_wstat64, nullptr},
+    {"_wmkdir", 0, (void*)(uptr)&ucrt_wmkdir, nullptr},
+    {"_lock_file", 0, (void*)(uptr)&ucrt_lock_file, nullptr},
+    {"_unlock_file", 0, (void*)(uptr)&ucrt_unlock_file, nullptr},
+};
+
+static const ModuleExport g_ucrt_environment_exports[] = {
+    {"getenv", 0, (void*)(uptr)&ucrt_getenv, nullptr},
+};
+
+static const ModuleExport g_msvcp140_exports[] = {
+    {"?_Xlength_error@std@@YAXPBD@Z", 0, (void*)(uptr)&msvcp_xlength_error, nullptr},
+    {"?_Xout_of_range@std@@YAXPBD@Z", 0, (void*)(uptr)&msvcp_xout_of_range, nullptr},
+    {"?_Xbad_alloc@std@@YAXXZ", 0, (void*)(uptr)&msvcp_xbad_alloc, nullptr},
+    {"?_Xbad_function_call@std@@YAXXZ", 0, (void*)(uptr)&msvcp_xbad_function_call, nullptr},
+    {"?_Syserror_map@std@@YAPBDH@Z", 0, (void*)(uptr)&msvcp_syserror_map, nullptr},
+    {"?_Winerror_map@std@@YAHH@Z", 0, (void*)(uptr)&msvcp_winerror_map, nullptr},
+    {"?_Winerror_message@std@@YAKKPADK@Z", 0, (void*)(uptr)&msvcp_winerror_message, nullptr},
+    {"_Mtx_init_in_situ", 0, (void*)(uptr)&msvcp_mtx_init_in_situ, nullptr},
+    {"_Mtx_destroy_in_situ", 0, (void*)(uptr)&msvcp_mtx_destroy_in_situ, nullptr},
+    {"?_Execute_once@std@@YAHAAUonce_flag@1@P6GHPAX1PAPAX@Z1@Z", 0, (void*)(uptr)&msvcp_execute_once, nullptr},
+    {"??0_Lockit@std@@QAE@H@Z", 0, (void*)(uptr)&msvcp_lockit_ctor, nullptr},
+    {"??1_Lockit@std@@QAE@XZ", 0, (void*)(uptr)&msvcp_lockit_dtor, nullptr},
+    {"?_Fiopen@std@@YAPAU_iobuf@@PBDHH@Z", 0, (void*)(uptr)&msvcp_fiopen, nullptr},
+    {"?_Getgloballocale@locale@std@@CAPAV_Locimp@12@XZ", 0, (void*)(uptr)&msvcp_getgloballocale, nullptr},
+    {"?_Getcat@?$codecvt@DDU_Mbstatet@@@std@@SAIPAPBVfacet@locale@2@PBV42@@Z", 0, (void*)(uptr)&msvcp_codecvt_getcat, nullptr},
+    {"?_Id_cnt@id@locale@std@@0HA", 0, (void*)(uptr)&g_msvcp_id_cnt, nullptr},
+    {"?id@?$codecvt@DDU_Mbstatet@@@std@@2V0locale@2@A", 0, (void*)(uptr)&g_msvcp_codecvt_id, nullptr},
+    {"??0ios_base@std@@IAE@XZ", 0, (void*)(uptr)&msvcp_ios_base_ctor, nullptr},
+    {"??1ios_base@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_ios_base_dtor, nullptr},
+    {"?init@?$basic_ios@DU?$char_traits@D@std@@@std@@IAEXPAV?$basic_streambuf@DU?$char_traits@D@std@@@2@_N@Z", 0, (void*)(uptr)&msvcp_basic_ios_init, nullptr},
+    {"?clear@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z", 0, (void*)(uptr)&msvcp_basic_ios_clear, nullptr},
+    {"??0?$basic_streambuf@DU?$char_traits@D@std@@@std@@IAE@XZ", 0, (void*)(uptr)&msvcp_streambuf_ctor, nullptr},
+    {"??1?$basic_streambuf@DU?$char_traits@D@std@@@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_streambuf_dtor, nullptr},
+    {"?getloc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QBE?AVlocale@2@XZ", 0, (void*)(uptr)&msvcp_streambuf_getloc, nullptr},
+    {"?showmanyc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JXZ", 0, (void*)(uptr)&msvcp_streambuf_showmanyc, nullptr},
+    {"?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPBD_J@Z", 0, (void*)(uptr)&msvcp_streambuf_xsputn, nullptr},
+    {"?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPAD_J@Z", 0, (void*)(uptr)&msvcp_streambuf_xsgetn, nullptr},
+    {"?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBD_J@Z", 0, (void*)(uptr)&msvcp_ostream_write, nullptr},
+};
+
+static const ModuleExport g_d3d12_exports[] = {
+    {"D3D12CreateDevice", 101, (void*)(uptr)&stub_d3d12_create_device, nullptr},
+    {"D3D12SerializeRootSignature", 0, (void*)(uptr)&stub_d3d12_serialize_root_sig, nullptr},
+    {"D3D12SerializeVersionedRootSignature", 0, (void*)(uptr)&stub_d3d12_serialize_versioned_root_sig, nullptr},
+};
+
+static const ModuleExport g_dcomp_exports[] = {
+    {"DCompositionCreateDevice", 0, (void*)(uptr)&stub_dcomp_create_device, nullptr},
 };
 
 void ucrt_init(void) {
     module_register_builtin("vcruntime140.dll", g_vcruntime140_exports,
                             (u32)ARRAY_SIZE(g_vcruntime140_exports), 0, nullptr);
+    module_register_builtin("msvcp140.dll", g_msvcp140_exports,
+                            (u32)ARRAY_SIZE(g_msvcp140_exports), 0, nullptr);
+    if (Module* d12 = module_register_builtin("d3d12.dll", g_d3d12_exports,
+                                              (u32)ARRAY_SIZE(g_d3d12_exports), 101, nullptr))
+        d12->has_ordinals = true;
+    module_register_builtin("dcomp.dll", g_dcomp_exports,
+                            (u32)ARRAY_SIZE(g_dcomp_exports), 0, nullptr);
     module_register_builtin("api-ms-win-crt-runtime-l1-1-0.dll", g_ucrt_runtime_exports,
                             (u32)ARRAY_SIZE(g_ucrt_runtime_exports), 0, nullptr);
     module_register_builtin("api-ms-win-crt-stdio-l1-1-0.dll", g_ucrt_stdio_exports,
@@ -961,4 +1525,8 @@ void ucrt_init(void) {
                             (u32)ARRAY_SIZE(g_ucrt_utility_exports), 0, nullptr);
     module_register_builtin("api-ms-win-crt-locale-l1-1-0.dll", g_ucrt_locale_exports,
                             (u32)ARRAY_SIZE(g_ucrt_locale_exports), 0, nullptr);
+    module_register_builtin("api-ms-win-crt-filesystem-l1-1-0.dll", g_ucrt_filesystem_exports,
+                            (u32)ARRAY_SIZE(g_ucrt_filesystem_exports), 0, nullptr);
+    module_register_builtin("api-ms-win-crt-environment-l1-1-0.dll", g_ucrt_environment_exports,
+                            (u32)ARRAY_SIZE(g_ucrt_environment_exports), 0, nullptr);
 }

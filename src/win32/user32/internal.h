@@ -989,6 +989,7 @@ i32 MEW4GAPI GetMenuStringW(u32 hmenu, u32 id, u16* buf, i32 cap, u32 flags);
 extern "C" i32 MEW4GAPI GetMessageA(MSG* msg, u32 hwnd, u32 min, u32 max);
 u32 MEW4GAPI GetMessagePos(void);
 u32 MEW4GAPI GetMessageTime(void);
+i32 MEW4GAPI GetMessageExtraInfo(void);
 extern "C" i32 MEW4GAPI GetMessageW(MSG* msg, u32 hwnd, u32 min, u32 max);
 BOOL MEW4GAPI GetMonitorInfoA(u32 monitor, MONITORINFOEXA_* info);
 BOOL MEW4GAPI GetMonitorInfoW(u32 monitor, MONITORINFOEXW_* info);

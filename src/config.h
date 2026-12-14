@@ -91,6 +91,8 @@
 // Always report a 60 Hz refresh rate for every enumerated and current display
 // mode (user32 EnumDisplaySettings* and DXVK/D3D/DXGI). Useful for older games
 // that freak out when high or fractional refresh rates are advertised.
+// Keeping it on doesn't mean it caps to 60 FPS, it's just a preventive measure
+// which most of the times is harmless.
 #define MEW4G_FORCE_60HZ_MODES 1
 
 // ---------------------------------------------------------------------------

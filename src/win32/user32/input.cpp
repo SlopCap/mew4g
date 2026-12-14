@@ -1244,6 +1244,10 @@ u32 MEW4GAPI GetMessageTime(void) {
     return g_last_msg_time;
 }
 
+i32 MEW4GAPI GetMessageExtraInfo(void) {
+    return 0;
+}
+
 u32 MEW4GAPI GetMessagePos(void) {
     return g_last_msg_pos;
 }
@@ -1831,17 +1835,27 @@ void user32_take_mouse_delta(i32* dx, i32* dy, i32* dz, u8 buttons[5]) {
     // silently swallowed slow mouselook.
 }
 
+static bool g_dinput_mouse_exclusive = false;
+
 void user32_set_dinput_mouse(bool active) {
     __atomic_store_n(&g_dinput_mouse, active, __ATOMIC_RELAXED);
+}
+
+void user32_set_dinput_mouse_exclusive(bool exclusive) {
+    if (__atomic_exchange_n(&g_dinput_mouse_exclusive, exclusive, __ATOMIC_ACQ_REL) == exclusive)
+        return;
+    apply_cursor_visibility();
 }
 
 // Windows keeps a per-process cursor display count (ShowCursor) and a current
 // cursor (SetCursor); NULL means "no cursor". Games that draw their own pointer
 // use those to hide the OS cursor, while others (Just Cause 2 uses SetCursor
 // but never ShowCursor) leave it on and rely on the real, moving OS cursor in
-// menus. Both signals are authoritative - relative mouse mode must not
-// override them.
+// menus. DirectInput DISCL_EXCLUSIVE mouse acquisition also hides the Windows
+// system cursor while acquired.
 bool cursor_is_visible(void) {
+    if (__atomic_load_n(&g_dinput_mouse_exclusive, __ATOMIC_ACQUIRE))
+        return false;
     return __atomic_load_n(&g_cursor_show, __ATOMIC_ACQUIRE) >= 0 &&
            __atomic_load_n(&g_cursor_handle, __ATOMIC_ACQUIRE) != 0;
 }

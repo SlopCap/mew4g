@@ -517,9 +517,18 @@ u32 MEW4GAPI CreateWindowExA(u32 exstyle, const char* cls, const char* title, u3
                               inst, param);
 }
 
+static u32 g_d3d12_failed_tid = 0;
+
+extern "C" void user32_note_d3d12_init_failed(void) {
+    __atomic_store_n(&g_d3d12_failed_tid, guest_thread_current_id(), __ATOMIC_RELEASE);
+}
+
 u32 MEW4GAPI CreateWindowExW(u32 exstyle, const u16* cls, const u16* title, u32 style,
                            i32 x, i32 y, i32 w, i32 h, u32 parent, u32 menu, u32 inst,
                            void* param) {
+    u32 tid = guest_thread_current_id();
+    __atomic_compare_exchange_n(&g_d3d12_failed_tid, &tid, 0, false,
+                                __ATOMIC_ACQ_REL, __ATOMIC_RELAXED);
     return create_window_impl(true, exstyle, cls, title, style, x, y, w, h, parent, menu,
                               inst, param);
 }
@@ -623,6 +632,15 @@ static void destroy_window_object(Window* w, u32 hwnd, bool notify) {
 
 BOOL MEW4GAPI DestroyWindow(u32 hwnd) {
     LOG_DEBUG("user32: DestroyWindow %08x", hwnd);
+    if (!hwnd) {
+        u32 tid = guest_thread_current_id();
+        if (tid && __atomic_compare_exchange_n(&g_d3d12_failed_tid, &tid, 0, false,
+                                               __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
+            // A D3D12-only init path failed before creating a window and is
+            // tearing down with DestroyWindow(NULL) + PeekMessage(WM_QUIT).
+            PostQuitMessage(0);
+        }
+    }
     Window* w = window_from_handle(hwnd);
     if (!w) {
         teb_set_last_error(ERROR_INVALID_HANDLE);

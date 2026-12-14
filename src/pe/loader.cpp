@@ -787,16 +787,25 @@ static Module* load_image(const char* path, u8* raw, usize raw_size, bool as_dll
             LOG_WARN("loader: section %u exceeds SizeOfImage; skipping", i);
             continue;
         }
-        // The file-backed portion includes alignment padding beyond VirtualSize.
-        // Some executables place code there, so retain it within the image and
-        // without overwriting a subsequent section.
+        // The file-backed portion includes FileAlignment padding beyond
+        // SizeOfRawData / VirtualSize. Windows maps file-backed sections in
+        // FileAlignment-rounded chunks, and some executables place code in
+        // that trailing slack (e.g. GTAIV.exe entry point).
         u32 available = pe.image_size - s->VirtualAddress;
         for (u32 j = 0; j < pe.section_count; j++) {
             u32 next = pe.sections[j].VirtualAddress;
             if (next > s->VirtualAddress && next - s->VirtualAddress < available)
                 available = next - s->VirtualAddress;
         }
+        u32 file_align = (pe.opt && pe.opt->FileAlignment >= 0x200 &&
+                          (pe.opt->FileAlignment & (pe.opt->FileAlignment - 1)) == 0)
+                             ? pe.opt->FileAlignment
+                             : 0x200u;
         u32 copy = s->SizeOfRawData;
+        if (copy > 0) {
+            u64 aligned = ((u64)copy + file_align - 1u) & ~(u64)(file_align - 1u);
+            copy = aligned > available ? available : (u32)aligned;
+        }
         if (copy > available)
             copy = available;
         if (s->PointerToRawData < raw_size) {

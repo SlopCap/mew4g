@@ -33,6 +33,7 @@ void user32_set_mouse_relative(bool relative);
 // Set once the guest creates the DirectInput mouse device; only then is SDL
 // mouse motion queued as DIDEVICEOBJECTDATA axis events.
 void user32_set_dinput_mouse(bool active);
+void user32_set_dinput_mouse_exclusive(bool exclusive);
 // Record that the guest created a DirectInput mouse. Device-relative input is
 // enabled only while the guest keeps the Windows cursor hidden; callers should
 // invoke this again on Acquire.

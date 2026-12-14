@@ -318,6 +318,7 @@ struct DIDeviceObject {
     i32 last_x;
     i32 last_y;
     u32 coop_hwnd;
+    u32 coop_flags;
     u32 buffer_size;
     u32 event_handle; // SetEventNotification handle (0 = notifications off)
     // Axis mode and range selected by the guest. Defaults are DirectInput's:
@@ -392,6 +393,20 @@ static void register_live_device(DIDeviceObject* dev) {
     mew4g_mutex_unlock(&g_live_devices_lock);
 }
 
+static void sync_dinput_mouse_exclusive(void) {
+    bool exclusive = false;
+    mew4g_mutex_lock(&g_live_devices_lock);
+    for (u32 i = 0; i < kMaxLiveDevices; i++) {
+        DIDeviceObject* d = g_live_devices[i];
+        if (d && d->kind == 2 && d->acquired && (d->coop_flags & 1u)) {
+            exclusive = true;
+            break;
+        }
+    }
+    mew4g_mutex_unlock(&g_live_devices_lock);
+    user32_set_dinput_mouse_exclusive(exclusive);
+}
+
 static void unregister_live_device(DIDeviceObject* dev) {
     bool was_mouse = dev->kind == 2;
     mew4g_mutex_lock(&g_live_devices_lock);
@@ -413,6 +428,8 @@ static void unregister_live_device(DIDeviceObject* dev) {
             user32_set_dinput_mouse(false);
     }
     mew4g_mutex_unlock(&g_live_devices_lock);
+    if (was_mouse)
+        sync_dinput_mouse_exclusive();
 }
 
 static u32 g_event_sequence = 1;
@@ -1377,6 +1394,8 @@ static i32 MEW4GAPI dev_Acquire(void* self) {
     LOG_DEBUG("dinput8: acquired device kind=%u", dev->kind);
     if (begin_relative)
         user32_begin_relative_mouse();
+    if (dev->kind == 2)
+        sync_dinput_mouse_exclusive();
     return DI_OK_;
 }
 
@@ -1396,6 +1415,8 @@ static i32 MEW4GAPI dev_Unacquire(void* self) {
     if (!was_acquired)
         return 1; // DI_NOEFFECT
     LOG_DEBUG("dinput8: unacquired device kind=%u", dev->kind);
+    if (dev->kind == 2)
+        sync_dinput_mouse_exclusive();
     return DI_OK_;
 }
 
@@ -2076,8 +2097,13 @@ static i32 MEW4GAPI dev_SetCooperativeLevel(void* self, u32 hwnd, u32 flags) {
     // DISCL_FOREGROUND (4) vs DISCL_BACKGROUND (8) are mutually exclusive.
     if ((flags & 3u) == 3u || (flags & 12u) == 12u)
         return DIERR_INVALIDPARAM_;
-    LOG_DEBUG("dinput8: SetCooperativeLevel kind=%u", dev->kind);
+    LOG_DEBUG("dinput8: SetCooperativeLevel kind=%u flags=0x%x", dev->kind, flags);
+    mew4g_mutex_lock(&g_live_devices_lock);
     dev->coop_hwnd = hwnd;
+    dev->coop_flags = flags;
+    mew4g_mutex_unlock(&g_live_devices_lock);
+    if (dev->kind == 2)
+        sync_dinput_mouse_exclusive();
     return DI_OK_;
 }
 

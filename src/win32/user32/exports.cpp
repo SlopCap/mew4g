@@ -421,6 +421,7 @@ static const ModuleExport g_user32_exports[] = {
     {"DefRawInputProc", 0, (void*)(uptr)&DefRawInputProc, nullptr},
     {"GetMessageTime", 0, (void*)(uptr)&GetMessageTime, nullptr},
     {"GetMessagePos", 0, (void*)(uptr)&GetMessagePos, nullptr},
+    {"GetMessageExtraInfo", 0, (void*)(uptr)&GetMessageExtraInfo, nullptr},
     {"ScreenToClient", 0, (void*)(uptr)&ScreenToClient, nullptr},
     {"ClientToScreen", 0, (void*)(uptr)&ClientToScreen, nullptr},
     {"IsWindow", 0, (void*)(uptr)&IsWindow, nullptr},
