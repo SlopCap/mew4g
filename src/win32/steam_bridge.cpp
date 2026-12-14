@@ -95,18 +95,21 @@ static int g_user_iface_version = 0;
 static int g_friends_iface_version = 0;
 static int g_userstats_iface_version = 0;
 static int g_utils_iface_version = 0;
+static int g_matchmaking_iface_version = 0;
 static void* (*p_HostSteamRemoteStorage)() = nullptr;
 static void* (*p_HostSteamClient)() = nullptr;
 static void* (*p_HostSteamUser)() = nullptr;
 static void* (*p_HostSteamFriends)() = nullptr;
 static void* (*p_HostSteamUserStats)() = nullptr;
 static void* (*p_HostSteamUtils)() = nullptr;
+static void* (*p_HostSteamMatchmaking)() = nullptr;
 static void* g_rs012_obj[2] = {};
 static void* g_client015_obj[2] = {};
 static void* g_user017_obj[2] = {};
 static void* g_friends014_obj[2] = {};
 static void* g_userstats011_obj[2] = {};
 static void* g_utils006_obj[2] = {};
+static void* g_matchmaking008_obj[2] = {};
 
 struct SteamHostGuard {
 #ifdef MEW4G_STATIC_MUSL
@@ -353,6 +356,7 @@ static void load_host() {
     LOAD(p_HostSteamFriends, "SteamFriends");
     LOAD(p_HostSteamUserStats, "SteamUserStats");
     LOAD(p_HostSteamUtils, "SteamUtils");
+    LOAD(p_HostSteamMatchmaking, "SteamMatchmaking");
 #undef LOAD
 
     // Detect legacy Steamworks interface versions from steam_interfaces.txt so
@@ -390,6 +394,9 @@ static void load_host() {
                 } else if (sscanf(line, "SteamUtils%d", &ver) == 1 && ver > 0) {
                     g_utils_iface_version = ver;
                     LOG_INFO("steam: detected SteamUtils%03d", ver);
+                } else if (sscanf(line, "SteamMatchMaking%d", &ver) == 1 && ver > 0) {
+                    g_matchmaking_iface_version = ver;
+                    LOG_INFO("steam: detected SteamMatchMaking%03d", ver);
                 }
             }
             fclose(f);
@@ -560,6 +567,19 @@ static void* g_vtable[] = {
     (void*)&call_slot<u64, 26, i32>,                                        // GetCachedUGCHandle
 };
 
+static void* g_vtable_002[] = {
+    (void*)&call_slot<bool, 0, const char*, const void*, i32>,              // FileWrite
+    (void*)&call_slot<i32, 1, const char*>,                                 // GetFileSize
+    (void*)&call_slot<i32, 2, const char*, void*, i32>,                     // FileRead
+    (void*)&call_slot<bool, 3, const char*>,                                // FileExists
+    (void*)&call_slot<i32, 4>,                                              // GetFileCount
+    (void*)&call_slot<const char*, 5, i32, i32*>,                           // GetFileNameAndSize
+    (void*)&call_slot<bool, 6, i32*, i32*>,                                 // GetQuota
+    (void*)&call_slot<bool, 7>,                                             // IsCloudEnabledForAccount
+    (void*)&call_slot<bool, 8>,                                             // IsCloudEnabledForApp
+    (void*)&call_slot<void, 9, bool>,                                       // SetCloudEnabledForApp
+};
+
 static void* g_vtable_004[] = {
     (void*)&call_slot<bool, 0, const char*, const void*, i32>,              // FileWrite
     (void*)&call_slot<i32, 1, const char*, void*, i32>,                     // FileRead
@@ -657,6 +677,30 @@ static void* g_client015_vtbl[] = {
     (void*)&call_slot<void*, 28, i32, i32, const char*>,                    // GetISteamMusic
     (void*)&call_slot<void*, 29, i32, i32, const char*>,                    // GetISteamMusicRemote
     (void*)&call_slot<void*, 30, i32, i32, const char*>,                    // GetISteamHTMLSurface
+};
+
+static void* g_user015_vtbl[] = {
+    (void*)&call_slot<i32, 0>,                                              // GetHSteamUser
+    (void*)&call_slot<bool, 1>,                                             // BLoggedOn
+    (void*)&call_slot_sret<2>,                                              // GetSteamID
+    (void*)&call_slot<i32, 3, void*, i32, u64, u32, u16, bool>,             // InitiateGameConnection
+    (void*)&call_slot<void, 4, u32, u16>,                                   // TerminateGameConnection
+    (void*)&call_slot<void, 5, u64, i32, const char*>,                      // TrackAppUsageEvent
+    (void*)&call_slot<bool, 6, char*, i32>,                                 // GetUserDataFolder
+    (void*)&call_slot<void, 7>,                                             // StartVoiceRecording
+    (void*)&call_slot<void, 8>,                                             // StopVoiceRecording
+    (void*)&call_slot<u32, 9, u32*, u32*>,                                  // GetAvailableVoice
+    (void*)&call_slot<u32, 10, bool, void*, u32, u32*, bool, void*, u32, u32*>, // GetVoice
+    (void*)&call_slot<u32, 11, const void*, u32, void*, u32, u32*>,         // DecompressVoice
+    (void*)&call_slot<u32, 12, void*, i32, u32*>,                           // GetAuthSessionTicket
+    (void*)&call_slot<u32, 13, const void*, i32, u64>,                      // BeginAuthSession
+    (void*)&call_slot<void, 14, u64>,                                       // EndAuthSession
+    (void*)&call_slot<void, 15, u32>,                                       // CancelAuthTicket
+    (void*)&call_slot<u32, 16, u64, u32>,                                   // UserHasLicenseForApp
+    (void*)&call_slot<bool, 17>,                                            // BIsBehindNAT
+    (void*)&call_slot<void, 18, u64, u32, u16>,                             // AdvertiseGame
+    (void*)&call_slot<u64, 19, void*, i32>,                                 // RequestEncryptedAppTicket
+    (void*)&call_slot<bool, 20, void*, i32, u32*>,                          // GetEncryptedAppTicket
 };
 
 static void* g_user017_vtbl[] = {
@@ -891,6 +935,45 @@ static void* g_utils006_vtbl[] = {
     (void*)&call_slot<bool, 24>,                                            // IsSteamRunningInVR
 };
 
+static void* g_matchmaking008_vtbl[] = {
+    (void*)&call_slot<i32, 0>,                                              // GetFavoriteGameCount
+    (void*)&call_slot<bool, 1, i32, u32*, u32*, u16*, u16*, u32*, u32*>,    // GetFavoriteGame
+    (void*)&call_slot<i32, 2, u32, u32, u16, u16, u32, u32>,                // AddFavoriteGame
+    (void*)&call_slot<bool, 3, u32, u32, u16, u16, u32>,                    // RemoveFavoriteGame
+    (void*)&call_slot<u64, 4>,                                              // RequestLobbyList
+    (void*)&call_slot<void, 5, const char*, const char*, i32>,              // AddRequestLobbyListStringFilter
+    (void*)&call_slot<void, 6, const char*, i32, i32>,                      // AddRequestLobbyListNumericalFilter
+    (void*)&call_slot<void, 7, const char*, i32>,                           // AddRequestLobbyListNearValueFilter
+    (void*)&call_slot<void, 8, i32>,                                        // AddRequestLobbyListFilterSlotsAvailable
+    (void*)&call_slot<void, 9, i32>,                                        // AddRequestLobbyListDistanceFilter
+    (void*)&call_slot<void, 10, i32>,                                       // AddRequestLobbyListResultCountFilter
+    (void*)&call_slot_sret<11, i32>,                                        // GetLobbyByIndex
+    (void*)&call_slot<u64, 12, i32, i32>,                                   // CreateLobby
+    (void*)&call_slot<u64, 13, u64>,                                        // JoinLobby
+    (void*)&call_slot<void, 14, u64>,                                       // LeaveLobby
+    (void*)&call_slot<bool, 15, u64, u64>,                                  // InviteUserToLobby
+    (void*)&call_slot<i32, 16, u64>,                                        // GetNumLobbyMembers
+    (void*)&call_slot_sret<17, u64, i32>,                                   // GetLobbyMemberByIndex
+    (void*)&call_slot<const char*, 18, u64, const char*>,                   // GetLobbyData
+    (void*)&call_slot<bool, 19, u64, const char*, const char*>,             // SetLobbyData
+    (void*)&call_slot<i32, 20, u64>,                                        // GetLobbyDataCount
+    (void*)&call_slot<bool, 21, u64, i32, char*, i32, char*, i32>,          // GetLobbyDataByIndex
+    (void*)&call_slot<bool, 22, u64, const char*>,                          // DeleteLobbyData
+    (void*)&call_slot<const char*, 23, u64, u64, const char*>,              // GetLobbyMemberData
+    (void*)&call_slot<void, 24, u64, const char*, const char*>,             // SetLobbyMemberData
+    (void*)&call_slot<bool, 25, u64, const void*, i32>,                     // SendLobbyChatMsg
+    (void*)&call_slot<i32, 26, u64, i32, u64*, void*, i32, i32*>,           // GetLobbyChatEntry
+    (void*)&call_slot<bool, 27, u64>,                                       // RequestLobbyData
+    (void*)&call_slot<void, 28, u64, u32, u16, u64>,                        // SetLobbyGameServer
+    (void*)&call_slot<bool, 29, u64, u32*, u16*, u64*>,                     // GetLobbyGameServer
+    (void*)&call_slot<bool, 30, u64, i32>,                                  // SetLobbyMemberLimit
+    (void*)&call_slot<i32, 31, u64>,                                        // GetLobbyMemberLimit
+    (void*)&call_slot<bool, 32, u64, i32>,                                  // SetLobbyType
+    (void*)&call_slot<bool, 33, u64, bool>,                                 // SetLobbyJoinable
+    (void*)&call_slot_sret<34, u64>,                                        // GetLobbyOwner
+    (void*)&call_slot<bool, 35, u64, u64>,                                  // SetLobbyOwner
+};
+
 } // namespace legacy_steam
 
 #define IFACE(name) steam_iface_get(iface_by_name(name))
@@ -1088,7 +1171,9 @@ STEAM_CALL void* SteamUser() {
             host_iface = p_HostSteamUser();
         }
         if (host_iface) {
-            g_user017_obj[0] = legacy_steam::g_user017_vtbl;
+            g_user017_obj[0] = (g_user_iface_version <= 15)
+                ? (void*)legacy_steam::g_user015_vtbl
+                : (void*)legacy_steam::g_user017_vtbl;
             g_user017_obj[1] = host_iface;
             return g_user017_obj;
         }
@@ -1114,7 +1199,22 @@ STEAM_CALL void* SteamFriends() {
     return IFACE("Friends");
 }
 STEAM_CALL void* SteamNetworking() { return IFACE("Networking"); }
-STEAM_CALL void* SteamMatchmaking() { return IFACE("Matchmaking"); }
+STEAM_CALL void* SteamMatchmaking() {
+    load_host();
+    if (g_host && g_matchmaking_iface_version > 0 && g_matchmaking_iface_version <= 8) {
+        void* host_iface = nullptr;
+        if (p_HostSteamMatchmaking) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamMatchmaking();
+        }
+        if (host_iface) {
+            g_matchmaking008_obj[0] = legacy_steam::g_matchmaking008_vtbl;
+            g_matchmaking008_obj[1] = host_iface;
+            return g_matchmaking008_obj;
+        }
+    }
+    return IFACE("Matchmaking");
+}
 STEAM_CALL void* SteamUtils() {
     load_host();
     if (g_host && g_utils_iface_version > 0 && g_utils_iface_version <= 6) {
@@ -1149,9 +1249,12 @@ STEAM_CALL void* SteamRemoteStorage() {
             host_iface = p_FindUserInterface(p_GetHSteamUser(), ver);
         }
         if (host_iface) {
-            g_rs012_obj[0] = (g_rs_iface_version <= 6)
-                ? (void*)rs012::g_vtable_004
-                : (void*)rs012::g_vtable;
+            if (g_rs_iface_version <= 2)
+                g_rs012_obj[0] = (void*)rs012::g_vtable_002;
+            else if (g_rs_iface_version <= 6)
+                g_rs012_obj[0] = (void*)rs012::g_vtable_004;
+            else
+                g_rs012_obj[0] = (void*)rs012::g_vtable;
             g_rs012_obj[1] = host_iface;
             return g_rs012_obj;
         }

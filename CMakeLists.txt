@@ -365,6 +365,7 @@ set(SOURCES
     src/win32/wintrust.cpp
     src/win32/imagehlp.cpp
     src/win32/rpcrt4.cpp
+    src/win32/mf.cpp
     src/win32/vfw.cpp
     src/win32/wmvcore.cpp
     src/win32/setupapi.cpp
