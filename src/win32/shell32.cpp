@@ -324,17 +324,16 @@ extern "C" {
 i32 MEW4GAPI SHGetFolderPathA(u32 hwnd, i32 csidl, u32 token, u32 flags, char* path) {
     (void)hwnd;
     (void)token;
+    (void)flags;
     if (!path)
         return E_INVALIDARG_;
     const char* folder = shell_folder(csidl);
     if (!folder)
         return E_INVALIDARG_;
-    bool create = ((u32)csidl & 0x8000u) || (flags & 0x8000u); // CSIDL_FLAG_CREATE
-    bool dont_verify = ((u32)csidl & 0x4000u) != 0;            // CSIDL_FLAG_DONT_VERIFY
-    if (create)
-        vfs_ensure_dir(folder);
-    else if (!dont_verify && GetFileAttributesA(folder) == 0xffffffffu)
-        return 1; // S_FALSE: the folder does not exist and was not created
+    // Standard Windows special folders (Program Files, AppData, Documents,
+    // etc.) always exist on a real install; materialize them lazily in the
+    // prefix so callers that omit CSIDL_FLAG_CREATE do not fail with S_FALSE.
+    vfs_ensure_dir(folder);
     shell_copy_ansi(folder, path, 260);
     return S_OK_;
 }
@@ -368,6 +367,7 @@ i32 MEW4GAPI SHGetFolderPathAndSubDirA(u32 hwnd, i32 csidl, u32 token, u32 flags
     const char* folder = shell_folder(csidl);
     if (!folder)
         return E_INVALIDARG_;
+    vfs_ensure_dir(folder);
     char tmp[512];
     if (subdir && subdir[0])
         snprintf(tmp, sizeof(tmp), "%s\\%s", folder, subdir);
