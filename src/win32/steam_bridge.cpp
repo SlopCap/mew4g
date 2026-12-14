@@ -560,6 +560,31 @@ static void* g_vtable[] = {
     (void*)&call_slot<u64, 26, i32>,                                        // GetCachedUGCHandle
 };
 
+static void* g_vtable_004[] = {
+    (void*)&call_slot<bool, 0, const char*, const void*, i32>,              // FileWrite
+    (void*)&call_slot<i32, 1, const char*, void*, i32>,                     // FileRead
+    (void*)&call_slot<bool, 2, const char*>,                                // FileForget
+    (void*)&call_slot<bool, 3, const char*>,                                // FileDelete
+    (void*)&call_slot<u64, 4, const char*>,                                 // FileShare
+    (void*)&call_slot<bool, 5, const char*, u32>,                           // SetSyncPlatforms
+    (void*)&call_slot<bool, 6, const char*>,                                // FileExists
+    (void*)&call_slot<bool, 7, const char*>,                                // FilePersisted
+    (void*)&call_slot<i32, 8, const char*>,                                 // GetFileSize
+    (void*)&call_slot<i64, 9, const char*>,                                 // GetFileTimestamp
+    (void*)&call_slot<u32, 10, const char*>,                                // GetSyncPlatforms
+    (void*)&call_slot<i32, 11>,                                             // GetFileCount
+    (void*)&call_slot<const char*, 12, i32, i32*>,                          // GetFileNameAndSize
+    (void*)&call_slot<bool, 13, i32*, i32*>,                                // GetQuota
+    (void*)&call_slot<bool, 14>,                                            // IsCloudEnabledForAccount
+    (void*)&call_slot<bool, 15>,                                            // IsCloudEnabledForApp
+    (void*)&call_slot<void, 16, bool>,                                      // SetCloudEnabledForApp
+    (void*)&call_slot<u64, 17, u64>,                                        // UGCDownload
+    (void*)&call_slot<bool, 18, u64, u32*, char**, i32*, u64*>,             // GetUGCDetails
+    (void*)&call_slot<i32, 19, u64, void*, i32>,                            // UGCRead
+    (void*)&call_slot<i32, 20>,                                             // GetCachedUGCCount
+    (void*)&call_slot<u64, 21, i32>,                                        // GetCachedUGCHandle
+};
+
 } // namespace rs012
 
 namespace legacy_steam {
@@ -708,6 +733,83 @@ static void* g_userstats011_vtbl[] = {
     (void*)&call_slot<bool, 39, const char*, i64*>,                         // MSVC[40] GetGlobalStat(int64*)  -> GCC[39]
     (void*)&call_slot<i32, 42, const char*, double*, u32>,                  // MSVC[41] GetGlobalStatHistory(double*) -> GCC[42]
     (void*)&call_slot<i32, 41, const char*, i64*, u32>,                     // MSVC[42] GetGlobalStatHistory(int64*)  -> GCC[41]
+};
+
+static void* g_userstats009_vtbl[] = {
+    (void*)&call_slot<bool, 0>,                                             // RequestCurrentStats
+    (void*)&call_slot<bool, 2, const char*, float*>,                        // MSVC[1] GetStat(float*) -> GCC[2]
+    (void*)&call_slot<bool, 1, const char*, i32*>,                          // MSVC[2] GetStat(int32*) -> GCC[1]
+    (void*)&call_slot<bool, 4, const char*, float>,                         // MSVC[3] SetStat(float)  -> GCC[4]
+    (void*)&call_slot<bool, 3, const char*, i32>,                           // MSVC[4] SetStat(int32)  -> GCC[3]
+    (void*)&call_slot<bool, 5, const char*, float, double>,                 // UpdateAvgRateStat
+    (void*)&call_slot<bool, 6, const char*, bool*>,                         // GetAchievement
+    (void*)&call_slot<bool, 7, const char*>,                                // SetAchievement
+    (void*)&call_slot<bool, 8, const char*>,                                // ClearAchievement
+    (void*)&call_slot<bool, 9, const char*, bool*, u32*>,                   // GetAchievementAndUnlockTime
+    (void*)&call_slot<bool, 10>,                                            // StoreStats
+    (void*)&call_slot<i32, 11, const char*>,                                // GetAchievementIcon
+    (void*)&call_slot<const char*, 12, const char*, const char*>,           // GetAchievementDisplayAttribute
+    (void*)&call_slot<bool, 13, const char*, u32, u32>,                     // IndicateAchievementProgress
+    (void*)&call_slot<u64, 14, u64>,                                        // RequestUserStats
+    (void*)&call_slot<bool, 16, u64, const char*, float*>,                  // MSVC[15] GetUserStat(float*) -> GCC[16]
+    (void*)&call_slot<bool, 15, u64, const char*, i32*>,                    // MSVC[16] GetUserStat(int32*) -> GCC[15]
+    (void*)&call_slot<bool, 17, u64, const char*, bool*>,                   // GetUserAchievement
+    (void*)&call_slot<bool, 18, u64, const char*, bool*, u32*>,             // GetUserAchievementAndUnlockTime
+    (void*)&call_slot<bool, 19, bool>,                                      // ResetAllStats
+    (void*)&call_slot<u64, 20, const char*, i32, i32>,                      // FindOrCreateLeaderboard
+    (void*)&call_slot<u64, 21, const char*>,                                // FindLeaderboard
+    (void*)&call_slot<const char*, 22, u64>,                                // GetLeaderboardName
+    (void*)&call_slot<i32, 23, u64>,                                        // GetLeaderboardEntryCount
+    (void*)&call_slot<i32, 24, u64>,                                        // GetLeaderboardSortMethod
+    (void*)&call_slot<i32, 25, u64>,                                        // GetLeaderboardDisplayType
+    (void*)&call_slot<u64, 26, u64, i32, i32, i32>,                         // DownloadLeaderboardEntries
+    (void*)&call_slot<bool, 27, u64, i32, void*, i32*, i32>,                // GetDownloadedLeaderboardEntry
+    (void*)&call_slot<u64, 28, u64, i32, i32, const i32*, i32>,             // UploadLeaderboardScore
+    (void*)&call_slot<u64, 29, u64, u64>,                                   // AttachLeaderboardUGC
+    (void*)&call_slot<u64, 30>,                                             // GetNumberOfCurrentPlayers
+};
+
+static void* g_friends009_vtbl[] = {
+    (void*)&call_slot<const char*, 0>,                                      // GetPersonaName
+    (void*)&call_slot<void, 1, const char*>,                                // SetPersonaName
+    (void*)&call_slot<i32, 2>,                                              // GetPersonaState
+    (void*)&call_slot<i32, 3, i32>,                                         // GetFriendCount
+    (void*)&call_slot_sret<4, i32, i32>,                                    // GetFriendByIndex
+    (void*)&call_slot<i32, 5, u64>,                                         // GetFriendRelationship
+    (void*)&call_slot<i32, 6, u64>,                                         // GetFriendPersonaState
+    (void*)&call_slot<const char*, 7, u64>,                                 // GetFriendPersonaName
+    (void*)&call_slot<bool, 8, u64, void*>,                                 // GetFriendGamePlayed
+    (void*)&call_slot<const char*, 9, u64, i32>,                            // GetFriendPersonaNameHistory
+    (void*)&call_slot<bool, 10, u64, i32>,                                  // HasFriend
+    (void*)&call_slot<i32, 11>,                                             // GetClanCount
+    (void*)&call_slot_sret<12, i32>,                                        // GetClanByIndex
+    (void*)&call_slot<const char*, 13, u64>,                                // GetClanName
+    (void*)&call_slot<const char*, 14, u64>,                                // GetClanTag
+    (void*)&call_slot<i32, 15, u64>,                                        // GetFriendCountFromSource
+    (void*)&call_slot_sret<16, u64, i32>,                                   // GetFriendFromSourceByIndex
+    (void*)&call_slot<bool, 17, u64, u64>,                                  // IsUserInSource
+    (void*)&call_slot<void, 18, u64, bool>,                                 // SetInGameVoiceSpeaking
+    (void*)&call_slot<void, 19, const char*>,                               // ActivateGameOverlay
+    (void*)&call_slot<void, 20, const char*, u64>,                          // ActivateGameOverlayToUser
+    (void*)&call_slot<void, 21, const char*>,                               // ActivateGameOverlayToWebPage
+    (void*)&call_slot<void, 22, u32>,                                       // ActivateGameOverlayToStore
+    (void*)&call_slot<void, 23, u64>,                                       // SetPlayedWith
+    (void*)&call_slot<void, 24, u64>,                                       // ActivateGameOverlayInviteDialog
+    (void*)&call_slot<i32, 25, u64>,                                        // GetSmallFriendAvatar
+    (void*)&call_slot<i32, 26, u64>,                                        // GetMediumFriendAvatar
+    (void*)&call_slot<i32, 27, u64>,                                        // GetLargeFriendAvatar
+    (void*)&call_slot<bool, 28, u64, bool>,                                 // RequestUserInformation
+    (void*)&call_slot<u64, 29, u64>,                                        // RequestClanOfficerList
+    (void*)&call_slot_sret<30, u64>,                                        // GetClanOwner
+    (void*)&call_slot<i32, 31, u64>,                                        // GetClanOfficerCount
+    (void*)&call_slot_sret<32, u64, i32>,                                   // GetClanOfficerByIndex
+    (void*)&call_slot<u32, 33>,                                             // GetUserRestrictions
+    (void*)&call_slot<bool, 34, const char*, const char*>,                  // SetRichPresence
+    (void*)&call_slot<void, 35>,                                            // ClearRichPresence
+    (void*)&call_slot<const char*, 36, u64, const char*>,                   // GetFriendRichPresence
+    (void*)&call_slot<i32, 37, u64>,                                        // GetFriendRichPresenceKeyCount
+    (void*)&call_slot<const char*, 38, u64, i32>,                           // GetFriendRichPresenceKeyByIndex
+    (void*)&call_slot<bool, 39, u64, const char*>,                          // InviteUserToGame
 };
 
 static void* g_friends014_vtbl[] = {
@@ -1002,7 +1104,9 @@ STEAM_CALL void* SteamFriends() {
             host_iface = p_HostSteamFriends();
         }
         if (host_iface) {
-            g_friends014_obj[0] = legacy_steam::g_friends014_vtbl;
+            g_friends014_obj[0] = (g_friends_iface_version <= 9)
+                ? (void*)legacy_steam::g_friends009_vtbl
+                : (void*)legacy_steam::g_friends014_vtbl;
             g_friends014_obj[1] = host_iface;
             return g_friends014_obj;
         }
@@ -1045,7 +1149,9 @@ STEAM_CALL void* SteamRemoteStorage() {
             host_iface = p_FindUserInterface(p_GetHSteamUser(), ver);
         }
         if (host_iface) {
-            g_rs012_obj[0] = rs012::g_vtable;
+            g_rs012_obj[0] = (g_rs_iface_version <= 6)
+                ? (void*)rs012::g_vtable_004
+                : (void*)rs012::g_vtable;
             g_rs012_obj[1] = host_iface;
             return g_rs012_obj;
         }
@@ -1069,7 +1175,9 @@ STEAM_CALL void* SteamUserStats() {
             host_iface = p_HostSteamUserStats();
         }
         if (host_iface) {
-            g_userstats011_obj[0] = legacy_steam::g_userstats011_vtbl;
+            g_userstats011_obj[0] = (g_userstats_iface_version <= 10)
+                ? (void*)legacy_steam::g_userstats009_vtbl
+                : (void*)legacy_steam::g_userstats011_vtbl;
             g_userstats011_obj[1] = host_iface;
             return g_userstats011_obj;
         }
