@@ -171,7 +171,6 @@ extern "C" {
     int MEW4GAPI D3D10StateBlockMaskDifference(void*, void*, void*);
     int MEW4GAPI D3D10StateBlockMaskIntersect(void*, void*, void*);
     int MEW4GAPI D3D10StateBlockMaskUnion(void*, void*, void*);
-    int MEW4GAPI D3DX10UnsetAllDeviceObjects(void*);
 }
 
 static ModuleExport g_d3d10_exports[] = {
@@ -204,19 +203,6 @@ static ModuleExport g_d3d10_exports[] = {
     {"D3D10StateBlockMaskDifference", 0, (void*)&D3D10StateBlockMaskDifference, nullptr},
     {"D3D10StateBlockMaskIntersect", 0, (void*)&D3D10StateBlockMaskIntersect, nullptr},
     {"D3D10StateBlockMaskUnion", 0, (void*)&D3D10StateBlockMaskUnion, nullptr},
-};
-
-extern "C" int MEW4GAPI D3DX10UnsetAllDeviceObjects(void* device) {
-    if (!device) return (int)0x80070057u; // E_INVALIDARG
-    // ID3D10Device::ClearState releases all pipeline bindings.
-    void** vtable = *(void***)device;
-    typedef void (MEW4GAPI *ClearStateFn)(void*);
-    ((ClearStateFn)vtable[69])(device);
-    return 0; // S_OK
-}
-
-static ModuleExport g_d3dx10_exports[] = {
-    {"D3DX10UnsetAllDeviceObjects", 0, (void*)&D3DX10UnsetAllDeviceObjects, nullptr},
 };
 #endif // MEW4G_DXVK_D3D11
 
@@ -371,8 +357,6 @@ void d3d_init(void) {
                             (u32)ARRAY_SIZE(g_d3d10_exports), 0, nullptr);
     module_register_builtin("d3d10_1.dll", g_d3d10_exports,
                             (u32)ARRAY_SIZE(g_d3d10_exports), 0, nullptr);
-    module_register_builtin("d3dx10_36.dll", g_d3dx10_exports,
-                            (u32)ARRAY_SIZE(g_d3dx10_exports), 0, nullptr);
 #endif
 #ifdef MEW4G_DXVK_D3D9
     Module* d3d9 = module_register_builtin("d3d9.dll", g_d3d9_exports,

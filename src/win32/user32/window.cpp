@@ -858,25 +858,97 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
     // Track the minimized state separately: WM_SIZE(SIZE_MINIMIZED) and
     // IsIconic are observable even though the surface stays mapped here.
     bool send_minimized = false;
+    bool send_size = false;
+    u32 size_type = 0;
+    i32 size_w = 0, size_h = 0;
+    bool enter_zoom_fs = false;
+    bool leave_zoom_fs = false;
+    bool resize_sdl = false;
     bool is_iconic = false;
+    i32 screen_w = 0, screen_h = 0;
+    if (cmd == SW_SHOWMAXIMIZED) {
+        screen_w = ui_bridge_display_width();
+        screen_h = ui_bridge_display_height();
+    }
     mew4g_mutex_lock(&g_window_lock);
     if (cmd == SW_MINIMIZE || cmd == SW_SHOWMINIMIZED || cmd == SW_SHOWMINNOACTIVE ||
         cmd == SW_FORCEMINIMIZE) {
         if (!w->iconic) {
             w->iconic = true;
             w->zoomed = false;
-            w->style |= 0x20000000u; // WS_MINIMIZE
+            w->style |= 0x20000000u;  // WS_MINIMIZE
+            w->style &= ~0x01000000u; // WS_MAXIMIZE
             send_minimized = true;
         }
     } else if (cmd == SW_SHOWMAXIMIZED) {
+        bool was_zoomed = w->zoomed;
         w->iconic = false;
         w->zoomed = true;
         w->style &= ~0x20000000u; // WS_MINIMIZE
+        w->style |= 0x01000000u;  // WS_MAXIMIZE
+        if (w->sdl && !w->parent && !w->software && screen_w > 0 && screen_h > 0) {
+            if (!was_zoomed) {
+                w->restore_x = w->x;
+                w->restore_y = w->y;
+                w->restore_w = w->w;
+                w->restore_h = w->h;
+            }
+            bool borderless = (w->style & WS_POPUP_) &&
+                              !(w->style & (WS_CAPTION_ | WS_THICKFRAME_));
+            i32 prev_w = w->w, prev_h = w->h;
+            if (borderless) {
+                // Maximizing a borderless WS_POPUP window covers the full
+                // monitor (borderless fullscreen) via SDL desktop fullscreen.
+                w->x = 0;
+                w->y = 0;
+                w->w = screen_w;
+                w->h = screen_h;
+                w->guest_fullscreen = true;
+                w->zoomed_fullscreen = true;
+                enter_zoom_fs = true;
+            } else if (!g_display_mode.active && !w->fullscreen_sized && !w->guest_fullscreen) {
+                RECT frame = window_frame(w);
+                w->x = 0;
+                w->y = 0;
+                w->w = client_extent(screen_w, frame.left, frame.right);
+                w->h = client_extent(screen_h, frame.top, frame.bottom);
+                resize_sdl = true;
+            }
+            if (!was_zoomed || w->w != prev_w || w->h != prev_h) {
+                send_size = true;
+                size_type = 2; // SIZE_MAXIMIZED
+                size_w = w->w;
+                size_h = w->h;
+            }
+        }
     } else if (cmd != SW_HIDE) {
         w->iconic = false;
         w->style &= ~0x20000000u; // WS_MINIMIZE
-        if (cmd == SW_SHOWNORMAL || cmd == SW_RESTORE || cmd == 10 /* SW_SHOWDEFAULT */)
-            w->zoomed = false;
+        if (cmd == SW_SHOWNORMAL || cmd == SW_RESTORE || cmd == 10 /* SW_SHOWDEFAULT */) {
+            if (w->zoomed) {
+                w->zoomed = false;
+                w->style &= ~0x01000000u; // WS_MAXIMIZE
+                if (w->restore_w > 0 && w->restore_h > 0) {
+                    w->x = w->restore_x;
+                    w->y = w->restore_y;
+                    w->w = w->restore_w;
+                    w->h = w->restore_h;
+                }
+                if (w->zoomed_fullscreen) {
+                    w->zoomed_fullscreen = false;
+                    w->guest_fullscreen = false;
+                    if (!g_display_mode.active && !w->fullscreen_sized)
+                        leave_zoom_fs = true;
+                } else if (w->sdl && !w->parent && !w->software &&
+                           !g_display_mode.active && !w->fullscreen_sized && !w->guest_fullscreen) {
+                    resize_sdl = true;
+                }
+                send_size = true;
+                size_type = 0; // SIZE_RESTORED
+                size_w = w->w;
+                size_h = w->h;
+            }
+        }
     }
     w->visible = visible;
     if (visible) {
@@ -889,10 +961,26 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
         w->style &= ~WS_VISIBLE;
     }
     bool is_software = w->software;
+    u32 cur_style = w->style;
+    i32 cur_w = w->w, cur_h = w->h;
     is_iconic = w->iconic;
     mew4g_mutex_unlock(&g_window_lock);
+    if (enter_zoom_fs) {
+        ui_bridge_set_window_fullscreen(w->sdl, true, cur_w, cur_h, 0);
+    } else if (leave_zoom_fs) {
+        ui_bridge_set_window_fullscreen(w->sdl, false, 0, 0, 0);
+        window_sync_border(w->sdl, cur_style);
+        ui_bridge_set_window_size(w->sdl, cur_w, cur_h);
+    } else if (resize_sdl) {
+        ui_bridge_set_window_size(w->sdl, cur_w, cur_h);
+    }
     if (send_minimized)
         SendMessageA(hwnd, WM_SIZE, 1 /* SIZE_MINIMIZED */, 0);
+    else if (send_size) {
+        purge_queued_messages(hwnd, WM_SIZE);
+        SendMessageA(hwnd, WM_SIZE, size_type,
+                     (u32)(((u32)size_h << 16) | ((u32)size_w & 0xffff)));
+    }
     ui_bridge_show_window(w->sdl, visible);
     if (visible && !was_visible && is_software)
         post_message(hwnd, WM_PAINT, 0, 0);

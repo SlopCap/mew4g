@@ -96,6 +96,8 @@ struct Window {
     bool has_update;
     RECT update;
     bool zoomed;
+    bool zoomed_fullscreen;
+    i32 restore_x, restore_y, restore_w, restore_h;
     i32 scroll_pos[2];
     i32 scroll_min[2];
     i32 scroll_max[2];

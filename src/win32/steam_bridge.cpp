@@ -94,16 +94,19 @@ static int g_client_iface_version = 0;
 static int g_user_iface_version = 0;
 static int g_friends_iface_version = 0;
 static int g_userstats_iface_version = 0;
+static int g_utils_iface_version = 0;
 static void* (*p_HostSteamRemoteStorage)() = nullptr;
 static void* (*p_HostSteamClient)() = nullptr;
 static void* (*p_HostSteamUser)() = nullptr;
 static void* (*p_HostSteamFriends)() = nullptr;
 static void* (*p_HostSteamUserStats)() = nullptr;
+static void* (*p_HostSteamUtils)() = nullptr;
 static void* g_rs012_obj[2] = {};
 static void* g_client015_obj[2] = {};
 static void* g_user017_obj[2] = {};
 static void* g_friends014_obj[2] = {};
 static void* g_userstats011_obj[2] = {};
+static void* g_utils006_obj[2] = {};
 
 struct SteamHostGuard {
 #ifdef MEW4G_STATIC_MUSL
@@ -349,6 +352,7 @@ static void load_host() {
     LOAD(p_HostSteamUser, "SteamUser");
     LOAD(p_HostSteamFriends, "SteamFriends");
     LOAD(p_HostSteamUserStats, "SteamUserStats");
+    LOAD(p_HostSteamUtils, "SteamUtils");
 #undef LOAD
 
     // Detect legacy Steamworks interface versions from steam_interfaces.txt so
@@ -383,6 +387,9 @@ static void load_host() {
                 } else if (sscanf(line, "STEAMUSERSTATS_INTERFACE_VERSION%d", &ver) == 1 && ver > 0) {
                     g_userstats_iface_version = ver;
                     LOG_INFO("steam: detected STEAMUSERSTATS_INTERFACE_VERSION%03d", ver);
+                } else if (sscanf(line, "SteamUtils%d", &ver) == 1 && ver > 0) {
+                    g_utils_iface_version = ver;
+                    LOG_INFO("steam: detected SteamUtils%03d", ver);
                 }
             }
             fclose(f);
@@ -754,6 +761,34 @@ static void* g_friends014_vtbl[] = {
     (void*)&call_slot<u32, 47, u64>,                                        // GetFriendCoplayGame
 };
 
+static void* g_utils006_vtbl[] = {
+    (void*)&call_slot<u32, 0>,                                              // GetSecondsSinceAppActive
+    (void*)&call_slot<u32, 1>,                                              // GetSecondsSinceComputerActive
+    (void*)&call_slot<u32, 2>,                                              // GetConnectedUniverse
+    (void*)&call_slot<u32, 3>,                                              // GetServerRealTime
+    (void*)&call_slot<const char*, 4>,                                      // GetIPCountry
+    (void*)&call_slot<bool, 5, i32, u32*, u32*>,                            // GetImageSize
+    (void*)&call_slot<bool, 6, i32, u8*, i32>,                              // GetImageRGBA
+    (void*)&call_slot<bool, 7, u32*, u16*>,                                 // GetCSERIPPort
+    (void*)&call_slot<u8, 8>,                                               // GetCurrentBatteryPower
+    (void*)&call_slot<u32, 9>,                                              // GetAppID
+    (void*)&call_slot<void, 10, i32>,                                       // SetOverlayNotificationPosition
+    (void*)&call_slot<bool, 11, u64, bool*>,                                // IsAPICallCompleted
+    (void*)&call_slot<i32, 12, u64>,                                        // GetAPICallFailureReason
+    (void*)&call_slot<bool, 13, u64, void*, i32, i32, bool*>,               // GetAPICallResult
+    (void*)&call_slot<void, 14>,                                            // RunFrame
+    (void*)&call_slot<u32, 15>,                                             // GetIPCCallCount
+    (void*)&client_set_warning_hook_noop,                                   // SetWarningMessageHook
+    (void*)&call_slot<bool, 17>,                                            // IsOverlayEnabled
+    (void*)&call_slot<bool, 18>,                                            // BOverlayNeedsPresent
+    (void*)&call_slot<u64, 19, const char*>,                                // CheckFileSignature
+    (void*)&call_slot<bool, 20, i32, i32, const char*, u32>,                // ShowGamepadTextInput
+    (void*)&call_slot<u32, 21>,                                             // GetEnteredGamepadTextLength
+    (void*)&call_slot<bool, 22, char*, u32>,                                // GetEnteredGamepadTextInput
+    (void*)&call_slot<const char*, 23>,                                     // GetSteamUILanguage
+    (void*)&call_slot<bool, 24>,                                            // IsSteamRunningInVR
+};
+
 } // namespace legacy_steam
 
 #define IFACE(name) steam_iface_get(iface_by_name(name))
@@ -976,7 +1011,22 @@ STEAM_CALL void* SteamFriends() {
 }
 STEAM_CALL void* SteamNetworking() { return IFACE("Networking"); }
 STEAM_CALL void* SteamMatchmaking() { return IFACE("Matchmaking"); }
-STEAM_CALL void* SteamUtils() { return IFACE("Utils"); }
+STEAM_CALL void* SteamUtils() {
+    load_host();
+    if (g_host && g_utils_iface_version > 0 && g_utils_iface_version <= 6) {
+        void* host_iface = nullptr;
+        if (p_HostSteamUtils) {
+            SteamHostGuard guard;
+            host_iface = p_HostSteamUtils();
+        }
+        if (host_iface) {
+            g_utils006_obj[0] = legacy_steam::g_utils006_vtbl;
+            g_utils006_obj[1] = host_iface;
+            return g_utils006_obj;
+        }
+    }
+    return IFACE("Utils");
+}
 STEAM_CALL void* SteamScreenshots() { return IFACE("Screenshots"); }
 STEAM_CALL void* SteamHTTP() { return IFACE("HTTP"); }
 STEAM_CALL void* SteamRemoteStorage() {
