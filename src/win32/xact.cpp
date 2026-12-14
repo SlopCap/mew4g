@@ -18,6 +18,7 @@ i32 xact_create(const GUID* clsid, const GUID* iid, void** out) {
 
 #else // !MEW4G_NO_FAUDIO
 
+#include "bridge/host_thread.h"
 #include "core/fp_state.h"
 #include "core/log.h"
 #include "core/sync.h"
@@ -25,6 +26,7 @@ i32 xact_create(const GUID* clsid, const GUID* iid, void** out) {
 
 #include <FACT.h>
 
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -37,6 +39,7 @@ extern "C" BOOL MEW4GAPI GetOverlappedResult(u32 handle, void* overlapped,
                                              u32* transferred, BOOL wait);
 
 constexpr i32 S_OK_ = 0;
+constexpr i32 E_NOTIMPL_ = (i32)0x80004001u;
 constexpr i32 E_NOINTERFACE_ = (i32)0x80004002u;
 constexpr i32 E_POINTER_ = (i32)0x80004003u;
 constexpr i32 E_OUTOFMEMORY_ = (i32)0x8007000Eu;
@@ -207,6 +210,23 @@ static void* fact_realloc(void* ptr, size_t size) {
     return realloc(ptr, size ? size : 1);
 }
 
+// Attach FAudio/FACT host threads (FACT_INTERNAL_APIThread and SDL's audio
+// mixing thread) to the runtime for the duration of callbacks so %fs TEB,
+// SEH, TLS, and Win32 ReadFile/GetOverlappedResult work safely.
+struct HostCallbackScope {
+    bool attached = false;
+    HostCallbackScope() {
+        if (!mew4g_host_thread_attached()) {
+            mew4g_host_thread_enter();
+            attached = true;
+        }
+    }
+    ~HostCallbackScope() {
+        if (attached)
+            mew4g_host_thread_leave();
+    }
+};
+
 struct XactEngineObj;
 
 struct XactSoundBankObj {
@@ -227,6 +247,7 @@ struct XactWaveObj {
     void** vtbl;
     FACTWave* wave;
     XactEngineObj* owner;
+    XactWaveBankObj* bank;
     XactWaveObj* next;
 };
 
@@ -234,6 +255,7 @@ struct XactCueObj {
     void** vtbl;
     FACTCue* cue;
     XactEngineObj* owner;
+    XactSoundBankObj* bank;
     XactCueObj* next;
 };
 
@@ -241,6 +263,7 @@ struct XactEngineObj {
     void** vtbl;
     FACTAudioEngine* engine;
     u32 refs;
+    bool is_v30;
     XactNotificationFn guest_notify;
     XactReadFileFn guest_read_file;
     XactGetOverlappedFn guest_get_overlapped;
@@ -248,9 +271,11 @@ struct XactEngineObj {
     XactWaveBankObj* wave_banks;
     XactWaveObj* waves;
     XactCueObj* cues;
+    XactEngineObj* next_engine;
 };
 
 static mew4g_mutex_t g_xact_lock = MEW4G_MUTEX_INITIALIZER;
+static XactEngineObj* g_engines = nullptr;
 static XactEngineObj* g_active_engine = nullptr;
 
 // Helper templates for tracking wrapper <-> FACT object associations.
@@ -260,6 +285,14 @@ static Wrapper* list_find(Wrapper* head, FactPtr* fact, FactPtr* Wrapper::*membe
         if (p->*member == fact)
             return p;
     return nullptr;
+}
+
+template <typename Wrapper>
+static bool list_contains(Wrapper* head, const void* node) {
+    for (Wrapper* p = head; p; p = p->next)
+        if (p == node)
+            return true;
+    return false;
 }
 
 template <typename Wrapper>
@@ -273,14 +306,48 @@ static void list_remove(Wrapper** head, Wrapper* node) {
     }
 }
 
+template <typename Wrapper>
+static void free_list(Wrapper* head) {
+    while (head) {
+        Wrapper* n = head->next;
+        free(head);
+        head = n;
+    }
+}
+
+static void free_engine_children(XactEngineObj* obj) {
+    XactCueObj* cues = nullptr;
+    XactWaveObj* waves = nullptr;
+    XactSoundBankObj* sound_banks = nullptr;
+    XactWaveBankObj* wave_banks = nullptr;
+
+    mew4g_mutex_lock(&g_xact_lock);
+    cues = obj->cues;
+    obj->cues = nullptr;
+    waves = obj->waves;
+    obj->waves = nullptr;
+    sound_banks = obj->sound_banks;
+    obj->sound_banks = nullptr;
+    wave_banks = obj->wave_banks;
+    obj->wave_banks = nullptr;
+    mew4g_mutex_unlock(&g_xact_lock);
+
+    free_list(cues);
+    free_list(waves);
+    free_list(sound_banks);
+    free_list(wave_banks);
+}
+
 static int32_t xact_read_file_trampoline(void* hFile, void* buffer,
                                          uint32_t nNumberOfBytesToRead,
                                          uint32_t* lpNumberOfBytesRead,
                                          FACTOverlapped* lpOverlapped) {
+    HostCallbackScope scope;
     XactReadFileFn cb = nullptr;
     mew4g_mutex_lock(&g_xact_lock);
-    if (g_active_engine)
-        cb = g_active_engine->guest_read_file;
+    XactEngineObj* eng = g_active_engine ? g_active_engine : g_engines;
+    if (eng)
+        cb = eng->guest_read_file;
     mew4g_mutex_unlock(&g_xact_lock);
 
     if (cb) {
@@ -296,10 +363,12 @@ static int32_t xact_get_overlapped_trampoline(void* hFile,
                                               FACTOverlapped* lpOverlapped,
                                               uint32_t* lpNumberOfBytesTransferred,
                                               int32_t bWait) {
+    HostCallbackScope scope;
     XactGetOverlappedFn cb = nullptr;
     mew4g_mutex_lock(&g_xact_lock);
-    if (g_active_engine)
-        cb = g_active_engine->guest_get_overlapped;
+    XactEngineObj* eng = g_active_engine ? g_active_engine : g_engines;
+    if (eng)
+        cb = eng->guest_get_overlapped;
     mew4g_mutex_unlock(&g_xact_lock);
 
     if (cb) {
@@ -310,14 +379,76 @@ static int32_t xact_get_overlapped_trampoline(void* hFile,
                                lpNumberOfBytesTransferred, bWait);
 }
 
+// Find the engine owning any FACT object referenced in a notification (must be
+// called with g_xact_lock held).
+static XactEngineObj* find_engine_for_notification(const FACTNotification* n) {
+    auto match_engine = [&](FACTSoundBank* sb, FACTWaveBank* wb, FACTCue* cue,
+                            FACTWave* wave) -> XactEngineObj* {
+        for (XactEngineObj* e = g_engines; e; e = e->next_engine) {
+            if ((sb && list_find(e->sound_banks, sb, &XactSoundBankObj::sb)) ||
+                (wb && list_find(e->wave_banks, wb, &XactWaveBankObj::wb)) ||
+                (cue && list_find(e->cues, cue, &XactCueObj::cue)) ||
+                (wave && list_find(e->waves, wave, &XactWaveObj::wave)))
+                return e;
+        }
+        return nullptr;
+    };
+
+    XactEngineObj* eng = nullptr;
+    switch (n->type) {
+    case FACTNOTIFICATIONTYPE_CUEPREPARED:
+    case FACTNOTIFICATIONTYPE_CUEPLAY:
+    case FACTNOTIFICATIONTYPE_CUESTOP:
+    case FACTNOTIFICATIONTYPE_CUEDESTROYED:
+        eng = match_engine(n->cue.pSoundBank, nullptr, n->cue.pCue, nullptr);
+        break;
+    case FACTNOTIFICATIONTYPE_MARKER:
+        eng = match_engine(n->marker.pSoundBank, nullptr, n->marker.pCue, nullptr);
+        break;
+    case FACTNOTIFICATIONTYPE_SOUNDBANKDESTROYED:
+        eng = match_engine(n->soundBank.pSoundBank, nullptr, nullptr, nullptr);
+        break;
+    case FACTNOTIFICATIONTYPE_WAVEBANKDESTROYED:
+    case FACTNOTIFICATIONTYPE_WAVEBANKPREPARED:
+    case FACTNOTIFICATIONTYPE_WAVEBANKSTREAMING_INVALIDCONTENT:
+        eng = match_engine(nullptr, n->waveBank.pWaveBank, nullptr, nullptr);
+        break;
+    case FACTNOTIFICATIONTYPE_LOCALVARIABLECHANGED:
+    case FACTNOTIFICATIONTYPE_GLOBALVARIABLECHANGED:
+        eng = match_engine(n->variable.pSoundBank, nullptr, n->variable.pCue, nullptr);
+        break;
+    case FACTNOTIFICATIONTYPE_WAVEPREPARED:
+    case FACTNOTIFICATIONTYPE_WAVEPLAY:
+    case FACTNOTIFICATIONTYPE_WAVESTOP:
+    case FACTNOTIFICATIONTYPE_WAVELOOPED:
+    case FACTNOTIFICATIONTYPE_WAVEDESTROYED:
+        eng = match_engine(n->wave.pSoundBank, n->wave.pWaveBank, n->wave.pCue,
+                           n->wave.pWave);
+        break;
+    default:
+        break;
+    }
+
+    if (eng)
+        return eng;
+    if (g_active_engine && g_active_engine->guest_notify)
+        return g_active_engine;
+    for (XactEngineObj* e = g_engines; e; e = e->next_engine) {
+        if (e->guest_notify)
+            return e;
+    }
+    return g_active_engine;
+}
+
 static void xact_notification_trampoline(const FACTNotification* src) {
     if (!src)
         return;
+    HostCallbackScope scope;
     XactNotificationFn cb = nullptr;
     FACTNotification translated = *src;
 
     mew4g_mutex_lock(&g_xact_lock);
-    XactEngineObj* eng = g_active_engine;
+    XactEngineObj* eng = find_engine_for_notification(src);
     if (eng) {
         cb = eng->guest_notify;
         auto map_sb = [&](FACTSoundBank* p) -> FACTSoundBank* {
@@ -408,8 +539,8 @@ static void copy_cue_props(XactCueProperties* dst, const FACTCueProperties* src)
 // Forward declarations for wrapper constructors.
 static XactSoundBankObj* wrap_sound_bank(XactEngineObj* owner, FACTSoundBank* sb);
 static XactWaveBankObj* wrap_wave_bank(XactEngineObj* owner, FACTWaveBank* wb);
-static XactWaveObj* wrap_wave(XactEngineObj* owner, FACTWave* wave);
-static XactCueObj* wrap_cue(XactEngineObj* owner, FACTCue* cue);
+static XactWaveObj* wrap_wave(XactEngineObj* owner, XactWaveBankObj* bank, FACTWave* wave);
+static XactCueObj* wrap_cue(XactEngineObj* owner, XactSoundBankObj* bank, FACTCue* cue);
 
 // ── IXACT3Cue ──────────────────────────────────────────────────────────
 // Win32 IXACT3Cue vtable order: Play, Stop, GetState, Destroy, ...
@@ -487,6 +618,7 @@ static i32 MEW4GAPI cue_GetProperties(void* self, XactCueInstanceProperties** ou
         free(raw);
         return E_OUTOFMEMORY_;
     }
+    memset(dst, 0, bytes);
     dst->allocAttributes = raw->allocAttributes;
     copy_cue_props(&dst->cueProperties, &raw->cueProperties);
 
@@ -522,6 +654,10 @@ static i32 MEW4GAPI cue_SetOutputVoices(void* self, const XactVoiceSends* sends)
     HostCallFp fp;
     if (!sends)
         return (i32)FACTCue_SetOutputVoices(((XactCueObj*)self)->cue, nullptr);
+    if (sends->send_count > 0 && !sends->sends)
+        return E_INVALIDARG_;
+    if (sends->send_count > SIZE_MAX / sizeof(FAudioSendDescriptor))
+        return E_OUTOFMEMORY_;
     FAudioSendDescriptor stack_descs[16];
     FAudioSendDescriptor* descs = sends->send_count <= 16
         ? stack_descs
@@ -562,7 +698,7 @@ static void* g_cue_vtbl[] = {
     (void*)&cue_SetOutputVoiceMatrix,
 };
 
-static XactCueObj* wrap_cue(XactEngineObj* owner, FACTCue* cue) {
+static XactCueObj* wrap_cue(XactEngineObj* owner, XactSoundBankObj* bank, FACTCue* cue) {
     if (!cue)
         return nullptr;
     XactCueObj* obj = (XactCueObj*)calloc(1, sizeof(XactCueObj));
@@ -571,6 +707,7 @@ static XactCueObj* wrap_cue(XactEngineObj* owner, FACTCue* cue) {
     obj->vtbl = g_cue_vtbl;
     obj->cue = cue;
     obj->owner = owner;
+    obj->bank = bank;
     mew4g_mutex_lock(&g_xact_lock);
     obj->next = owner->cues;
     owner->cues = obj;
@@ -654,7 +791,7 @@ static void* g_wave_vtbl[] = {
     (void*)&wave_GetProperties,
 };
 
-static XactWaveObj* wrap_wave(XactEngineObj* owner, FACTWave* wave) {
+static XactWaveObj* wrap_wave(XactEngineObj* owner, XactWaveBankObj* bank, FACTWave* wave) {
     if (!wave)
         return nullptr;
     XactWaveObj* obj = (XactWaveObj*)calloc(1, sizeof(XactWaveObj));
@@ -663,6 +800,7 @@ static XactWaveObj* wrap_wave(XactEngineObj* owner, FACTWave* wave) {
     obj->vtbl = g_wave_vtbl;
     obj->wave = wave;
     obj->owner = owner;
+    obj->bank = bank;
     mew4g_mutex_lock(&g_xact_lock);
     obj->next = owner->waves;
     owner->waves = obj;
@@ -676,10 +814,24 @@ static i32 MEW4GAPI wb_Destroy(void* self) {
     HostCallFp fp;
     XactWaveBankObj* obj = (XactWaveBankObj*)self;
     i32 hr = (i32)FACTWaveBank_Destroy(obj->wb);
+    XactWaveObj* dead_waves = nullptr;
     mew4g_mutex_lock(&g_xact_lock);
-    if (obj->owner)
+    if (obj->owner) {
         list_remove(&obj->owner->wave_banks, obj);
+        // FACTWaveBank_Destroy synchronously destroys standalone waves from this bank.
+        for (XactWaveObj** pp = &obj->owner->waves; *pp;) {
+            if ((*pp)->bank == obj) {
+                XactWaveObj* w = *pp;
+                *pp = w->next;
+                w->next = dead_waves;
+                dead_waves = w;
+            } else {
+                pp = &(*pp)->next;
+            }
+        }
+    }
     mew4g_mutex_unlock(&g_xact_lock);
+    free_list(dead_waves);
     free(obj);
     return hr;
 }
@@ -714,24 +866,41 @@ static i32 MEW4GAPI wb_GetWaveProperties(void* self, u16 idx,
 static i32 MEW4GAPI wb_Prepare(void* self, u16 idx, u32 flags, u32 play_offset,
                                u8 loop_count, void** out_wave) {
     HostCallFp fp;
+    if (!out_wave)
+        return E_POINTER_;
+    *out_wave = nullptr;
     XactWaveBankObj* obj = (XactWaveBankObj*)self;
     FACTWave* fw = nullptr;
     i32 hr = (i32)FACTWaveBank_Prepare(obj->wb, idx, flags, play_offset, loop_count,
                                        &fw);
-    if (hr >= 0 && out_wave)
-        *out_wave = wrap_wave(obj->owner, fw);
+    if (hr >= 0 && fw) {
+        XactWaveObj* w = wrap_wave(obj->owner, obj, fw);
+        if (!w) {
+            FACTWave_Destroy(fw);
+            return E_OUTOFMEMORY_;
+        }
+        *out_wave = w;
+    }
     return hr;
 }
 
 static i32 MEW4GAPI wb_Play(void* self, u16 idx, u32 flags, u32 play_offset,
                             u8 loop_count, void** out_wave) {
     HostCallFp fp;
+    if (out_wave)
+        *out_wave = nullptr;
     XactWaveBankObj* obj = (XactWaveBankObj*)self;
     FACTWave* fw = nullptr;
     i32 hr = (i32)FACTWaveBank_Play(obj->wb, idx, flags, play_offset, loop_count,
                                     out_wave ? &fw : nullptr);
-    if (hr >= 0 && out_wave)
-        *out_wave = wrap_wave(obj->owner, fw);
+    if (hr >= 0 && out_wave && fw) {
+        XactWaveObj* w = wrap_wave(obj->owner, obj, fw);
+        if (!w) {
+            FACTWave_Destroy(fw);
+            return E_OUTOFMEMORY_;
+        }
+        *out_wave = w;
+    }
     return hr;
 }
 
@@ -794,23 +963,40 @@ static i32 MEW4GAPI sb_GetCueProperties(void* self, u16 idx,
 static i32 MEW4GAPI sb_Prepare(void* self, u16 idx, u32 flags, i32 time_offset,
                                void** out_cue) {
     HostCallFp fp;
+    if (!out_cue)
+        return E_POINTER_;
+    *out_cue = nullptr;
     XactSoundBankObj* obj = (XactSoundBankObj*)self;
     FACTCue* fc = nullptr;
     i32 hr = (i32)FACTSoundBank_Prepare(obj->sb, idx, flags, time_offset, &fc);
-    if (hr >= 0 && out_cue)
-        *out_cue = wrap_cue(obj->owner, fc);
+    if (hr >= 0 && fc) {
+        XactCueObj* c = wrap_cue(obj->owner, obj, fc);
+        if (!c) {
+            FACTCue_Destroy(fc);
+            return E_OUTOFMEMORY_;
+        }
+        *out_cue = c;
+    }
     return hr;
 }
 
 static i32 MEW4GAPI sb_Play(void* self, u16 idx, u32 flags, i32 time_offset,
                             void** out_cue) {
     HostCallFp fp;
+    if (out_cue)
+        *out_cue = nullptr;
     XactSoundBankObj* obj = (XactSoundBankObj*)self;
     FACTCue* fc = nullptr;
     i32 hr = (i32)FACTSoundBank_Play(obj->sb, idx, flags, time_offset,
                                      out_cue ? &fc : nullptr);
-    if (hr >= 0 && out_cue)
-        *out_cue = wrap_cue(obj->owner, fc);
+    if (hr >= 0 && out_cue && fc) {
+        XactCueObj* c = wrap_cue(obj->owner, obj, fc);
+        if (!c) {
+            FACTCue_Destroy(fc);
+            return E_OUTOFMEMORY_;
+        }
+        *out_cue = c;
+    }
     return hr;
 }
 
@@ -823,10 +1009,24 @@ static i32 MEW4GAPI sb_Destroy(void* self) {
     HostCallFp fp;
     XactSoundBankObj* obj = (XactSoundBankObj*)self;
     i32 hr = (i32)FACTSoundBank_Destroy(obj->sb);
+    XactCueObj* dead_cues = nullptr;
     mew4g_mutex_lock(&g_xact_lock);
-    if (obj->owner)
+    if (obj->owner) {
         list_remove(&obj->owner->sound_banks, obj);
+        // FACTSoundBank_Destroy synchronously destroys all cues from this bank.
+        for (XactCueObj** pp = &obj->owner->cues; *pp;) {
+            if ((*pp)->bank == obj) {
+                XactCueObj* c = *pp;
+                *pp = c->next;
+                c->next = dead_cues;
+                dead_cues = c;
+            } else {
+                pp = &(*pp)->next;
+            }
+        }
+    }
     mew4g_mutex_unlock(&g_xact_lock);
+    free_list(dead_cues);
     free(obj);
     return hr;
 }
@@ -890,32 +1090,22 @@ static u32 MEW4GAPI eng_Release(void* self) {
     XactEngineObj* obj = (XactEngineObj*)self;
     u32 r = __atomic_sub_fetch(&obj->refs, 1, __ATOMIC_ACQ_REL);
     if (r == 0) {
-        mew4g_mutex_lock(&g_xact_lock);
-        if (g_active_engine == obj)
-            g_active_engine = nullptr;
-        mew4g_mutex_unlock(&g_xact_lock);
+        // Release FACT first so shutdown/destroy notifications still resolve
+        // wrappers and reach the guest callback before teardown completes.
         if (obj->engine)
             FACTAudioEngine_Release(obj->engine);
-        while (obj->cues) {
-            XactCueObj* n = obj->cues->next;
-            free(obj->cues);
-            obj->cues = n;
+        mew4g_mutex_lock(&g_xact_lock);
+        for (XactEngineObj** pp = &g_engines; *pp; pp = &(*pp)->next_engine) {
+            if (*pp == obj) {
+                *pp = obj->next_engine;
+                obj->next_engine = nullptr;
+                break;
+            }
         }
-        while (obj->waves) {
-            XactWaveObj* n = obj->waves->next;
-            free(obj->waves);
-            obj->waves = n;
-        }
-        while (obj->sound_banks) {
-            XactSoundBankObj* n = obj->sound_banks->next;
-            free(obj->sound_banks);
-            obj->sound_banks = n;
-        }
-        while (obj->wave_banks) {
-            XactWaveBankObj* n = obj->wave_banks->next;
-            free(obj->wave_banks);
-            obj->wave_banks = n;
-        }
+        if (g_active_engine == obj)
+            g_active_engine = g_engines;
+        mew4g_mutex_unlock(&g_xact_lock);
+        free_engine_children(obj);
         free(obj);
     }
     return r;
@@ -923,6 +1113,8 @@ static u32 MEW4GAPI eng_Release(void* self) {
 
 static i32 MEW4GAPI eng_GetRendererCount(void* self, u16* count) {
     HostCallFp fp;
+    if (!count)
+        return E_POINTER_;
     return (i32)FACTAudioEngine_GetRendererCount(((XactEngineObj*)self)->engine, count);
 }
 
@@ -944,6 +1136,8 @@ static i32 MEW4GAPI eng_GetRendererDetails(void* self, u16 idx,
 
 static i32 MEW4GAPI eng_GetFinalMixFormat(void* self, void* fmt) {
     HostCallFp fp;
+    if (!fmt)
+        return E_POINTER_;
     return (i32)FACTAudioEngine_GetFinalMixFormat(((XactEngineObj*)self)->engine,
                                                   (FAudioWaveFormatExtensible*)fmt);
 }
@@ -955,6 +1149,10 @@ static i32 MEW4GAPI eng_Initialize(void* self, const XactRuntimeParameters* p) {
     XactEngineObj* obj = (XactEngineObj*)self;
 
     mew4g_mutex_lock(&g_xact_lock);
+    XactNotificationFn prev_notify = obj->guest_notify;
+    XactReadFileFn prev_read = obj->guest_read_file;
+    XactGetOverlappedFn prev_ovl = obj->guest_get_overlapped;
+    XactEngineObj* prev_active = g_active_engine;
     obj->guest_notify = p->fnNotificationCallback;
     obj->guest_read_file = p->fileIOCallbacks.readFileCallback;
     obj->guest_get_overlapped = p->fileIOCallbacks.getOverlappedResultCallback;
@@ -972,11 +1170,25 @@ static i32 MEW4GAPI eng_Initialize(void* self, const XactRuntimeParameters* p) {
     fp_params.fnNotificationCallback =
         p->fnNotificationCallback ? xact_notification_trampoline : nullptr;
     fp_params.pRendererID = (int16_t*)p->pRendererID;
-    fp_params.pXAudio2 = (FAudio*)xaudio_unwrap_engine(p->pXAudio2);
-    fp_params.pMasteringVoice =
-        (FAudioMasteringVoice*)xaudio_unwrap_voice(p->pMasteringVoice);
+    // XACT 3.0's XACT_RUNTIME_PARAMETERS ends at pRendererID; pXAudio2 and
+    // pMasteringVoice were added in 3.1. Also only forward pMasteringVoice
+    // when pXAudio2 is supplied (FACT asserts pMasteringVoice == NULL otherwise).
+    if (!obj->is_v30 && p->pXAudio2) {
+        fp_params.pXAudio2 = (FAudio*)xaudio_unwrap_engine(p->pXAudio2);
+        fp_params.pMasteringVoice =
+            (FAudioMasteringVoice*)xaudio_unwrap_voice(p->pMasteringVoice);
+    }
 
     i32 hr = (i32)FACTAudioEngine_Initialize(obj->engine, &fp_params);
+    if (hr < 0) {
+        mew4g_mutex_lock(&g_xact_lock);
+        obj->guest_notify = prev_notify;
+        obj->guest_read_file = prev_read;
+        obj->guest_get_overlapped = prev_ovl;
+        if (g_active_engine == obj)
+            g_active_engine = prev_active;
+        mew4g_mutex_unlock(&g_xact_lock);
+    }
     LOG_INFO("xact: Initialize -> %08x (globalSettings=%u bytes)", (u32)hr,
              p->globalSettingsBufferSize);
     return hr;
@@ -984,7 +1196,11 @@ static i32 MEW4GAPI eng_Initialize(void* self, const XactRuntimeParameters* p) {
 
 static i32 MEW4GAPI eng_ShutDown(void* self) {
     HostCallFp fp;
-    return (i32)FACTAudioEngine_ShutDown(((XactEngineObj*)self)->engine);
+    XactEngineObj* obj = (XactEngineObj*)self;
+    i32 hr = (i32)FACTAudioEngine_ShutDown(obj->engine);
+    // FACTAudioEngine_ShutDown synchronously destroys all banks, cues, and waves.
+    free_engine_children(obj);
+    return hr;
 }
 
 static i32 MEW4GAPI eng_DoWork(void* self) {
@@ -1002,8 +1218,14 @@ static i32 MEW4GAPI eng_CreateSoundBank(void* self, const void* buf, u32 size,
     FACTSoundBank* sb = nullptr;
     i32 hr = (i32)FACTAudioEngine_CreateSoundBank(obj->engine, buf, size, flags,
                                                   alloc_attrs, &sb);
-    if (hr >= 0 && sb)
-        *out = wrap_sound_bank(obj, sb);
+    if (hr >= 0 && sb) {
+        XactSoundBankObj* w = wrap_sound_bank(obj, sb);
+        if (!w) {
+            FACTSoundBank_Destroy(sb);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
@@ -1017,8 +1239,14 @@ static i32 MEW4GAPI eng_CreateInMemoryWaveBank(void* self, const void* buf, u32 
     FACTWaveBank* wb = nullptr;
     i32 hr = (i32)FACTAudioEngine_CreateInMemoryWaveBank(obj->engine, buf, size, flags,
                                                          alloc_attrs, &wb);
-    if (hr >= 0 && wb)
-        *out = wrap_wave_bank(obj, wb);
+    if (hr >= 0 && wb) {
+        XactWaveBankObj* w = wrap_wave_bank(obj, wb);
+        if (!w) {
+            FACTWaveBank_Destroy(wb);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
@@ -1037,8 +1265,14 @@ static i32 MEW4GAPI eng_CreateStreamingWaveBank(void* self,
     sp.packetSize = parms->packetSize;
     FACTWaveBank* wb = nullptr;
     i32 hr = (i32)FACTAudioEngine_CreateStreamingWaveBank(obj->engine, &sp, &wb);
-    if (hr >= 0 && wb)
-        *out = wrap_wave_bank(obj, wb);
+    if (hr >= 0 && wb) {
+        XactWaveBankObj* w = wrap_wave_bank(obj, wb);
+        if (!w) {
+            FACTWaveBank_Destroy(wb);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
@@ -1053,8 +1287,16 @@ static i32 MEW4GAPI eng_PrepareWave(void* self, u32 flags, const char* path,
     FACTWave* fw = nullptr;
     i32 hr = (i32)FACTAudioEngine_PrepareWave(obj->engine, flags, path, packet_size,
                                               align, play_offset, loop_count, &fw);
-    if (hr >= 0 && fw)
-        *out = wrap_wave(obj, fw);
+    if (hr >= 0 && !fw)
+        return E_NOTIMPL_;
+    if (hr >= 0 && fw) {
+        XactWaveObj* w = wrap_wave(obj, nullptr, fw);
+        if (!w) {
+            FACTWave_Destroy(fw);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
@@ -1071,8 +1313,16 @@ static i32 MEW4GAPI eng_PrepareInMemoryWave(void* self, u32 flags,
     i32 hr = (i32)FACTAudioEngine_PrepareInMemoryWave(obj->engine, flags, entry,
                                                       seek_table, wave_data,
                                                       play_offset, loop_count, &fw);
-    if (hr >= 0 && fw)
-        *out = wrap_wave(obj, fw);
+    if (hr >= 0 && !fw)
+        return E_NOTIMPL_;
+    if (hr >= 0 && fw) {
+        XactWaveObj* w = wrap_wave(obj, nullptr, fw);
+        if (!w) {
+            FACTWave_Destroy(fw);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
@@ -1096,22 +1346,32 @@ static i32 MEW4GAPI eng_PrepareStreamingWave(void* self, u32 flags,
     i32 hr = (i32)FACTAudioEngine_PrepareStreamingWave(obj->engine, flags, entry, sp,
                                                        align, seek_table, nullptr,
                                                        play_offset, loop_count, &fw);
-    if (hr >= 0 && fw)
-        *out = wrap_wave(obj, fw);
+    if (hr >= 0 && !fw)
+        return E_NOTIMPL_;
+    if (hr >= 0 && fw) {
+        XactWaveObj* w = wrap_wave(obj, nullptr, fw);
+        if (!w) {
+            FACTWave_Destroy(fw);
+            return E_OUTOFMEMORY_;
+        }
+        *out = w;
+    }
     return hr;
 }
 
-static void unwrap_notif_desc(FACTNotificationDescription* dst,
+static void unwrap_notif_desc(XactEngineObj* eng, FACTNotificationDescription* dst,
                               const FACTNotificationDescription* src) {
     *dst = *src;
-    if (dst->pSoundBank)
+    mew4g_mutex_lock(&g_xact_lock);
+    if (dst->pSoundBank && list_contains(eng->sound_banks, dst->pSoundBank))
         dst->pSoundBank = ((XactSoundBankObj*)dst->pSoundBank)->sb;
-    if (dst->pWaveBank)
+    if (dst->pWaveBank && list_contains(eng->wave_banks, dst->pWaveBank))
         dst->pWaveBank = ((XactWaveBankObj*)dst->pWaveBank)->wb;
-    if (dst->pCue)
+    if (dst->pCue && list_contains(eng->cues, dst->pCue))
         dst->pCue = ((XactCueObj*)dst->pCue)->cue;
-    if (dst->pWave)
+    if (dst->pWave && list_contains(eng->waves, dst->pWave))
         dst->pWave = ((XactWaveObj*)dst->pWave)->wave;
+    mew4g_mutex_unlock(&g_xact_lock);
 }
 
 static i32 MEW4GAPI eng_RegisterNotification(void* self,
@@ -1119,21 +1379,21 @@ static i32 MEW4GAPI eng_RegisterNotification(void* self,
     HostCallFp fp;
     if (!desc)
         return E_INVALIDARG_;
+    XactEngineObj* obj = (XactEngineObj*)self;
     FACTNotificationDescription unwrapped;
-    unwrap_notif_desc(&unwrapped, desc);
-    return (i32)FACTAudioEngine_RegisterNotification(((XactEngineObj*)self)->engine,
-                                                     &unwrapped);
+    unwrap_notif_desc(obj, &unwrapped, desc);
+    return (i32)FACTAudioEngine_RegisterNotification(obj->engine, &unwrapped);
 }
 
 static i32 MEW4GAPI eng_UnRegisterNotification(void* self,
                                                const FACTNotificationDescription* desc) {
     HostCallFp fp;
+    XactEngineObj* obj = (XactEngineObj*)self;
     if (!desc)
-        return E_INVALIDARG_;
+        return (i32)FACTAudioEngine_UnRegisterNotification(obj->engine, nullptr);
     FACTNotificationDescription unwrapped;
-    unwrap_notif_desc(&unwrapped, desc);
-    return (i32)FACTAudioEngine_UnRegisterNotification(((XactEngineObj*)self)->engine,
-                                                       &unwrapped);
+    unwrap_notif_desc(obj, &unwrapped, desc);
+    return (i32)FACTAudioEngine_UnRegisterNotification(obj->engine, &unwrapped);
 }
 
 static u16 MEW4GAPI eng_GetCategory(void* self, const char* name) {
@@ -1240,6 +1500,12 @@ i32 xact_create(const GUID* clsid, const GUID* iid, void** out) {
     obj->vtbl = g_eng_vtbl;
     obj->engine = fact_engine;
     obj->refs = 1;
+    obj->is_v30 = guid_eq(clsid, &CLSID_XACTEngine30_) ||
+                  guid_eq(iid, &IID_IXACT3Engine30_);
+    mew4g_mutex_lock(&g_xact_lock);
+    obj->next_engine = g_engines;
+    g_engines = obj;
+    mew4g_mutex_unlock(&g_xact_lock);
     *out = obj;
     LOG_INFO("xact: created FAudio-backed IXACT3Engine");
     return S_OK_;
