@@ -625,6 +625,7 @@ BOOL MEW4GAPI SetKeyboardState(const u8* state) {
 BOOL MEW4GAPI GetCursorPos(POINT* pt) {
     if (!pt)
         return FALSE_;
+    flush_cursor_visibility();
     cursor_get_pos(&pt->x, &pt->y);
     return TRUE_;
 }
@@ -1115,6 +1116,7 @@ BOOL MEW4GAPI LockSetForegroundWindow(u32 lock) {
 }
 
 BOOL MEW4GAPI SetCursorPos(i32 x, i32 y) {
+    flush_cursor_visibility();
     cursor_set_pos(x, y);
     warp_cursor(x, y);
     return TRUE_;
@@ -1164,7 +1166,12 @@ i32 MEW4GAPI ShowCursor(BOOL show) {
         if (__atomic_fetch_add(&n, 1, __ATOMIC_RELAXED) < 40)
             LOG_DEBUG("user32: ShowCursor(%d) -> %d", show ? 1 : 0, count);
     }
-    apply_cursor_visibility();
+    // Defer the SDL visibility/relative-mode sync until the next message pump
+    // or cursor position query. Win32 has no getter for the display count, so
+    // games commonly probe/clamp it with ShowCursor(FALSE) immediately followed
+    // by ShowCursor(TRUE); applying each call synchronously would flicker the
+    // cursor and transiently enter relative mode (recentering the pointer).
+    mark_cursor_visibility_dirty();
     return count;
 }
 
@@ -1897,9 +1904,25 @@ void user32_begin_relative_mouse(void) {
     update_mouse_mode();
 }
 
+static bool g_cursor_vis_dirty = false;
+static i32 g_applied_cursor_visible = -1; // -1 = uninitialized, 0 = hidden, 1 = visible
+
+void mark_cursor_visibility_dirty(void) {
+    __atomic_store_n(&g_cursor_vis_dirty, true, __ATOMIC_RELEASE);
+}
+
+void flush_cursor_visibility(void) {
+    if (!__atomic_exchange_n(&g_cursor_vis_dirty, false, __ATOMIC_ACQ_REL))
+        return;
+    apply_cursor_visibility();
+}
+
 void apply_cursor_visibility(void) {
+    __atomic_store_n(&g_cursor_vis_dirty, false, __ATOMIC_RELEASE);
     bool visible = cursor_is_visible();
-    ui_bridge_set_cursor_visible(visible);
+    i32 want = visible ? 1 : 0;
+    if (__atomic_exchange_n(&g_applied_cursor_visible, want, __ATOMIC_ACQ_REL) != want)
+        ui_bridge_set_cursor_visible(visible);
     update_mouse_mode();
 }
 
@@ -1945,7 +1968,9 @@ void user32_set_mouse_relative(bool relative) {
         // SDL keeps its own cursor state across relative mode entry/exit and
         // hides the pointer while relative. Re-assert what the guest asked for
         // so leaving mouselook cannot leave a menu without its cursor.
-        apply_cursor_visibility();
+        bool visible = cursor_is_visible();
+        __atomic_store_n(&g_applied_cursor_visible, visible ? 1 : 0, __ATOMIC_RELEASE);
+        ui_bridge_set_cursor_visible(visible);
     }
     LOG_DEBUG("user32: relative mouse %s (window=%p applied=%d)",
               relative ? "on" : "off", have_win ? (void*)s.sdl : nullptr, applied);

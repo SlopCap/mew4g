@@ -1280,6 +1280,8 @@ u32 MEW4GAPI WindowFromPoint(POINT pt);
 void apply_cursor_clip(Window* w);
 void apply_cursor_shape(u32 cursor);
 void apply_cursor_visibility(void);
+void mark_cursor_visibility_dirty(void);
+void flush_cursor_visibility(void);
 void apply_display_mode_client_size(bool active, i32 mode_w, i32 mode_h);
 void apply_queued_key_state(const MSG& msg);
 i32 client_extent(i32 outer, i32 first, i32 last);

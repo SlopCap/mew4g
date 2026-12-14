@@ -1328,8 +1328,9 @@ u32 MEW4GAPI GetCursor(void) {
 
 u32 MEW4GAPI SetCursor(u32 cursor) {
     u32 old = __atomic_exchange_n(&g_cursor_handle, cursor, __ATOMIC_ACQ_REL);
-    apply_cursor_shape(cursor);
-    apply_cursor_visibility();
+    if (cursor != old)
+        apply_cursor_shape(cursor);
+    mark_cursor_visibility_dirty();
     return old;
 }
 
@@ -1520,6 +1521,7 @@ i32 MEW4GAPI GetMessageA(MSG* msg, u32 hwnd, u32 min, u32 max) {
     }
     u32 self = guest_thread_current_id();
     for (;;) {
+        flush_cursor_visibility();
         dispatch_sent_messages();
         if (pop_message(msg, hwnd, min, max)) {
             set_cursor_for_mouse_message(*msg);
@@ -1571,6 +1573,7 @@ i32 MEW4GAPI GetMessageW(MSG* msg, u32 hwnd, u32 min, u32 max) {
 BOOL MEW4GAPI PeekMessageA(MSG* msg, u32 hwnd, u32 min, u32 max, u32 remove) {
     if (!msg)
         return FALSE_;
+    flush_cursor_visibility();
     dispatch_sent_messages();
     MSG tmp;
     bool have = (remove & PM_REMOVE) ? pop_message(&tmp, hwnd, min, max)
