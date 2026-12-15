@@ -692,16 +692,89 @@ u32 MEW4GAPI GetKerningPairsW(u32 hdc, u32 count, void* pairs) {
     return 0;
 }
 
+struct GcpResults_ {
+    u32 lStructSize;
+    void* lpOutString;
+    u32* lpOrder;
+    i32* lpDx;
+    i32* lpCaretPos;
+    char* lpClass;
+    u16* lpGlyphs;
+    u32 nGlyphs;
+    i32 nMaxFit;
+};
+
+static u32 gcp_impl(u32 hdc, const char* text_a, const u16* text_w, i32 count,
+                    i32 max_extent, void* results, u32 flags) {
+    GcpResults_* res = (GcpResults_*)results;
+    if (!res || res->lStructSize < sizeof(GcpResults_) || (!text_a && !text_w))
+        return 0;
+    DcObj* dc = dc_from_handle(hdc);
+    FT_Face face = (dc && dc->font) ? dc->font->face : nullptr;
+    if (count < 0) {
+        count = 0;
+        if (text_w) {
+            while (text_w[count]) count++;
+        } else {
+            while (text_a[count]) count++;
+        }
+    }
+    u32 limit = (u32)count;
+    if (res->nGlyphs > 0 && limit > res->nGlyphs)
+        limit = res->nGlyphs;
+    constexpr u32 kGcpMaxExtent = 0x00100000u;
+    i32 total_w = 0;
+    u32 fit = 0;
+    i32 line_h = 16;
+    {
+        FtLock lock;
+        if (face && face->size) {
+            i32 h = (i32)(face->size->metrics.height >> 6);
+            if (h > 0) line_h = h;
+        }
+        for (u32 i = 0; i < limit; i++) {
+            u32 ch = text_w ? (u32)text_w[i] : (u32)(u8)text_a[i];
+            u32 gi = face ? (u32)FT_Get_Char_Index(face, ch) : ch;
+            i32 adv = 8;
+            if (face && FT_Load_Glyph(face, gi, FT_LOAD_DEFAULT) == 0)
+                adv = (i32)(face->glyph->advance.x >> 6);
+            if ((flags & kGcpMaxExtent) && max_extent > 0 && total_w + adv > max_extent)
+                break;
+            if (res->lpOutString) {
+                if (text_w)
+                    ((u16*)res->lpOutString)[i] = (u16)ch;
+                else
+                    ((char*)res->lpOutString)[i] = (char)ch;
+            }
+            if (res->lpOrder)
+                res->lpOrder[i] = i;
+            if (res->lpDx)
+                res->lpDx[i] = adv;
+            if (res->lpCaretPos)
+                res->lpCaretPos[i] = total_w;
+            if (res->lpClass)
+                res->lpClass[i] = 1; // GCPCLASS_LATIN
+            if (res->lpGlyphs)
+                res->lpGlyphs[i] = (u16)gi;
+            total_w += adv;
+            fit++;
+        }
+    }
+    res->nGlyphs = fit;
+    res->nMaxFit = (i32)fit;
+    u32 w16 = (u32)(total_w > 0xffff ? 0xffff : (total_w < 0 ? 0 : total_w));
+    u32 h16 = (u32)(line_h > 0xffff ? 0xffff : (line_h < 0 ? 0 : line_h));
+    return (h16 << 16) | w16;
+}
+
 u32 MEW4GAPI GetCharacterPlacementA(u32 hdc, const char* text, i32 count, i32 max_extent,
                                   void* results, u32 flags) {
-    (void)hdc; (void)text; (void)count; (void)max_extent; (void)results; (void)flags;
-    return 0;
+    return gcp_impl(hdc, text, nullptr, count, max_extent, results, flags);
 }
 
 u32 MEW4GAPI GetCharacterPlacementW(u32 hdc, const u16* text, i32 count, i32 max_extent,
                                   void* results, u32 flags) {
-    (void)hdc; (void)text; (void)count; (void)max_extent; (void)results; (void)flags;
-    return 0;
+    return gcp_impl(hdc, nullptr, text, count, max_extent, results, flags);
 }
 
 BOOL MEW4GAPI TranslateCharsetInfo(u32* src, CHARSETINFO_* dst, u32 flags) {

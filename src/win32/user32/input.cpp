@@ -1115,6 +1115,14 @@ BOOL MEW4GAPI LockSetForegroundWindow(u32 lock) {
     return TRUE_;
 }
 
+void MEW4GAPI SwitchToThisWindow(u32 hwnd, BOOL alt_tab) {
+    (void)alt_tab;
+    if (hwnd) {
+        ShowWindow(hwnd, SW_RESTORE);
+        SetForegroundWindow(hwnd);
+    }
+}
+
 BOOL MEW4GAPI SetCursorPos(i32 x, i32 y) {
     flush_cursor_visibility();
     cursor_set_pos(x, y);

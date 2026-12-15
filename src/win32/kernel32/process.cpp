@@ -308,6 +308,69 @@ BOOL MEW4GAPI InitOnceExecuteOnce(void* once, InitOnceFn fn, void* param,
     }
 }
 
+BOOL MEW4GAPI InitOnceBeginInitialize(void* once, u32 flags, BOOL* pending,
+                                      void** context) {
+    if (!once || !pending) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32* state = (u32*)once;
+    for (;;) {
+        u32 current = __atomic_load_n(state, __ATOMIC_ACQUIRE);
+        if ((current & 3u) == 2u) {
+            *pending = FALSE_;
+            if (context) *context = (void*)(uptr)(current & ~3u);
+            return TRUE_;
+        }
+        if (flags & 1u) { // INIT_ONCE_CHECK_ONLY
+            *pending = FALSE_;
+            teb_set_last_error(31); // ERROR_GEN_FAILURE
+            return FALSE_;
+        }
+        if (flags & 2u) { // INIT_ONCE_ASYNC
+            *pending = TRUE_;
+            return TRUE_;
+        }
+        if (!current) {
+            u32 expected = 0;
+            if (__atomic_compare_exchange_n(state, &expected, 1u, false,
+                                            __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+                *pending = TRUE_;
+                return TRUE_;
+            }
+        } else if (current != 1u) {
+            teb_set_last_error(ERROR_INVALID_PARAMETER);
+            return FALSE_;
+        }
+        sched_yield();
+    }
+}
+
+BOOL MEW4GAPI InitOnceComplete(void* once, u32 flags, void* context) {
+    if (!once || ((uptr)context & 3u)) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32* state = (u32*)once;
+    if (flags & 4u) { // INIT_ONCE_INIT_FAILED
+        if (!(flags & 2u))
+            __atomic_store_n(state, 0u, __ATOMIC_RELEASE);
+        return TRUE_;
+    }
+    u32 done = (u32)(uptr)context | 2u;
+    if (flags & 2u) { // INIT_ONCE_ASYNC
+        u32 expected = 0;
+        if (!__atomic_compare_exchange_n(state, &expected, done, false,
+                                         __ATOMIC_RELEASE, __ATOMIC_ACQUIRE)) {
+            teb_set_last_error(31); // ERROR_GEN_FAILURE
+            return FALSE_;
+        }
+        return TRUE_;
+    }
+    __atomic_store_n(state, done, __ATOMIC_RELEASE);
+    return TRUE_;
+}
+
 u32 MEW4GAPI GetCurrentThreadId(void) {
     u32 id = guest_thread_current_id();
     return id ? id : 1;
@@ -546,6 +609,9 @@ u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size) {
                 vfs_guest_path(host, win, sizeof(win)))
                 src = win;
         }
+    } else if (!strchr(m->name, '\\') && !strchr(m->name, '/')) {
+        snprintf(win, sizeof(win), "C:\\Windows\\System32\\%s", m->name);
+        src = win;
     }
     u32 n = (u32)strlen(src);
     if (size == 0) {

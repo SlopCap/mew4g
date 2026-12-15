@@ -647,7 +647,9 @@ void comctl32_init(void) {
         {17, "InitCommonControls"},
         {21, "CreateStatusWindowW"},
         {24, "DllGetVersion"},
+        {345, "TaskDialogIndirect"},
         {410, "SetWindowSubclass"},
+        {411, "GetWindowSubclass"},
         {412, "RemoveWindowSubclass"},
         {413, "DefSubclassProc"},
     };

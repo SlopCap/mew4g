@@ -287,6 +287,31 @@ u32 MEW4GAPI CertGetNameStringA(void* ctx, u32 type, u32 flags, void* para,
     return 1;
 }
 
+u32 MEW4GAPI CertGetNameStringW(void* ctx, u32 type, u32 flags, void* para,
+                                u16* out, u32 out_len) {
+    (void)ctx;
+    (void)type;
+    (void)flags;
+    (void)para;
+    if (out && out_len)
+        out[0] = 0;
+    return 1;
+}
+
+void* MEW4GAPI CertFindExtension(const char* oid, u32 ext_count, const void* exts) {
+    (void)oid;
+    (void)ext_count;
+    (void)exts;
+    return nullptr;
+}
+
+void* MEW4GAPI CertEnumCertificatesInStore(void* store, const void* prev_ctx) {
+    (void)store;
+    (void)prev_ctx;
+    teb_set_last_error(0x80092004u); // CRYPT_E_NOT_FOUND
+    return nullptr;
+}
+
 BOOL MEW4GAPI CryptQueryObject(u32 object_type, const void* object,
                                u32 expected, u32 flags, u32* encoding,
                                u32* content_type, u32* format,
@@ -497,6 +522,22 @@ BOOL MEW4GAPI CryptDecodeObject(u32 encoding, const char* struct_type, const u8*
     return FALSE_;
 }
 
+BOOL MEW4GAPI CryptDecodeObjectEx(u32 encoding, const char* struct_type, const u8* encoded,
+                                  u32 encoded_len, u32 flags, void* decode_para,
+                                  void* out, u32* out_len) {
+    (void)encoding;
+    (void)struct_type;
+    (void)encoded;
+    (void)encoded_len;
+    (void)flags;
+    (void)decode_para;
+    (void)out;
+    if (out_len)
+        *out_len = 0;
+    teb_set_last_error(50);
+    return FALSE_;
+}
+
 BOOL MEW4GAPI CryptUnprotectData(const DataBlob_* data_in, u16** description,
                                  const DataBlob_* entropy, void* reserved, void* prompt,
                                  u32 flags, DataBlob_* data_out) {
@@ -526,6 +567,9 @@ static const ModuleExport g_crypt32_exports[] = {
     {"CertAddCertificateContextToStore", 0, (void*)&CertAddCertificateContextToStore, nullptr},
     {"CertGetCertificateChain", 0, (void*)&CertGetCertificateChain, nullptr},
     {"CertGetNameStringA", 0, (void*)&CertGetNameStringA, nullptr},
+    {"CertGetNameStringW", 0, (void*)&CertGetNameStringW, nullptr},
+    {"CertFindExtension", 0, (void*)&CertFindExtension, nullptr},
+    {"CertEnumCertificatesInStore", 0, (void*)&CertEnumCertificatesInStore, nullptr},
     {"CryptQueryObject", 0, (void*)&CryptQueryObject, nullptr},
     {"CertVerifyCertificateChainPolicy", 0, (void*)&CertVerifyCertificateChainPolicy, nullptr},
     {"CertNameToStrA", 0, (void*)&CertNameToStrA, nullptr},
@@ -540,6 +584,7 @@ static const ModuleExport g_crypt32_exports[] = {
     {"CryptMsgClose", 0, (void*)&CryptMsgClose, nullptr},
     {"CryptMsgGetParam", 0, (void*)&CryptMsgGetParam, nullptr},
     {"CryptDecodeObject", 0, (void*)&CryptDecodeObject, nullptr},
+    {"CryptDecodeObjectEx", 0, (void*)&CryptDecodeObjectEx, nullptr},
 };
 
 void crypt32_extras_init(void) {

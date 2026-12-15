@@ -580,6 +580,12 @@ u32 MEW4GAPI IcmpSendEcho(void* handle, u32 address, const void* request,
     return 1;
 }
 
+u32 MEW4GAPI mew4g_if_nametoindex(const char* name) {
+    if (!name || !*name)
+        return 0;
+    return (u32)::if_nametoindex(name);
+}
+
 } // namespace
 
 static const ModuleExport g_iphlpapi_exports[] = {
@@ -597,6 +603,7 @@ static const ModuleExport g_iphlpapi_exports[] = {
     {"IcmpCreateFile", 0, (void*)&IcmpCreateFile, nullptr},
     {"IcmpCloseHandle", 0, (void*)&IcmpCloseHandle, nullptr},
     {"IcmpSendEcho", 0, (void*)&IcmpSendEcho, nullptr},
+    {"if_nametoindex", 0, (void*)&mew4g_if_nametoindex, nullptr},
 };
 
 void iphlpapi_init(void) {

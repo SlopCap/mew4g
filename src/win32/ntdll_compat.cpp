@@ -6,11 +6,14 @@
 #include "core/time.h"
 #include "core/teb.h"
 #include "core/handles.h"
+#include "core/sync.h"
+#include "core/fp_state.h"
 #include "module/module.h"
 #include "pe/loader.h"
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <unistd.h>
 
 extern "C" void MEW4GAPI RtlUnwind(void* target_frame, void* target_ip,
@@ -19,6 +22,7 @@ extern "C" void MEW4GAPI GetSystemInfo(SYSTEM_INFO* info);
 extern "C" i32 MEW4GAPI MultiByteToWideChar(u32, u32, const char*, i32, u16*, i32);
 extern "C" i32 MEW4GAPI WideCharToMultiByte(u32, u32, const u16*, i32, char*, i32, const char*, BOOL*);
 extern "C" u32 MEW4GAPI GetFileType(u32 hFile);
+extern "C" u32 MEW4GAPI GetModuleFileNameW(u32 hModule, u16* buf, u32 size);
 
 #define CDECLAPI __attribute__((cdecl, force_align_arg_pointer))
 
@@ -501,7 +505,122 @@ BOOL MEW4GAPI VerifyConsoleIoHandle(u32 handle) {
     return type == 2 ? TRUE_ : FALSE_; // FILE_TYPE_CHAR
 }
 
+struct LdrUnicodeString_ {
+    u16 Length;
+    u16 MaximumLength;
+    u16* Buffer;
+};
+
+struct LdrDllNotificationData_ {
+    u32 Flags;
+    const LdrUnicodeString_* FullDllName;
+    const LdrUnicodeString_* BaseDllName;
+    void* DllBase;
+    u32 SizeOfImage;
+};
+
+typedef void (MEW4GAPI *LdrDllNotificationFn)(u32 reason,
+                                             const LdrDllNotificationData_* data,
+                                             void* context);
+
+struct DllNotifyEntry_ {
+    LdrDllNotificationFn fn;
+    void* context;
+    DllNotifyEntry_* next;
+};
+
+static mew4g_mutex_t g_dll_notify_lock = MEW4G_MUTEX_INITIALIZER;
+static DllNotifyEntry_* g_dll_notify_head = nullptr;
+
+i32 MEW4GAPI LdrRegisterDllNotification(u32 flags, LdrDllNotificationFn fn,
+                                        void* context, void** cookie) {
+    if (flags != 0 || !fn || !cookie)
+        return (i32)0xC000000Du; // STATUS_INVALID_PARAMETER
+    DllNotifyEntry_* e = (DllNotifyEntry_*)malloc(sizeof(*e));
+    if (!e)
+        return (i32)0xC0000017u; // STATUS_NO_MEMORY
+    e->fn = fn;
+    e->context = context;
+    mew4g_mutex_lock(&g_dll_notify_lock);
+    e->next = g_dll_notify_head;
+    g_dll_notify_head = e;
+    mew4g_mutex_unlock(&g_dll_notify_lock);
+    *cookie = e;
+    return 0; // STATUS_SUCCESS
+}
+
+i32 MEW4GAPI LdrUnregisterDllNotification(void* cookie) {
+    if (!cookie)
+        return (i32)0xC000000Du; // STATUS_INVALID_PARAMETER
+    mew4g_mutex_lock(&g_dll_notify_lock);
+    DllNotifyEntry_** p = &g_dll_notify_head;
+    while (*p) {
+        if (*p == cookie) {
+            DllNotifyEntry_* found = *p;
+            *p = found->next;
+            mew4g_mutex_unlock(&g_dll_notify_lock);
+            free(found);
+            return 0;
+        }
+        p = &(*p)->next;
+    }
+    mew4g_mutex_unlock(&g_dll_notify_lock);
+    return (i32)0xC0000225u; // STATUS_NOT_FOUND
+}
+
+void MEW4GAPI LdrSetDllManifestProber(void* prober, void* create_actctx,
+                                      void* release_actctx) {
+    (void)prober;
+    (void)create_actctx;
+    (void)release_actctx;
+}
+
 } // extern "C"
+
+void ntdll_notify_dll_load(const Module* m, bool loaded) {
+    if (!m)
+        return;
+    LdrDllNotificationFn fns[64];
+    void* ctxs[64];
+    u32 count = 0;
+    mew4g_mutex_lock(&g_dll_notify_lock);
+    for (DllNotifyEntry_* e = g_dll_notify_head; e && count < 64; e = e->next) {
+        fns[count] = e->fn;
+        ctxs[count] = e->context;
+        count++;
+    }
+    mew4g_mutex_unlock(&g_dll_notify_lock);
+    if (!count)
+        return;
+
+    u16 full_buf[512];
+    u32 full_len = GetModuleFileNameW(m->base, full_buf, ARRAY_SIZE(full_buf));
+    if (full_len >= ARRAY_SIZE(full_buf))
+        full_len = ARRAY_SIZE(full_buf) - 1;
+    full_buf[full_len] = 0;
+
+    u16* base_ptr = full_buf;
+    for (u32 i = 0; i < full_len; i++) {
+        if (full_buf[i] == '\\' || full_buf[i] == '/')
+            base_ptr = &full_buf[i + 1];
+    }
+    u32 base_len = (u32)(full_buf + full_len - base_ptr);
+
+    LdrUnicodeString_ full_us = {
+        (u16)(full_len * 2), (u16)((full_len + 1) * 2), full_buf
+    };
+    LdrUnicodeString_ base_us = {
+        (u16)(base_len * 2), (u16)((base_len + 1) * 2), base_ptr
+    };
+    LdrDllNotificationData_ data = {
+        0, &full_us, &base_us, (void*)(uptr)m->base, m->size
+    };
+    u32 reason = loaded ? 1u : 2u;
+    for (u32 i = 0; i < count; i++) {
+        GuestCallFp fp;
+        fns[i](reason, &data, ctxs[i]);
+    }
+}
 
 void ntdll_compat_init(void) {
     Module* ntdll = module_find("ntdll.dll");
@@ -543,6 +662,12 @@ void ntdll_compat_init(void) {
                           (void*)(uptr)&RtlAnsiStringToUnicodeString);
         module_add_export(ntdll, "LdrLockLoaderLock", (void*)(uptr)&LdrLockLoaderLock);
         module_add_export(ntdll, "LdrUnlockLoaderLock", (void*)(uptr)&LdrUnlockLoaderLock);
+        module_add_export(ntdll, "LdrRegisterDllNotification",
+                          (void*)(uptr)&LdrRegisterDllNotification);
+        module_add_export(ntdll, "LdrUnregisterDllNotification",
+                          (void*)(uptr)&LdrUnregisterDllNotification);
+        module_add_export(ntdll, "LdrSetDllManifestProber",
+                          (void*)(uptr)&LdrSetDllManifestProber);
         module_add_export(ntdll, "RtlGetNtVersionNumbers",
                           (void*)(uptr)&RtlGetNtVersionNumbers);
     }

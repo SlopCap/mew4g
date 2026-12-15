@@ -7,6 +7,7 @@
 #include "core/log.h"
 #include "core/teb.h"
 #include "loader/asi_loader.h"
+#include "win32/ntdll_compat.h"
 #include "vfs/vfs.h"
 #include "win32/kernel32.h"
 
@@ -570,6 +571,7 @@ static bool unload_module(Module* m, int depth) {
     Module** deps = module_take_dependencies(m, &dep_count);
     notify_module(m, kDllThreadDetach);
     teb_for_each_bound_thread(notify_thread_detach_for, m);
+    ntdll_notify_dll_load(m, false);
     notify_module(m, kDllProcessDetach);
     teb_unregister_tls_module(m->base);
     u32 base = m->base;
@@ -906,6 +908,7 @@ static Module* load_image(const char* path, u8* raw, usize raw_size, bool as_dll
                 }
             }
         }
+        ntdll_notify_dll_load(m, true);
     }
     return m;
 }

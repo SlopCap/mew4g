@@ -608,6 +608,8 @@ BOOL MEW4GAPI GetOverlappedResult(u32 hFile, void* lpOverlapped, u32* transferre
 BOOL MEW4GAPI GetDiskFreeSpaceExA(const char* directory, u64* free_to_caller, u64* total_bytes, u64* total_free);
 BOOL MEW4GAPI GetDiskFreeSpaceA(const char* directory, u32* sectors_per_cluster, u32* bytes_per_sector, u32* free_clusters, u32* total_clusters);
 BOOL MEW4GAPI InitOnceExecuteOnce(void* once, InitOnceFn fn, void* param, void** context);
+BOOL MEW4GAPI InitOnceBeginInitialize(void* once, u32 flags, BOOL* pending, void** context);
+BOOL MEW4GAPI InitOnceComplete(void* once, u32 flags, void* context);
 BOOL MEW4GAPI DuplicateHandle(u32 source_process, u32 source_handle, u32 target_process, u32* target_handle, u32 access, BOOL inherit, u32 options);
 BOOL MEW4GAPI GetDiskFreeSpaceExW(const u16* directory, u64* free_to_caller, u64* total_bytes, u64* total_free);
 BOOL MEW4GAPI ReadFileEx(u32 hFile, void* lpBuffer, u32 nBytes, void* lpOverlapped, u32 completion_routine);
@@ -665,6 +667,7 @@ BOOL MEW4GAPI LockFile(u32 hFile, u32 offset_low, u32 offset_high, u32 bytes_low
 BOOL MEW4GAPI UnlockFile(u32 hFile, u32 offset_low, u32 offset_high, u32 bytes_low, u32 bytes_high);
 u32 MEW4GAPI CreateFileA(const char* lpFileName, u32 dwDesiredAccess, u32 dwShareMode, void* lpSecurityAttributes, u32 dwCreationDisposition, u32 dwFlagsAndAttributes, u32 hTemplateFile);
 u32 MEW4GAPI CreateFileW(const u16* lpFileName, u32 dwDesiredAccess, u32 dwShareMode, void* lpSecurityAttributes, u32 dwCreationDisposition, u32 dwFlagsAndAttributes, u32 hTemplateFile);
+u32 MEW4GAPI CreateFile2(const u16* lpFileName, u32 dwDesiredAccess, u32 dwShareMode, u32 dwCreationDisposition, const void* pCreateExParams);
 BOOL MEW4GAPI DeleteFileA(const char* name);
 BOOL MEW4GAPI DeleteFileW(const u16* name);
 BOOL MEW4GAPI CreateDirectoryA(const char* name, void* sa);
@@ -680,6 +683,7 @@ u32 MEW4GAPI WaitForSingleObjectEx(u32 handle, u32 ms, BOOL alertable);
 u32 MEW4GAPI WaitForMultipleObjectsEx(u32 count, const u32* handles, BOOL wait_all, u32 ms, BOOL alertable);
 i32 MEW4GAPI CompareStringA(u32 locale, u32 flags, const char* a, i32 alen, const char* b, i32 blen);
 i32 MEW4GAPI CompareStringW(u32 locale, u32 flags, const u16* a, i32 alen, const u16* b, i32 blen);
+i32 MEW4GAPI CompareStringOrdinal(const u16* a, i32 alen, const u16* b, i32 blen, BOOL ignore_case);
 i32 MEW4GAPI LCMapStringEx(const u16* locale, u32 flags, const u16* src, i32 count, u16* dst, i32 dst_len, const void* version, const void* reserved, i32 sort_handle);
 BOOL MEW4GAPI AreFileApisANSI(void);
 u64 MEW4GAPI VerSetConditionMask(u64 mask, u32 type, u8 condition);

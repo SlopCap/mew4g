@@ -1192,6 +1192,7 @@ BOOL MEW4GAPI SetDlgItemTextW(u32 hwnd, i32 id, const u16* text);
 BOOL MEW4GAPI SetDoubleClickTime(u32 ms);
 u32 MEW4GAPI SetFocus(u32 hwnd);
 BOOL MEW4GAPI SetForegroundWindow(u32 hwnd);
+void MEW4GAPI SwitchToThisWindow(u32 hwnd, BOOL alt_tab);
 BOOL MEW4GAPI SetKeyboardState(const u8* state);
 void MEW4GAPI SetLastErrorEx(u32 code, u32 type);
 BOOL MEW4GAPI SetLayeredWindowAttributes(u32 hwnd, u32 color_key, u8 alpha, u32 flags);

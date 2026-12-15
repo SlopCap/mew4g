@@ -341,6 +341,36 @@ u32 MEW4GAPI ReportFault(void* exception_pointers, u32 options) {
     return 0; // frrvOk: report handled, let the caller continue
 }
 
+BOOL MEW4GAPI ImageEnumerateCertificates(u32 file_handle, u16 type_filter,
+                                         u32* cert_count, u32* indices, u32 index_count) {
+    (void)file_handle;
+    (void)type_filter;
+    (void)indices;
+    (void)index_count;
+    if (cert_count)
+        *cert_count = 0;
+    return TRUE_;
+}
+
+BOOL MEW4GAPI ImageGetCertificateData(u32 file_handle, u32 cert_index,
+                                      void* certificate, u32* required_length) {
+    (void)file_handle;
+    (void)cert_index;
+    (void)certificate;
+    if (required_length)
+        *required_length = 0;
+    teb_set_last_error(87); // ERROR_INVALID_PARAMETER
+    return FALSE_;
+}
+
+BOOL MEW4GAPI ImageGetCertificateHeader(u32 file_handle, u32 cert_index, void* header) {
+    (void)file_handle;
+    (void)cert_index;
+    (void)header;
+    teb_set_last_error(87); // ERROR_INVALID_PARAMETER
+    return FALSE_;
+}
+
 } // extern "C"
 
 static const ModuleExport g_imagehlp_exports[] = {
@@ -356,6 +386,9 @@ static const ModuleExport g_imagehlp_exports[] = {
     {"SymGetModuleInfo", 0, (void*)(uptr)&SymGetModuleInfo, nullptr},
     {"UnDecorateSymbolName", 0, (void*)(uptr)&UnDecorateSymbolName, nullptr},
     {"ImagehlpApiVersion", 0, (void*)(uptr)&ImagehlpApiVersion, nullptr},
+    {"ImageEnumerateCertificates", 0, (void*)(uptr)&ImageEnumerateCertificates, nullptr},
+    {"ImageGetCertificateData", 0, (void*)(uptr)&ImageGetCertificateData, nullptr},
+    {"ImageGetCertificateHeader", 0, (void*)(uptr)&ImageGetCertificateHeader, nullptr},
 };
 
 static const ModuleExport g_dbghelp_exports[] = {

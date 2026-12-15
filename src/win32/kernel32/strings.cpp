@@ -710,6 +710,42 @@ i32 MEW4GAPI CompareStringW(u32 locale, u32 flags, const u16* a, i32 alen,
     return order < 0 ? 1 : (order > 0 ? 3 : 2);
 }
 
+i32 MEW4GAPI CompareStringOrdinal(const u16* a, i32 alen, const u16* b, i32 blen,
+                                  BOOL ignore_case) {
+    if (!a || !b) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return 0;
+    }
+    if (alen < 0) {
+        alen = 0;
+        while (a[alen])
+            alen++;
+    }
+    if (blen < 0) {
+        blen = 0;
+        while (b[blen])
+            blen++;
+    }
+    i32 n = alen < blen ? alen : blen;
+    for (i32 i = 0; i < n; i++) {
+        u32 ca = a[i];
+        u32 cb = b[i];
+        if (ignore_case) {
+            ca = unicode::to_upper(ca);
+            cb = unicode::to_upper(cb);
+        }
+        if (ca < cb)
+            return 1; // CSTR_LESS_THAN
+        if (ca > cb)
+            return 3; // CSTR_GREATER_THAN
+    }
+    if (alen < blen)
+        return 1;
+    if (alen > blen)
+        return 3;
+    return 2; // CSTR_EQUAL
+}
+
 i32 MEW4GAPI LCMapStringEx(const u16* locale, u32 flags, const u16* src,
                           i32 count, u16* dst, i32 dst_len, const void* version,
                           const void* reserved, i32 sort_handle) {

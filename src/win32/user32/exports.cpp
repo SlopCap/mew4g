@@ -443,6 +443,7 @@ static const ModuleExport g_user32_exports[] = {
     {"GetDesktopWindow", 0, (void*)(uptr)&GetDesktopWindow, nullptr},
     {"GetActiveWindow", 0, (void*)(uptr)&GetActiveWindow, nullptr},
     {"SetForegroundWindow", 0, (void*)(uptr)&SetForegroundWindow, nullptr},
+    {"SwitchToThisWindow", 0, (void*)(uptr)&SwitchToThisWindow, nullptr},
     {"GetMenu", 0, (void*)(uptr)&GetMenu, nullptr},
     {"EndDialog", 0, (void*)(uptr)&EndDialog, nullptr},
     {"EnumWindows", 0, (void*)(uptr)&EnumWindows, nullptr},

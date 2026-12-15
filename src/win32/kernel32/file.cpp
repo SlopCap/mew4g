@@ -938,6 +938,23 @@ u32 MEW4GAPI CreateFileW(const u16* lpFileName, u32 dwDesiredAccess, u32 dwShare
                          dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile);
 }
 
+u32 MEW4GAPI CreateFile2(const u16* lpFileName, u32 dwDesiredAccess, u32 dwShareMode,
+                         u32 dwCreationDisposition, const void* pCreateExParams) {
+    u32 flags = 0;
+    void* sa = nullptr;
+    u32 tmpl = 0;
+    if (pCreateExParams) {
+        const u32* p = (const u32*)pCreateExParams;
+        if (p[0] >= 24) {
+            flags = p[1] | p[2] | p[3];
+            sa = (void*)(uptr)p[4];
+            tmpl = p[5];
+        }
+    }
+    return CreateFileW(lpFileName, dwDesiredAccess, dwShareMode, sa,
+                       dwCreationDisposition, flags, tmpl);
+}
+
 static BOOL delete_file_utf8(const char* name) {
     if (!name) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
