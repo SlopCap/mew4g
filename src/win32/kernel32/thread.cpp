@@ -168,7 +168,11 @@ struct TimerObj {
 };
 
 struct CritObj {
-    mew4g_mutex_t mutex;
+    mew4g_mutex_t guard;
+    mew4g_cond_t cond;
+    u32 owner;
+    i32 count;
+    u32 waiters;
     u8 debug_info[64];
 };
 
@@ -1727,9 +1731,11 @@ void MEW4GAPI InitializeCriticalSection(CRITICAL_SECTION* cs) {
     CritObj* c = (CritObj*)calloc(1, sizeof(CritObj));
     if (!c)
         return;
-    mew4g_mutex_init(&c->mutex, 1);
+    mew4g_mutex_init(&c->guard, 0);
+    mew4g_cond_init(&c->cond);
     memset(cs, 0, sizeof(*cs));
     cs->DebugInfo = (u32)(uptr)c->debug_info;
+    cs->LockCount = -1;
     cs->LockSemaphore = (u32)(uptr)c;
     cs->SpinCount = kCritMagic;
 }
@@ -2013,9 +2019,19 @@ BOOL MEW4GAPI SleepConditionVariableSRW(void* cv, void* srw, u32 ms, u32 flags) 
 static u32 crit_release_all(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return 0;
-    u32 depth = (u32)cs->RecursionCount;
-    for (u32 i = 0; i < depth; i++)
-        LeaveCriticalSection(cs);
+    CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
+    mew4g_mutex_lock(&c->guard);
+    u32 depth = c->count > 0 ? (u32)c->count : 0;
+    if (depth > 0) {
+        c->count = 0;
+        c->owner = 0;
+        cs->RecursionCount = 0;
+        cs->OwningThread = 0;
+        cs->LockCount = -1;
+        if (c->waiters > 0)
+            mew4g_cond_signal(&c->cond);
+    }
+    mew4g_mutex_unlock(&c->guard);
     return depth;
 }
 
@@ -2060,19 +2076,43 @@ void MEW4GAPI EnterCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    mew4g_mutex_lock(&c->mutex);
-    cs->OwningThread = guest_thread_current_id();
-    cs->RecursionCount++;
+    u32 self = guest_thread_current_id();
+    mew4g_mutex_lock(&c->guard);
+    if (c->owner == self) {
+        c->count++;
+        cs->RecursionCount = c->count;
+        mew4g_mutex_unlock(&c->guard);
+        return;
+    }
+    while (c->owner != 0) {
+        c->waiters++;
+        mew4g_cond_wait(&c->cond, &c->guard);
+        c->waiters--;
+    }
+    c->owner = self;
+    c->count = 1;
+    cs->OwningThread = self;
+    cs->RecursionCount = 1;
+    cs->LockCount = (i32)c->waiters;
+    mew4g_mutex_unlock(&c->guard);
 }
 
 BOOL MEW4GAPI TryEnterCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return FALSE_;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    if (mew4g_mutex_trylock(&c->mutex) != 0)
+    u32 self = guest_thread_current_id();
+    mew4g_mutex_lock(&c->guard);
+    if (c->owner != 0 && c->owner != self) {
+        mew4g_mutex_unlock(&c->guard);
         return FALSE_;
-    cs->OwningThread = guest_thread_current_id();
-    cs->RecursionCount++;
+    }
+    c->owner = self;
+    c->count++;
+    cs->OwningThread = self;
+    cs->RecursionCount = c->count;
+    cs->LockCount = (i32)c->waiters;
+    mew4g_mutex_unlock(&c->guard);
     return TRUE_;
 }
 
@@ -2080,22 +2120,32 @@ void MEW4GAPI LeaveCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    u32 self = guest_thread_current_id();
-    // Unlocking another thread's section is undefined on Windows and would
-    // release the host mutex from the wrong thread here, so refuse it.
-    if (cs->RecursionCount <= 0 || (cs->OwningThread && cs->OwningThread != self))
+    mew4g_mutex_lock(&c->guard);
+    // Windows' RtlLeaveCriticalSection does not require the leaving thread to
+    // match OwningThread: some engines (e.g. RAGE's ref-counted worker pool)
+    // enter on the first worker and leave on the last worker to finish.
+    if (c->count <= 0) {
+        mew4g_mutex_unlock(&c->guard);
         return;
-    cs->RecursionCount--;
-    if (cs->RecursionCount == 0)
+    }
+    c->count--;
+    cs->RecursionCount = c->count;
+    if (c->count == 0) {
+        c->owner = 0;
         cs->OwningThread = 0;
-    mew4g_mutex_unlock(&c->mutex);
+        cs->LockCount = -1;
+        if (c->waiters > 0)
+            mew4g_cond_signal(&c->cond);
+    }
+    mew4g_mutex_unlock(&c->guard);
 }
 
 void MEW4GAPI DeleteCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    mew4g_mutex_destroy(&c->mutex);
+    mew4g_cond_destroy(&c->cond);
+    mew4g_mutex_destroy(&c->guard);
     free(c);
     memset(cs, 0, sizeof(*cs));
 }
