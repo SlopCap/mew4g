@@ -240,6 +240,44 @@ inline constexpr Mew4gConfiguredExe mew4g_configured_gl_exe{MEW4G_GL_FALLBACK_EX
 // build reads this value directly from this header.
 #define MEW4G_DXVK_SHADER_COMPILATION "dyasync"
 
+// Built-in DXVK configuration options in standard dxvk.conf "key = value"
+// syntax, separated by newlines or ';'. Parsed at startup by DXVK without
+// reading any dxvk.conf from disk (and without recompiling DXVK when edited).
+// Leave empty for DXVK defaults.
+//
+// Common options:
+//   d3d9.floatEmulation = Strict | True | False
+//   d3d9.lenientClear = True | False
+//   d3d9.deferSurfaceCreation = True | False
+//   d3d9.maxFrameLatency = 1
+//   d3d9.maxAvailableMemory = 2048
+//   d3d9.samplerAnisotropy = 16
+//   d3d9.invariantPosition = True | False
+//   d3d9.strictPow = True | False
+//   d3d9.cachedDynamicBuffers = True | False
+//   d3d9.seamlessCubes = True | False
+//   d3d9.supportDFFormats = False
+//   d3d9.forceSwapchainMSAA = 4
+//   d3d11.cachedDynamicResources = a | v | i | c
+//   d3d11.invariantPosition = True | False
+//   d3d11.relaxedBarriers = True | False
+//   d3d11.maxFeatureLevel = 11_0 | 10_1 | 10_0
+//   dxgi.maxFrameRate = 60
+//   dxgi.syncInterval = 0 | 1
+//   dxgi.customVendorId = 10de | 1002 | 8086
+//   dxgi.customDeviceId = ...
+//   dxgi.hideNvidiaGpu = True | False
+//   dxgi.hideIntelGpu = True | False
+//   dxgi.hideAmdGpu = True | False
+//   dxgi.deferSurfaceCreation = True | False
+//   ddraw.forceLegacyPresent = True | False
+//   dxvk.numCompilerThreads = 0
+//   dxvk.tearFree = True | False
+//
+// Example:
+//   #define MEW4G_DXVK_CONFIG "d3d9.deferSurfaceCreation = True; d3d9.maxFrameLatency = 1"
+#define MEW4G_DXVK_CONFIG ""
+
 // Capture successfully compiled Vulkan pipelines to mew4g-pso.bin in the
 // startup directory. Disable after recording and rebuild to ship the capture.
 #define MEW4G_DXVK_PSO_CAPTURE 0

@@ -57,6 +57,10 @@ extern "C" void mew4g_dxvk_hwnd_resize_target(u32 hwnd, i32 width, i32 height) {
     }
 }
 
+extern "C" const char* mew4g_dxvk_config(void) {
+    return MEW4G_DXVK_CONFIG;
+}
+
 extern "C" void user32_set_dxvk_fullscreen(void* sdl, bool fullscreen);
 
 // Route DXVK's fullscreen transitions through ui_bridge so UiWindowState tracks
