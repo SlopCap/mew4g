@@ -212,9 +212,12 @@ constexpr u32 DIERR_DEVICENOTREG_ = 0x80040154; // REGDB_E_CLASSNOTREG
 constexpr u32 DIERR_UNPLUGGED_ = 0x80040209;
 
 static u32 device_type_for(u32 kind);
-static const GUID* device_guid_for(u32 kind);
+static GUID gamepad_guid_for_slot(u32 slot);
+static bool gamepad_slot_from_guid(const GUID* guid, u32* out_slot);
+static GUID device_guid_for(u32 kind, u32 slot = 0);
 template<typename Char>
-static void fill_device_instance(DIDEVICEINSTANCE_<Char>* inst, u32 kind, const char* product);
+static void fill_device_instance(DIDEVICEINSTANCE_<Char>* inst, u32 kind, const char* product,
+                                 u32 slot = 0);
 
 constexpr i32 DI_OK_ = 0;
 constexpr i32 DIERR_OBJECTNOTFOUND_ = (i32)0x80070002u; // ERROR_FILE_NOT_FOUND
@@ -312,7 +315,8 @@ struct DInput8Object {
 struct DIDeviceObject {
     DIDeviceView ansi, unicode;
     u32 refcount;
-    u32 kind; // 1 keyboard, 2 mouse
+    u32 kind;     // 1 keyboard, 2 mouse, 3 gamepad
+    u32 joy_slot; // 0..kGamepadMaxSlots-1 when kind == 3
     bool acquired;
     bool input_begun; // the first Acquire installed the input path
     i32 last_x;
@@ -559,17 +563,19 @@ static i32 MEW4GAPI di8_CreateDevice(void* self, const GUID* guid, void** out, v
     dev->ansi = {&g_di_device_vtbl, dev, false};
     dev->unicode = {&g_di_device_vtbl, dev, true};
     dev->refcount = 1;
+    u32 joy_slot = 0;
     if (!memcmp(guid, &GUID_SysKeyboard, sizeof(GUID))) {
         dev->kind = 1;
     } else if (!memcmp(guid, &GUID_SysMouse, sizeof(GUID))) {
         dev->kind = 2;
-    } else if (!memcmp(guid, &GUID_SysJoystick, sizeof(GUID))) {
+    } else if (gamepad_slot_from_guid(guid, &joy_slot)) {
         GamepadSnapshot gp;
-        if (!gamepad_get_snapshot(&gp)) {
+        if (!gamepad_get_snapshot(joy_slot, &gp)) {
             free(dev);
             return DIERR_DEVICENOTREG_;
         }
         dev->kind = 3;
+        dev->joy_slot = joy_slot;
     } else {
         free(dev);
         return DIERR_DEVICENOTREG_;
@@ -661,15 +667,20 @@ static i32 enum_devices(u32 type, void* callback, void* ref, u32 flags) {
         // path, which then never receives axes from this runtime; XInput is
         // the path the game actually uses for controller input. DirectInput
         // gamepad enumeration stays available for titles that need it.
-        GamepadSnapshot gp;
-        bool pad = MEW4G_DINPUT_GAMEPAD && gamepad_get_snapshot(&gp);
-        LOG_DEBUG("dinput8: EnumDevices type=%u gamepad=%d", type, pad ? 1 : 0);
-        if (pad) {
-            DIDEVICEINSTANCE_<Char> inst;
-            fill_device_instance(&inst, 3, gp.name);
-            if (cb(&inst, ref) == DIENUM_STOP_)
-                return DI_OK_;
+        u32 found = 0;
+        if (MEW4G_DINPUT_GAMEPAD) {
+            for (u32 slot = 0; slot < kGamepadMaxSlots; slot++) {
+                GamepadSnapshot gp;
+                if (!gamepad_get_snapshot(slot, &gp))
+                    continue;
+                found++;
+                DIDEVICEINSTANCE_<Char> inst;
+                fill_device_instance(&inst, 3, gp.name, slot);
+                if (cb(&inst, ref) == DIENUM_STOP_)
+                    return DI_OK_;
+            }
         }
+        LOG_DEBUG("dinput8: EnumDevices type=%u gamepads=%u", type, found);
     }
     return DI_OK_;
 }
@@ -688,9 +699,10 @@ static i32 MEW4GAPI di8_GetDeviceStatus(void* self, const GUID* guid) {
     if (memcmp(guid, &GUID_SysKeyboard, sizeof(GUID)) == 0 ||
         memcmp(guid, &GUID_SysMouse, sizeof(GUID)) == 0)
         return DI_OK_;
-    if (memcmp(guid, &GUID_SysJoystick, sizeof(GUID)) == 0) {
+    u32 joy_slot = 0;
+    if (gamepad_slot_from_guid(guid, &joy_slot)) {
         GamepadSnapshot gp;
-        return gamepad_get_snapshot(&gp) ? DI_OK_ : (i32)DI_NOTATTACHED_;
+        return gamepad_get_snapshot(joy_slot, &gp) ? DI_OK_ : (i32)DI_NOTATTACHED_;
     }
     return (i32)DI_NOTATTACHED_;
 }
@@ -770,12 +782,32 @@ static u32 device_type_for(u32 kind) {
     return DI8DEVTYPE_GAMEPAD_;
 }
 
-static const GUID* device_guid_for(u32 kind) {
+static GUID gamepad_guid_for_slot(u32 slot) {
+    GUID g = GUID_SysJoystick;
+    g.Data1 += slot;
+    return g;
+}
+
+static bool gamepad_slot_from_guid(const GUID* guid, u32* out_slot) {
+    if (!guid)
+        return false;
+    for (u32 i = 0; i < kGamepadMaxSlots; i++) {
+        GUID g = gamepad_guid_for_slot(i);
+        if (!memcmp(guid, &g, sizeof(GUID))) {
+            if (out_slot)
+                *out_slot = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+static GUID device_guid_for(u32 kind, u32 slot) {
     if (kind == 1)
-        return &GUID_SysKeyboard;
+        return GUID_SysKeyboard;
     if (kind == 2)
-        return &GUID_SysMouse;
-    return &GUID_SysJoystick;
+        return GUID_SysMouse;
+    return gamepad_guid_for_slot(slot);
 }
 
 // The product GUID identifies what the device is, unlike the instance GUID that
@@ -792,12 +824,13 @@ static const GUID& product_guid_for(u32 kind) {
 }
 
 template<typename Char>
-static void fill_device_instance(DIDEVICEINSTANCE_<Char>* inst, u32 kind, const char* product) {
+static void fill_device_instance(DIDEVICEINSTANCE_<Char>* inst, u32 kind, const char* product,
+                                 u32 slot) {
     if (!inst)
         return;
     memset(inst, 0, sizeof(*inst));
     inst->dwSize = sizeof(*inst);
-    inst->guidInstance = *device_guid_for(kind);
+    inst->guidInstance = device_guid_for(kind, slot);
     inst->guidProduct = product_guid_for(kind);
     inst->dwDevType = device_type_for(kind);
     const char* name = kind == 1 ? "Keyboard" : kind == 2 ? "Mouse" : "Gamepad";
@@ -1166,7 +1199,7 @@ static i32 MEW4GAPI dev_GetProperty(void* self, const GUID* guid, void* data) {
         const char* name = dev->kind == 1 ? "Keyboard"
                          : dev->kind == 2 ? "Mouse" : "Gamepad";
         GamepadSnapshot gp;
-        if (dev->kind == 3 && gamepad_get_snapshot(&gp))
+        if (dev->kind == 3 && gamepad_get_snapshot(dev->joy_slot, &gp))
             name = gp.name;
         if (set_string_property(data, name))
             return DI_OK_;
@@ -1175,7 +1208,7 @@ static i32 MEW4GAPI dev_GetProperty(void* self, const GUID* guid, void* data) {
     case 15: { // DIPROP_JOYSTICKID
         DIPROPDWORD* p = (DIPROPDWORD*)data;
         if (p->diph.dwSize >= sizeof(DIPROPDWORD))
-            p->dwData = 0;
+            p->dwData = dev->kind == 3 ? dev->joy_slot : 0;
         return DI_OK_;
     }
     case 20: { // DIPROP_KEYNAME
@@ -1197,11 +1230,15 @@ static i32 MEW4GAPI dev_GetProperty(void* self, const GUID* guid, void* data) {
     case 12: { // DIPROP_GUIDANDPATH (DIPROPGUIDANDPATH: header + GUID + WCHAR[MAX_PATH])
         if (h->dwSize < sizeof(DIPROPHEADER) + sizeof(GUID) + 2)
             return DIERR_INVALIDPARAM_;
+        char path_buf[64];
         const char* path = dev->kind == 1 ? "\\\\?\\mew4g-keyboard"
                          : dev->kind == 2 ? "\\\\?\\mew4g-mouse"
-                                          : "\\\\?\\mew4g-gamepad";
+                                          : (snprintf(path_buf, sizeof(path_buf),
+                                                      "\\\\?\\mew4g-gamepad-%u", dev->joy_slot),
+                                             path_buf);
+        GUID g = device_guid_for(dev->kind, dev->joy_slot);
         u8* dst = (u8*)data;
-        memcpy(dst + sizeof(DIPROPHEADER), device_guid_for(dev->kind), sizeof(GUID));
+        memcpy(dst + sizeof(DIPROPHEADER), &g, sizeof(GUID));
         u32 chars = (h->dwSize - sizeof(DIPROPHEADER) - sizeof(GUID)) / 2;
         utf8_to_utf16(path, -1, (u16*)(dst + sizeof(DIPROPHEADER) + sizeof(GUID)), chars);
         return DI_OK_;
@@ -1362,7 +1399,7 @@ static i32 MEW4GAPI dev_Acquire(void* self) {
     DIDeviceObject* dev = device_owner(self);
     if (dev->kind == 3) {
         GamepadSnapshot gp;
-        if (!gamepad_get_snapshot(&gp))
+        if (!gamepad_get_snapshot(dev->joy_slot, &gp))
             return DIERR_UNPLUGGED_;
     }
     // dinput8_queue_event reads this from the SDL thread under the live-device
@@ -1649,7 +1686,7 @@ static i32 MEW4GAPI dev_GetDeviceState(void* self, u32 size, void* data) {
         if (size < needed)
             return DIERR_INVALIDPARAM_;
         GamepadSnapshot gp;
-        if (!gamepad_get_snapshot(&gp))
+        if (!gamepad_get_snapshot(dev->joy_slot, &gp))
             return DIERR_UNPLUGGED_;
         // Fill a local state so a format shorter than DIJOYSTATE (a custom
         // axis-only descriptor) cannot be written past the end of its buffer.
@@ -1752,7 +1789,7 @@ static i32 MEW4GAPI dev_GetDeviceData(void* self, u32 size, void* data, u32* cou
         mew4g_mutex_unlock(&g_live_devices_lock);
         if (!have_injected) {
             GamepadSnapshot gp;
-            if (!gamepad_get_snapshot(&gp))
+            if (!gamepad_get_snapshot(dev->joy_slot, &gp))
                 return DIERR_UNPLUGGED_;
             i32 raw_axes[6] = {
                 gp.lx, negate_axis16(gp.ly),
@@ -2176,12 +2213,12 @@ static i32 get_device_info(DIDeviceObject* dev, void* info) {
         return DIERR_INVALIDPARAM_;
     const char* product = nullptr;
     GamepadSnapshot gp;
-    if (dev->kind == 3 && gamepad_get_snapshot(&gp))
+    if (dev->kind == 3 && gamepad_get_snapshot(dev->joy_slot, &gp))
         product = gp.name;
     // Honour the caller's dwSize rather than always writing the full DX8
     // structure: a title built against the DX3 header passes a shorter one.
     DIDEVICEINSTANCE_<Char> inst;
-    fill_device_instance(&inst, dev->kind, product);
+    fill_device_instance(&inst, dev->kind, product, dev->joy_slot);
     u32 out_size = *(const u32*)info;
     inst.dwSize = out_size ? out_size : sizeof(inst);
     u32 copy = out_size ? (out_size < sizeof(inst) ? out_size : sizeof(inst))
@@ -2305,6 +2342,7 @@ struct DIEffectObject {
 };
 
 struct RumbleCall {
+    u32 slot;
     u16 left;
     u16 right;
     u32 duration_ms;
@@ -2314,12 +2352,12 @@ struct RumbleCall {
 static void* rumble_on_main(void* p) {
     RumbleCall* a = (RumbleCall*)p;
     if (a->continuous)
-        return (void*)(uptr)(gamepad_rumble_continuous(a->left, a->right) ? 1 : 0);
-    return (void*)(uptr)(gamepad_rumble_for(a->left, a->right, a->duration_ms) ? 1 : 0);
+        return (void*)(uptr)(gamepad_rumble_continuous(a->slot, a->left, a->right) ? 1 : 0);
+    return (void*)(uptr)(gamepad_rumble_for(a->slot, a->left, a->right, a->duration_ms) ? 1 : 0);
 }
 
-static void apply_rumble(u16 left, u16 right, u32 duration_ms, bool continuous) {
-    RumbleCall args = {left, right, duration_ms, continuous};
+static void apply_rumble(u32 slot, u16 left, u16 right, u32 duration_ms, bool continuous) {
+    RumbleCall args = {slot, left, right, duration_ms, continuous};
     if (ui_bridge_is_main_thread())
         rumble_on_main(&args);
     else
@@ -2372,10 +2410,10 @@ static void apply_device_effects(DIDeviceObject* dev) {
     silent = !dev->ff_actuators || dev->ff_paused || amp == 0;
     mew4g_mutex_unlock(&g_ff_lock);
     if (silent) {
-        apply_rumble(0, 0, 0, false);
+        apply_rumble(dev->joy_slot, 0, 0, 0, false);
         return;
     }
-    apply_rumble(amp, amp, duration, continuous);
+    apply_rumble(dev->joy_slot, amp, amp, duration, continuous);
 }
 
 static i32 MEW4GAPI effect_QueryInterface(void* self, const GUID* iid, void** out) {
@@ -2820,7 +2858,7 @@ static i32 MEW4GAPI dev_Poll(void* self) {
         return DIERR_NOTACQUIRED_;
     if (dev->kind == 3) {
         GamepadSnapshot gp;
-        if (!gamepad_get_snapshot(&gp))
+        if (!gamepad_get_snapshot(dev->joy_slot, &gp))
             return DIERR_UNPLUGGED_;
     }
     return DI_OK_;

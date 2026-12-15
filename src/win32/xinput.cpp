@@ -50,28 +50,30 @@ struct XINPUT_KEYSTROKE {
     u8 HidCode;
 };
 
-static bool snapshot_connected(void) {
+static bool snapshot_connected(u32 slot) {
     GamepadSnapshot s;
-    return gamepad_get_snapshot(&s);
+    return gamepad_get_snapshot(slot, &s);
 }
 
 // Vibration updates and enable transitions are serialized on the host UI thread.
 // The reporting flag is read atomically by XInputGetState on guest threads.
 static bool g_xinput_enabled = true;
-static XINPUT_VIBRATION g_last_vibration = {};
+static XINPUT_VIBRATION g_last_vibration[kGamepadMaxSlots] = {};
 static mew4g_mutex_t g_state_lock = MEW4G_MUTEX_INITIALIZER;
-static XINPUT_GAMEPAD g_reported_gamepad = {};
-static u32 g_reported_packet = 0;
-static bool g_have_reported_gamepad = false;
+static XINPUT_GAMEPAD g_reported_gamepad[kGamepadMaxSlots] = {};
+static u32 g_reported_packet[kGamepadMaxSlots] = {};
+static bool g_have_reported_gamepad[kGamepadMaxSlots] = {};
+static bool g_have_logged_connected[kGamepadMaxSlots] = {};
+static bool g_last_logged_connected[kGamepadMaxSlots] = {};
 
 // Input is sampled on the host event pump, not on XInputGetKeystroke calls,
 // so a press and release between guest polls still produces both events.
 static mew4g_mutex_t g_key_lock = MEW4G_MUTEX_INITIALIZER;
 static XINPUT_KEYSTROKE g_key_queue[128];
 static u32 g_key_head = 0, g_key_count = 0;
-static u32 g_key_bits = 0;
-static bool g_key_connected = false;
-static u64 g_key_repeat_at[32];
+static u32 g_key_bits[kGamepadMaxSlots] = {};
+static bool g_key_connected[kGamepadMaxSlots] = {};
+static u64 g_key_repeat_at[kGamepadMaxSlots][32] = {};
 static const u16 g_key_codes[32] = {
     0x5800, 0x5801, 0x5802, 0x5803, 0x5804, 0x5805, 0x5806, 0x5807,
     0x5810, 0x5811, 0x5812, 0x5813, 0x5814, 0x5815, 0x5816, 0x5817,
@@ -93,21 +95,42 @@ static u32 stick_key(i16 x, i16 y, i32 deadzone, u32 base) {
     return 0;
 }
 
-static void enqueue_key(u32 key, u16 flags) {
+static void enqueue_key(u32 slot, u32 key, u16 flags) {
     if (g_key_count == ARRAY_SIZE(g_key_queue)) {
         g_key_head = (g_key_head + 1) % ARRAY_SIZE(g_key_queue);
         --g_key_count;
     }
     u32 tail = (g_key_head + g_key_count++) % ARRAY_SIZE(g_key_queue);
-    g_key_queue[tail] = {g_key_codes[key], 0, flags, 0, 0};
+    g_key_queue[tail] = {g_key_codes[key], 0, flags, (u8)slot, 0};
 }
 
-void xinput_gamepad_update(const GamepadSnapshot* snapshot) {
+static void purge_keys_for_slot(u32 slot) {
+    u32 out = 0;
+    for (u32 i = 0; i < g_key_count; i++) {
+        u32 idx = (g_key_head + i) % ARRAY_SIZE(g_key_queue);
+        if (g_key_queue[idx].UserIndex != (u8)slot) {
+            u32 dst = (g_key_head + out) % ARRAY_SIZE(g_key_queue);
+            if (dst != idx)
+                g_key_queue[dst] = g_key_queue[idx];
+            out++;
+        }
+    }
+    g_key_count = out;
+    if (g_key_count == 0)
+        g_key_head = 0;
+}
+
+void xinput_gamepad_update(u32 slot, const GamepadSnapshot* snapshot) {
+    if (slot >= kGamepadMaxSlots)
+        return;
     mew4g_mutex_lock(&g_key_lock);
     if (!snapshot || !snapshot->connected) {
-        g_key_connected = false;
-        g_key_bits = 0;
-        g_key_head = g_key_count = 0;
+        if (g_key_connected[slot]) {
+            g_key_connected[slot] = false;
+            g_key_bits[slot] = 0;
+            purge_keys_for_slot(slot);
+        }
+        g_last_vibration[slot] = {};
         mew4g_mutex_unlock(&g_key_lock);
         return;
     }
@@ -122,28 +145,37 @@ void xinput_gamepad_update(const GamepadSnapshot* snapshot) {
                (enabled ? stick_key(snapshot->lx, snapshot->ly, 7849, 16) : 0) |
                (enabled ? stick_key(snapshot->rx, snapshot->ry, 8689, 24) : 0);
     u64 now = time_get_tick_count64();
-    if (!g_key_connected) { g_key_bits = 0; g_key_connected = true; }
+    if (!g_key_connected[slot]) {
+        g_key_bits[slot] = 0;
+        g_key_connected[slot] = true;
+    }
     for (u32 i = 0; i < ARRAY_SIZE(g_key_codes); i++) {
         u32 bit = 1u << i;
-        if ((bits & bit) != (g_key_bits & bit)) {
-            enqueue_key(i, (bits & bit) ? 1 : 2);
-            g_key_repeat_at[i] = now + 500;
-        } else if ((bits & bit) && now >= g_key_repeat_at[i]) {
-            enqueue_key(i, 1 | 4);
-            g_key_repeat_at[i] = now + 100;
+        if ((bits & bit) != (g_key_bits[slot] & bit)) {
+            enqueue_key(slot, i, (bits & bit) ? 1 : 2);
+            g_key_repeat_at[slot][i] = now + 500;
+        } else if ((bits & bit) && now >= g_key_repeat_at[slot][i]) {
+            enqueue_key(slot, i, 1 | 4);
+            g_key_repeat_at[slot][i] = now + 100;
         }
     }
-    g_key_bits = bits;
+    g_key_bits[slot] = bits;
     mew4g_mutex_unlock(&g_key_lock);
 }
 
+struct VibrationArgs {
+    u32 slot;
+    XINPUT_VIBRATION vibration;
+};
+
 static void* set_vibration_main(void* p) {
-    XINPUT_VIBRATION* vibration = (XINPUT_VIBRATION*)p;
-    if (!snapshot_connected())
+    VibrationArgs* args = (VibrationArgs*)p;
+    if (args->slot >= kGamepadMaxSlots || !snapshot_connected(args->slot))
         return nullptr;
-    g_last_vibration = *vibration;
+    g_last_vibration[args->slot] = args->vibration;
     if (__atomic_load_n(&g_xinput_enabled, __ATOMIC_ACQUIRE))
-        gamepad_rumble(vibration->wLeftMotorSpeed, vibration->wRightMotorSpeed);
+        gamepad_rumble(args->slot, args->vibration.wLeftMotorSpeed,
+                       args->vibration.wRightMotorSpeed);
     return (void*)(uptr)1;
 }
 
@@ -151,11 +183,14 @@ static void* enable_main(void* p) {
     bool enabled = (uptr)p != 0;
     bool previous = __atomic_exchange_n(&g_xinput_enabled, enabled, __ATOMIC_ACQ_REL);
     if (previous != enabled) {
-        GamepadSnapshot snapshot;
-        if (gamepad_get_snapshot(&snapshot)) {
-            gamepad_rumble(enabled ? g_last_vibration.wLeftMotorSpeed : 0,
-                           enabled ? g_last_vibration.wRightMotorSpeed : 0);
-            xinput_gamepad_update(&snapshot);
+        for (u32 slot = 0; slot < kGamepadMaxSlots; slot++) {
+            GamepadSnapshot snapshot;
+            if (gamepad_get_snapshot(slot, &snapshot)) {
+                gamepad_rumble(slot,
+                               enabled ? g_last_vibration[slot].wLeftMotorSpeed : 0,
+                               enabled ? g_last_vibration[slot].wRightMotorSpeed : 0);
+                xinput_gamepad_update(slot, &snapshot);
+            }
         }
     }
     return nullptr;
@@ -164,18 +199,18 @@ static void* enable_main(void* p) {
 static u32 xinput_get_state_impl(u32 index, XINPUT_STATE* state, bool include_guide) {
     if (!state)
         return ERROR_INVALID_PARAMETER;
-    if (index != 0)
+    if (index >= kGamepadMaxSlots)
         return ERROR_DEVICE_NOT_CONNECTED;
     mew4g_mutex_lock(&g_state_lock);
     GamepadSnapshot s;
-    bool connected = gamepad_get_snapshot(&s);
-    static int last = -1;
-    if ((int)connected != last) {
-        last = connected ? 1 : 0;
-        LOG_INFO("xinput: slot 0 %s", connected ? "connected" : "disconnected");
+    bool connected = gamepad_get_snapshot(index, &s);
+    if (!g_have_logged_connected[index] || connected != g_last_logged_connected[index]) {
+        g_have_logged_connected[index] = true;
+        g_last_logged_connected[index] = connected;
+        LOG_INFO("xinput: slot %u %s", index, connected ? "connected" : "disconnected");
     }
     if (!connected) {
-        g_have_reported_gamepad = false;
+        g_have_reported_gamepad[index] = false;
         mew4g_mutex_unlock(&g_state_lock);
         return ERROR_DEVICE_NOT_CONNECTED;
     }
@@ -189,14 +224,14 @@ static u32 xinput_get_state_impl(u32 index, XINPUT_STATE* state, bool include_gu
         reported.sThumbRX = s.rx;
         reported.sThumbRY = s.ry;
     }
-    if (!g_have_reported_gamepad) {
-        g_reported_packet = s.packet;
-        g_have_reported_gamepad = true;
-    } else if (memcmp(&reported, &g_reported_gamepad, sizeof(reported)) != 0) {
-        ++g_reported_packet;
+    if (!g_have_reported_gamepad[index]) {
+        g_reported_packet[index] = s.packet;
+        g_have_reported_gamepad[index] = true;
+    } else if (memcmp(&reported, &g_reported_gamepad[index], sizeof(reported)) != 0) {
+        ++g_reported_packet[index];
     }
-    g_reported_gamepad = reported;
-    state->dwPacketNumber = g_reported_packet;
+    g_reported_gamepad[index] = reported;
+    state->dwPacketNumber = g_reported_packet[index];
     state->Gamepad = reported;
     mew4g_mutex_unlock(&g_state_lock);
     return 0;
@@ -211,11 +246,11 @@ u32 MEW4GAPI XInputGetState(u32 index, XINPUT_STATE* state) {
 u32 MEW4GAPI XInputSetState(u32 index, XINPUT_VIBRATION* vibration) {
     if (!vibration)
         return ERROR_INVALID_PARAMETER;
-    if (index != 0)
+    if (index >= kGamepadMaxSlots)
         return ERROR_DEVICE_NOT_CONNECTED;
-    if (!snapshot_connected())
+    if (!snapshot_connected(index))
         return ERROR_DEVICE_NOT_CONNECTED;
-    XINPUT_VIBRATION args = *vibration;
+    VibrationArgs args = {index, *vibration};
     void* r;
     if (ui_bridge_is_main_thread())
         r = set_vibration_main(&args);
@@ -228,7 +263,7 @@ u32 MEW4GAPI XInputGetCapabilities(u32 index, u32 flags, XINPUT_CAPABILITIES* ca
     (void)flags;
     if (!caps)
         return ERROR_INVALID_PARAMETER;
-    if (index != 0 || !snapshot_connected())
+    if (index >= kGamepadMaxSlots || !snapshot_connected(index))
         return ERROR_DEVICE_NOT_CONNECTED;
     memset(caps, 0, sizeof(*caps));
     caps->Type = 1;    // XINPUT_DEVTYPE_GAMEPAD
@@ -258,7 +293,7 @@ u32 MEW4GAPI XInputGetBatteryInformation(u32 index, u8 type,
     (void)type;
     if (!battery)
         return ERROR_INVALID_PARAMETER;
-    if (index != 0 || !snapshot_connected())
+    if (index >= kGamepadMaxSlots || !snapshot_connected(index))
         return ERROR_DEVICE_NOT_CONNECTED;
     battery->BatteryType = 1; // BATTERY_TYPE_WIRED
     battery->BatteryLevel = 3; // BATTERY_LEVEL_FULL (level is undefined for wired devices)
@@ -269,21 +304,49 @@ u32 MEW4GAPI XInputGetKeystroke(u32 index, u32 flags, XINPUT_KEYSTROKE* keystrok
     (void)flags;
     if (!keystroke)
         return ERROR_INVALID_PARAMETER;
-    // XUSER_INDEX_ANY asks for keystrokes from any user and reports
-    // ERROR_EMPTY when nothing is queued, even with no pad connected.
     bool any_user = index == 0xffu;
-    if ((!any_user && index != 0) || (!any_user && !snapshot_connected()))
+    if (any_user) {
+        bool any_connected = false;
+        for (u32 slot = 0; slot < kGamepadMaxSlots; slot++) {
+            if (snapshot_connected(slot)) {
+                any_connected = true;
+                break;
+            }
+        }
+        if (!any_connected)
+            return ERROR_DEVICE_NOT_CONNECTED;
+    } else if (index >= kGamepadMaxSlots || !snapshot_connected(index)) {
         return ERROR_DEVICE_NOT_CONNECTED;
+    }
     mew4g_mutex_lock(&g_key_lock);
     if (!g_key_count) {
         mew4g_mutex_unlock(&g_key_lock);
         return 1168; // ERROR_EMPTY
     }
-    *keystroke = g_key_queue[g_key_head];
-    g_key_head = (g_key_head + 1) % ARRAY_SIZE(g_key_queue);
-    --g_key_count;
+    if (any_user) {
+        *keystroke = g_key_queue[g_key_head];
+        g_key_head = (g_key_head + 1) % ARRAY_SIZE(g_key_queue);
+        --g_key_count;
+        mew4g_mutex_unlock(&g_key_lock);
+        return 0;
+    }
+    for (u32 i = 0; i < g_key_count; i++) {
+        u32 idx = (g_key_head + i) % ARRAY_SIZE(g_key_queue);
+        if (g_key_queue[idx].UserIndex == (u8)index) {
+            *keystroke = g_key_queue[idx];
+            // Shift subsequent items down by one to preserve FIFO order.
+            for (u32 j = i; j + 1 < g_key_count; j++) {
+                u32 cur = (g_key_head + j) % ARRAY_SIZE(g_key_queue);
+                u32 nxt = (g_key_head + j + 1) % ARRAY_SIZE(g_key_queue);
+                g_key_queue[cur] = g_key_queue[nxt];
+            }
+            --g_key_count;
+            mew4g_mutex_unlock(&g_key_lock);
+            return 0;
+        }
+    }
     mew4g_mutex_unlock(&g_key_lock);
-    return 0;
+    return 1168; // ERROR_EMPTY
 }
 
 u32 MEW4GAPI XInputGetStateEx(u32 index, XINPUT_STATE* state) {
@@ -294,12 +357,10 @@ u32 MEW4GAPI XInputGetStateEx(u32 index, XINPUT_STATE* state) {
 
 extern "C" u32 MEW4GAPI XInputGetDSoundAudioDeviceGuids(u32 index, GUID* render,
                                                      GUID* capture) {
-    if (index >= 4)
+    if (index >= kGamepadMaxSlots)
         return 160; // ERROR_BAD_ARGUMENTS
-    if (index != 0)
-        return ERROR_DEVICE_NOT_CONNECTED;
     GamepadSnapshot gp;
-    if (!gamepad_get_snapshot(&gp))
+    if (!gamepad_get_snapshot(index, &gp))
         return ERROR_DEVICE_NOT_CONNECTED;
     if (render) memset(render, 0, sizeof(*render));
     if (capture) memset(capture, 0, sizeof(*capture));
@@ -309,12 +370,10 @@ extern "C" u32 MEW4GAPI XInputGetDSoundAudioDeviceGuids(u32 index, GUID* render,
 extern "C" u32 MEW4GAPI XInputGetAudioDeviceIds(u32 index, u16* render_id,
                                              u32* render_count, u16* capture_id,
                                              u32* capture_count) {
-    if (index >= 4)
+    if (index >= kGamepadMaxSlots)
         return 160; // ERROR_BAD_ARGUMENTS
-    if (index != 0)
-        return ERROR_DEVICE_NOT_CONNECTED;
     GamepadSnapshot gp;
-    if (!gamepad_get_snapshot(&gp))
+    if (!gamepad_get_snapshot(index, &gp))
         return ERROR_DEVICE_NOT_CONNECTED;
     if ((render_id && render_count && *render_count == 0) ||
         (capture_id && capture_count && *capture_count == 0)) {

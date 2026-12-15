@@ -1179,22 +1179,27 @@ static void fill_joy_caps(JOYCAPSA* caps, const char* name) {
 
 static u32 joy_connected(u32 id, GamepadSnapshot* gp_out) {
     GamepadSnapshot gp = {};
-    bool connected = gamepad_get_snapshot(&gp);
+    if (id >= kGamepadMaxSlots) {
+        if (gp_out)
+            *gp_out = gp;
+        return JOYERR_UNPLUGGED;
+    }
+    bool connected = gamepad_get_snapshot(id, &gp);
     if (gp_out)
         *gp_out = gp;
-    if (id != 0 || !connected)
+    if (!connected)
         return JOYERR_UNPLUGGED;
     return JOYERR_NOERROR;
 }
 
 extern "C" u32 MEW4GAPI joyGetNumDevs(void) {
-    // Report both Windows joystick slots so a guest that probes at startup can
-    // still pick up a controller that is connected later (hotplug).
-    return 2;
+    // Report all gamepad slots so a guest that probes at startup can still pick
+    // up controllers that are connected later (hotplug).
+    return kGamepadMaxSlots;
 }
 
 extern "C" u32 MEW4GAPI joyGetPos(u32 id, JOYINFO* info) {
-    if (id >= 2 || !info)
+    if (id >= kGamepadMaxSlots || !info)
         return JOYERR_PARMS;
     GamepadSnapshot gp = {};
     u32 err = joy_connected(id, &gp);
@@ -1211,7 +1216,7 @@ extern "C" u32 MEW4GAPI joyGetPos(u32 id, JOYINFO* info) {
 }
 
 extern "C" u32 MEW4GAPI joyGetPosEx(u32 id, JOYINFOEX* info) {
-    if (id >= 2 || !info)
+    if (id >= kGamepadMaxSlots || !info)
         return JOYERR_PARMS;
     if (info->dwSize < sizeof(JOYINFOEX))
         return JOYERR_PARMS;
@@ -1244,11 +1249,11 @@ extern "C" u32 MEW4GAPI joyGetPosEx(u32 id, JOYINFOEX* info) {
 extern "C" u32 MEW4GAPI joyGetDevCapsA(u32 id, JOYCAPSA* caps, u32 size) {
     if (!caps)
         return MMSYSERR_INVALPARAM;
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
 
     GamepadSnapshot gp = {};
-    if (id != 0 || !gamepad_get_snapshot(&gp))
+    if (!gamepad_get_snapshot(id, &gp))
         return JOYERR_UNPLUGGED;
     JOYCAPSA local;
     fill_joy_caps(&local, gp.name);
@@ -1260,11 +1265,11 @@ extern "C" u32 MEW4GAPI joyGetDevCapsA(u32 id, JOYCAPSA* caps, u32 size) {
 extern "C" u32 MEW4GAPI joyGetDevCapsW(u32 id, JOYCAPSW* caps, u32 size) {
     if (!caps)
         return MMSYSERR_INVALPARAM;
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
 
     GamepadSnapshot gp = {};
-    if (id != 0 || !gamepad_get_snapshot(&gp))
+    if (!gamepad_get_snapshot(id, &gp))
         return JOYERR_UNPLUGGED;
     JOYCAPSA a;
     fill_joy_caps(&a, gp.name);
@@ -1295,13 +1300,13 @@ extern "C" u32 MEW4GAPI joyGetDevCapsW(u32 id, JOYCAPSW* caps, u32 size) {
 
 extern "C" u32 MEW4GAPI joySetCapture(u32 hwnd, u32 id, u32 period, i32 changed) {
     (void)hwnd; (void)period; (void)changed;
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
     return JOYERR_NOERROR;
 }
 
 extern "C" u32 MEW4GAPI joyReleaseCapture(u32 id) {
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
     return JOYERR_NOERROR;
 }
@@ -1309,7 +1314,7 @@ extern "C" u32 MEW4GAPI joyReleaseCapture(u32 id) {
 extern "C" u32 MEW4GAPI joyGetThreshold(u32 id, u32* threshold) {
     if (!threshold)
         return MMSYSERR_INVALPARAM;
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
     *threshold = 0;
     return JOYERR_NOERROR;
@@ -1317,7 +1322,7 @@ extern "C" u32 MEW4GAPI joyGetThreshold(u32 id, u32* threshold) {
 
 extern "C" u32 MEW4GAPI joySetThreshold(u32 id, u32 threshold) {
     (void)threshold;
-    if (id >= 2)
+    if (id >= kGamepadMaxSlots)
         return JOYERR_PARMS;
     return JOYERR_NOERROR;
 }
