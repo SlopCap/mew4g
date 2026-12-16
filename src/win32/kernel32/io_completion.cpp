@@ -371,17 +371,8 @@ BOOL MEW4GAPI GetQueuedCompletionStatus(u32 port_handle, u32* bytes,
     p->refs++;
     mew4g_mutex_unlock(&g_port_lock);
 
-    struct timespec deadline;
     const bool timed = timeout_ms != INFINITE;
-    if (timed) {
-        clock_gettime(CLOCK_REALTIME, &deadline);
-        deadline.tv_sec += (time_t)(timeout_ms / 1000u);
-        deadline.tv_nsec += (long)(timeout_ms % 1000u) * 1000000L;
-        if (deadline.tv_nsec >= 1000000000L) {
-            deadline.tv_nsec -= 1000000000L;
-            deadline.tv_sec++;
-        }
-    }
+    const u64 start_ms = (timed && timeout_ms > 0) ? time_monotonic_ns() / 1000000ull : 0;
 
     CompletionPacket pkt = {};
     u32 status = 0;
@@ -401,8 +392,18 @@ BOOL MEW4GAPI GetQueuedCompletionStatus(u32 port_handle, u32* bytes,
             mew4g_cond_wait(&p->cond, &p->lock);
             continue;
         }
+        if (timeout_ms == 0) {
+            status = WAIT_TIMEOUT;
+            break;
+        }
+        u64 elapsed = time_monotonic_ns() / 1000000ull - start_ms;
+        if (elapsed >= timeout_ms) {
+            status = WAIT_TIMEOUT;
+            break;
+        }
+        u32 rem = (u32)(timeout_ms - elapsed);
         // A signal can race the deadline; take a queued packet either way.
-        if (mew4g_cond_timedwait(&p->cond, &p->lock, &deadline) != 0 && !p->count) {
+        if (mew4g_cond_timedwait_ms(&p->cond, &p->lock, rem) != 0 && !p->count) {
             status = WAIT_TIMEOUT;
             break;
         }

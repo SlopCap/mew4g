@@ -183,12 +183,17 @@ static FindObj* find_open(const char* pattern, WIN32_FIND_DATAA* data, u32* erro
 
 extern "C" {
 
-static u32 find_first_utf8(const char* pattern, WIN32_FIND_DATAA* data) {
+static u32 find_first_utf8(const char* pattern, WIN32_FIND_DATAA* data,
+                           char* utf8_name_out = nullptr, usize utf8_name_cap = 0) {
     u32 error = ERROR_FILE_NOT_FOUND;
     FindObj* f = find_open(pattern, data, &error);
     if (!f) {
         teb_set_last_error(error);
         return 0xffffffffu;
+    }
+    if (utf8_name_out && utf8_name_cap) {
+        strncpy(utf8_name_out, f->last_name, utf8_name_cap - 1);
+        utf8_name_out[utf8_name_cap - 1] = 0;
     }
     u32 h = handle_alloc(HANDLE_FIND, f);
     if (!h) {
@@ -219,12 +224,13 @@ u32 MEW4GAPI FindFirstFileW(const u16* pattern, WIN32_FIND_DATAW* data) {
         return 0xffffffffu;
     }
     char pat[1024];
+    char utf8_name[1024];
     WIN32_FIND_DATAA a;
     if (utf16_to_utf8(pattern, -1, pat, sizeof(pat)) >= (i32)sizeof(pat)) {
         teb_set_last_error(206); // ERROR_FILENAME_EXCED_RANGE
         return 0xffffffffu;
     }
-    u32 h = find_first_utf8(pat, &a);
+    u32 h = find_first_utf8(pat, &a, utf8_name, sizeof(utf8_name));
     if (h != 0xffffffffu) {
         memset(data, 0, sizeof(*data));
         data->dwFileAttributes = a.dwFileAttributes;
@@ -233,8 +239,7 @@ u32 MEW4GAPI FindFirstFileW(const u16* pattern, WIN32_FIND_DATAW* data) {
         data->ftLastWriteTime = a.ftLastWriteTime;
         data->nFileSizeHigh = a.nFileSizeHigh;
         data->nFileSizeLow = a.nFileSizeLow;
-        FindObj* f = find_from(h);
-        utf8_to_utf16(f ? f->last_name : a.cFileName, -1, data->cFileName, 260);
+        utf8_to_utf16(utf8_name, -1, data->cFileName, 260);
     }
     return h;
 }
@@ -276,7 +281,8 @@ u32 MEW4GAPI FindFirstFileExW(const u16* pattern, i32 info_level, void* data,
     return FindFirstFileW(pattern, (WIN32_FIND_DATAW*)data);
 }
 
-BOOL MEW4GAPI FindNextFileA(u32 handle, WIN32_FIND_DATAA* data) {
+static BOOL find_next_utf8(u32 handle, WIN32_FIND_DATAA* data,
+                           char* utf8_name_out = nullptr, usize utf8_name_cap = 0) {
     FindObj* f = find_from(handle);
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
@@ -298,11 +304,20 @@ BOOL MEW4GAPI FindNextFileA(u32 handle, WIN32_FIND_DATAA* data) {
         if (!win32_wildcard_match(f->pattern, de->d_name))
             continue;
         strncpy(f->last_name, de->d_name, sizeof(f->last_name) - 1);
+        f->last_name[sizeof(f->last_name) - 1] = 0;
+        if (utf8_name_out && utf8_name_cap) {
+            strncpy(utf8_name_out, de->d_name, utf8_name_cap - 1);
+            utf8_name_out[utf8_name_cap - 1] = 0;
+        }
         fill_data(f->host_dir, de->d_name, data);
         return TRUE_;
     }
     teb_set_last_error(ERROR_NO_MORE_FILES_LOCAL);
     return FALSE_;
+}
+
+BOOL MEW4GAPI FindNextFileA(u32 handle, WIN32_FIND_DATAA* data) {
+    return find_next_utf8(handle, data);
 }
 
 BOOL MEW4GAPI FindNextFileW(u32 handle, WIN32_FIND_DATAW* data) {
@@ -311,7 +326,8 @@ BOOL MEW4GAPI FindNextFileW(u32 handle, WIN32_FIND_DATAW* data) {
         return FALSE_;
     }
     WIN32_FIND_DATAA a;
-    if (!FindNextFileA(handle, &a))
+    char utf8_name[1024];
+    if (!find_next_utf8(handle, &a, utf8_name, sizeof(utf8_name)))
         return FALSE_;
     memset(data, 0, sizeof(*data));
     data->dwFileAttributes = a.dwFileAttributes;
@@ -320,8 +336,7 @@ BOOL MEW4GAPI FindNextFileW(u32 handle, WIN32_FIND_DATAW* data) {
     data->ftLastWriteTime = a.ftLastWriteTime;
     data->nFileSizeHigh = a.nFileSizeHigh;
     data->nFileSizeLow = a.nFileSizeLow;
-    FindObj* f = find_from(handle);
-    utf8_to_utf16(f ? f->last_name : a.cFileName, -1, data->cFileName, 260);
+    utf8_to_utf16(utf8_name, -1, data->cFileName, 260);
     return TRUE_;
 }
 

@@ -13,6 +13,7 @@ struct Mount {
     char win[16];     // "C:" or "C:\\gamedir"
     char host[512];
     bool writable;
+    bool host_canonical;
 };
 
 // Host trees that live outside the mount points but must be reported as if
@@ -50,22 +51,30 @@ static bool path_exists(const char* p) {
     return stat(p, &st) == 0;
 }
 
-bool vfs_case_insensitive_lookup(const char* host_path, char* out, usize out_cap) {
-    if (!host_path || !out || out_cap == 0)
+static bool case_insensitive_walk(const char* base_dir, const char* rel_path,
+                                  char* out, usize out_cap) {
+    if (!rel_path || !out || out_cap == 0)
         return false;
     char norm[1024];
-    usize n = strlen(host_path);
+    usize n = strlen(rel_path);
     if (n >= sizeof(norm))
         return false;
-    memcpy(norm, host_path, n + 1);
+    memcpy(norm, rel_path, n + 1);
 
     out[0] = 0;
     char build[1024];
     build[0] = 0;
 
     char* p = norm;
-    bool is_abs = (*p == '/');
-    if (is_abs) {
+    bool is_abs = false;
+    if (base_dir && base_dir[0]) {
+        usize base_len = strlen(base_dir);
+        if (base_len >= sizeof(build))
+            return false;
+        memcpy(build, base_dir, base_len + 1);
+        is_abs = (build[0] == '/');
+    } else if (*p == '/') {
+        is_abs = true;
         build[0] = '/';
         build[1] = 0;
         p++;
@@ -138,6 +147,10 @@ bool vfs_case_insensitive_lookup(const char* host_path, char* out, usize out_cap
         return false;
     memcpy(out, build, bl + 1);
     return true;
+}
+
+bool vfs_case_insensitive_lookup(const char* host_path, char* out, usize out_cap) {
+    return case_insensitive_walk(nullptr, host_path, out, out_cap);
 }
 
 static const Mount* find_mount(const char* win, const char** rest) {
@@ -273,32 +286,38 @@ bool vfs_resolve(const char* win_path, char* host_path, usize host_cap, bool for
     if (for_write && !m->writable)
         return false;
 
-    char host[1024];
-    usize hn = strlen(m->host);
-    if (hn >= sizeof(host))
-        return false;
-    memcpy(host, m->host, hn);
-    host[hn] = 0;
-
     while (*rest == '\\' || *rest == '/')
         rest++;
-    if (*rest) {
-        if (hn + 1 + strlen(rest) >= sizeof(host))
+    if (m->host_canonical) {
+        if (!case_insensitive_walk(m->host, rest, host_path, host_cap)) {
+            LOG_DEBUG("vfs: cannot resolve %s", win_path);
             return false;
-        append_path(host, sizeof(host), rest);
-    }
-
-    if (!vfs_case_insensitive_lookup(host, host_path, host_cap)) {
-        LOG_DEBUG("vfs: cannot resolve %s", win_path);
-        return false;
+        }
+    } else {
+        char host[1024];
+        usize hn = strlen(m->host);
+        if (hn >= sizeof(host))
+            return false;
+        memcpy(host, m->host, hn);
+        host[hn] = 0;
+        if (*rest) {
+            if (hn + 1 + strlen(rest) >= sizeof(host))
+                return false;
+            append_path(host, sizeof(host), rest);
+        }
+        if (!vfs_case_insensitive_lookup(host, host_path, host_cap)) {
+            LOG_DEBUG("vfs: cannot resolve %s", win_path);
+            return false;
+        }
     }
     // Resolve symlinks in the existing part of the path and reject those that
     // leave the mount, including a symlink immediately above a new file.
-    char* root = realpath(m->host, nullptr);
+    char* root_alloc = m->host_canonical ? nullptr : realpath(m->host, nullptr);
+    const char* root = m->host_canonical ? m->host : root_alloc;
     if (!root) return false;
     char* existing = strdup(host_path);
     if (!existing) {
-        free(root);
+        free(root_alloc);
         return false;
     }
     char* resolved = nullptr;
@@ -308,13 +327,13 @@ bool vfs_resolve(const char* win_path, char* host_path, usize host_cap, bool for
         // with O_CREAT could otherwise follow it outside the mount.
         if (lstat(existing, &st) == 0 && S_ISLNK(st.st_mode)) {
             free(existing);
-            free(root);
+            free(root_alloc);
             return false;
         }
         char* slash = strrchr(existing, '/');
         if (!slash || slash == existing) {
             free(existing);
-            free(root);
+            free(root_alloc);
             return false;
         }
         *slash = 0;
@@ -324,7 +343,7 @@ bool vfs_resolve(const char* win_path, char* host_path, usize host_cap, bool for
     bool inside = strncmp(root, resolved, root_len) == 0 &&
                   (root_len <= 1 || !resolved[root_len] || resolved[root_len] == '/');
     free(resolved);
-    free(root);
+    free(root_alloc);
     if (!inside)
         return false;
     LOG_DEBUG("vfs: %s -> %s", win_path, host_path);
@@ -381,18 +400,30 @@ void vfs_add_guest_alias(const char* host_dir, const char* win_dir) {
 bool vfs_guest_path(const char* host_path, char* win_path, usize win_cap) {
     if (!host_path || !win_path || win_cap < 4)
         return false;
+    const GuestAlias* best_alias = nullptr;
+    usize best_alias_len = 0;
     for (u32 i = 0; i < g_alias_count; i++) {
         usize l = strlen(g_aliases[i].host);
         if (!strncmp(host_path, g_aliases[i].host, l) &&
-            (host_path[l] == 0 || host_path[l] == '/'))
-            return build_guest_path(g_aliases[i].win, host_path, l, win_path, win_cap);
+            (host_path[l] == 0 || host_path[l] == '/') && l > best_alias_len) {
+            best_alias = &g_aliases[i];
+            best_alias_len = l;
+        }
     }
+    if (best_alias)
+        return build_guest_path(best_alias->win, host_path, best_alias_len, win_path, win_cap);
+    const Mount* best_mount = nullptr;
+    usize best_mount_len = 0;
     for (u32 i = 0; i < g_mount_count; i++) {
         usize l = strlen(g_mounts[i].host);
         if (!strncmp(host_path, g_mounts[i].host, l) &&
-            (host_path[l] == 0 || host_path[l] == '/'))
-            return build_guest_path(g_mounts[i].win, host_path, l, win_path, win_cap);
+            (host_path[l] == 0 || host_path[l] == '/') && l > best_mount_len) {
+            best_mount = &g_mounts[i];
+            best_mount_len = l;
+        }
     }
+    if (best_mount)
+        return build_guest_path(best_mount->win, host_path, best_mount_len, win_path, win_cap);
     return false;
 }
 
@@ -417,9 +448,26 @@ static void add_mount(const char* win, const char* host, bool writable) {
         n = sizeof(m->host) - 1;
     memcpy(m->host, host, n);
     m->host[n] = 0;
+    m->host_canonical = canonical != nullptr && strlen(canonical) < sizeof(m->host);
     free(canonical);
     m->writable = writable;
     LOG_DEBUG("vfs: mount %s -> %s%s", m->win, m->host, writable ? " (rw)" : "");
+}
+
+static void mkdir_p(const char* path) {
+    char tmp[1024];
+    usize n = strlen(path);
+    if (n == 0 || n >= sizeof(tmp))
+        return;
+    memcpy(tmp, path, n + 1);
+    for (usize i = 1; i < n; i++) {
+        if (tmp[i] == '/') {
+            tmp[i] = 0;
+            mkdir(tmp, 0777);
+            tmp[i] = '/';
+        }
+    }
+    mkdir(tmp, 0777);
 }
 
 bool vfs_init(const char* prefix, const char* game_dir) {
@@ -431,6 +479,7 @@ bool vfs_init(const char* prefix, const char* game_dir) {
 
     char drive_c[512];
     snprintf(drive_c, sizeof(drive_c), "%s/drive_c", prefix);
+    mkdir_p(drive_c);
     add_mount("C:", drive_c, true);
     static const char* const kProfileDirs[] = {
         "C:\\users\\user\\AppData\\Roaming",

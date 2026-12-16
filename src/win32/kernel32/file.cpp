@@ -49,7 +49,8 @@ BOOL MEW4GAPI SetStdHandle(u32 nStdHandle, u32 handle) {
 u32 MEW4GAPI GetFileType(u32 hFile) {
     if ((i32)hFile == -10 || (i32)hFile == -11 || (i32)hFile == -12)
         return FILE_TYPE_CHAR;
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         if (handle_get(hFile, HANDLE_SOCKET))
             return FILE_TYPE_PIPE;
@@ -338,7 +339,10 @@ BOOL MEW4GAPI GetOverlappedResult(u32 hFile, void* lpOverlapped,
         *transferred = ov->internal_high;
     if (__atomic_load_n(&ov->internal, __ATOMIC_ACQUIRE) == 0x103u) {
         if (!wait) { teb_set_last_error(996 /* ERROR_IO_INCOMPLETE */); return FALSE_; }
-        while (__atomic_load_n(&ov->internal, __ATOMIC_ACQUIRE) == 0x103u) time_sleep_ms(1);
+        while (__atomic_load_n(&ov->internal, __ATOMIC_ACQUIRE) == 0x103u) {
+            thread_check_terminate();
+            time_sleep_ms(1);
+        }
         if (transferred) *transferred = ov->internal_high;
     }
     if ((i32)ov->internal < 0) {
@@ -353,9 +357,8 @@ BOOL MEW4GAPI GetOverlappedResult(u32 hFile, void* lpOverlapped,
 
 u32 MEW4GAPI SetFilePointer(u32 hFile, i32 lDistanceToMove, i32* lpDistanceToMoveHigh,
                           u32 dwMoveMethod) {
-    FileObject* f = file_from_handle(hFile);
-    if (f && strstr(f->path, "Core.u"))
-        LOG_DEBUG("SEEK Core.u fd=%d off=%d method=%u", f->fd, lDistanceToMove, dwMoveMethod);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return INVALID_SET_FILE_POINTER;
@@ -386,7 +389,8 @@ u32 MEW4GAPI SetFilePointer(u32 hFile, i32 lDistanceToMove, i32* lpDistanceToMov
 }
 
 BOOL MEW4GAPI SetFilePointerEx(u32 hFile, i64 dist, i64* newpos, u32 method) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -446,7 +450,8 @@ u32 file_error_from_errno(int err) {
 }
 
 BOOL MEW4GAPI SetFileInformationByHandle(u32 hFile, u32 cls, void* info, u32 size) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -590,7 +595,8 @@ BOOL MEW4GAPI SetFileInformationByHandle(u32 hFile, u32 cls, void* info, u32 siz
         char guest[1200];
         if (ri->root_directory) {
             // Relative to the directory the RootDirectory handle refers to.
-            FileObject* root = file_from_handle(ri->root_directory);
+            FileRef root_ref(ri->root_directory);
+            FileObject* root = root_ref.ptr;
             char dir[1024];
             if (!root) {
                 teb_set_last_error(ERROR_INVALID_HANDLE);
@@ -655,9 +661,8 @@ BOOL MEW4GAPI SetFileInformationByHandle(u32 hFile, u32 cls, void* info, u32 siz
 }
 
 u32 MEW4GAPI GetFileSize(u32 hFile, u32* lpFileSizeHigh) {
-    FileObject* f = file_from_handle(hFile);
-    if (f && strstr(f->path, "Core.u"))
-        LOG_DEBUG("SIZE Core.u fd=%d", f->fd);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return 0xffffffffu;
@@ -670,15 +675,12 @@ u32 MEW4GAPI GetFileSize(u32 hFile, u32* lpFileSizeHigh) {
     if (lpFileSizeHigh)
         *lpFileSizeHigh = (u32)((u64)st.st_size >> 32);
     teb_set_last_error(0);
-    if (f && strstr(f->path, "Core.u"))
-        LOG_DEBUG("SIZE Core.u result=%llu", (unsigned long long)st.st_size);
     return (u32)st.st_size;
 }
 
 BOOL MEW4GAPI GetFileSizeEx(u32 hFile, i64* lpFileSize) {
-    FileObject* f = file_from_handle(hFile);
-    if (f && strstr(f->path, "Core.u"))
-        LOG_DEBUG("SIZEEX Core.u fd=%d", f->fd);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1190,7 +1192,8 @@ BOOL MEW4GAPI CloseHandle(u32 hObject) {
 
 BOOL MEW4GAPI GetFileTime(u32 hFile, FILETIME* creation, FILETIME* access,
                         FILETIME* write) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1238,7 +1241,8 @@ static int filetime_to_host(const FILETIME* ft, struct timespec* out) {
 
 BOOL MEW4GAPI SetFileTime(u32 hFile, const FILETIME* creation, const FILETIME* access,
                         const FILETIME* write) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1291,7 +1295,7 @@ BOOL MEW4GAPI SetFileTime(u32 hFile, const FILETIME* creation, const FILETIME* a
     return TRUE_;
 }
 
-BOOL MEW4GAPI GetFileAttributesExA(const char* name, u32 level, void* info) {
+static BOOL get_file_attributes_ex_utf8(const char* name, u32 level, void* info) {
     if (!name || !info || level != 0 /* GetFileExInfoStandard */) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
@@ -1322,6 +1326,19 @@ BOOL MEW4GAPI GetFileAttributesExA(const char* name, u32 level, void* info) {
     return TRUE_;
 }
 
+BOOL MEW4GAPI GetFileAttributesExA(const char* name, u32 level, void* info) {
+    if (!name || !info || level != 0 /* GetFileExInfoStandard */) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    char tmp[1024];
+    if (acp_to_utf8(name, -1, tmp, sizeof(tmp)) >= (i32)sizeof(tmp)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return get_file_attributes_ex_utf8(tmp, level, info);
+}
+
 BOOL MEW4GAPI GetFileAttributesExW(const u16* name, u32 level, void* info) {
     if (!name || !info || level != 0 /* GetFileExInfoStandard */) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
@@ -1332,11 +1349,12 @@ BOOL MEW4GAPI GetFileAttributesExW(const u16* name, u32 level, void* info) {
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return GetFileAttributesExA(tmp, level, info);
+    return get_file_attributes_ex_utf8(tmp, level, info);
 }
 
 u32 MEW4GAPI GetFinalPathNameByHandleW(u32 handle, u16* path, u32 cap, u32 flags) {
-    FileObject* f = file_from_handle(handle);
+    FileRef fref(handle);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return 0;
@@ -1381,7 +1399,7 @@ u32 MEW4GAPI GetFinalPathNameByHandleW(u32 handle, u16* path, u32 cap, u32 flags
     return (u32)n;
 }
 
-BOOL MEW4GAPI SetFileAttributesA(const char* name, u32 attrs) {
+static BOOL set_file_attributes_utf8(const char* name, u32 attrs) {
     char host[1024];
     if (!name || !resolve_path(name, host, sizeof(host), true)) {
         teb_set_last_error(ERROR_FILE_NOT_FOUND);
@@ -1404,6 +1422,16 @@ BOOL MEW4GAPI SetFileAttributesA(const char* name, u32 attrs) {
     return TRUE_;
 }
 
+BOOL MEW4GAPI SetFileAttributesA(const char* name, u32 attrs) {
+    if (!name) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
+    char tmp[1024];
+    if (acp_to_utf8(name, -1, tmp, sizeof(tmp)) >= (i32)sizeof(tmp)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return set_file_attributes_utf8(tmp, attrs);
+}
+
 BOOL MEW4GAPI SetFileAttributesW(const u16* name, u32 attrs) {
     if (!name) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
     char tmp[1024];
@@ -1411,13 +1439,14 @@ BOOL MEW4GAPI SetFileAttributesW(const u16* name, u32 attrs) {
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return SetFileAttributesA(tmp, attrs);
+    return set_file_attributes_utf8(tmp, attrs);
 }
 
 BOOL MEW4GAPI FlushFileBuffers(u32 hFile) {
     if (hFile == STD_OUTPUT_HANDLE || hFile == STD_ERROR_HANDLE || hFile == STD_INPUT_HANDLE)
         return TRUE_;
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1434,7 +1463,8 @@ BOOL MEW4GAPI FlushFileBuffers(u32 hFile) {
 }
 
 BOOL MEW4GAPI SetEndOfFile(u32 hFile) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1448,7 +1478,8 @@ BOOL MEW4GAPI SetEndOfFile(u32 hFile) {
 }
 
 BOOL MEW4GAPI GetFileInformationByHandle(u32 hFile, BY_HANDLE_FILE_INFORMATION* info) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f || !info) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1631,7 +1662,8 @@ static BOOL unlock_range(FileObject* f, u32 offset_low, u32 offset_high, u32 byt
 
 BOOL MEW4GAPI LockFile(u32 hFile, u32 offset_low, u32 offset_high, u32 bytes_low,
                      u32 bytes_high) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1642,7 +1674,8 @@ BOOL MEW4GAPI LockFile(u32 hFile, u32 offset_low, u32 offset_high, u32 bytes_low
 
 BOOL MEW4GAPI UnlockFile(u32 hFile, u32 offset_low, u32 offset_high, u32 bytes_low,
                        u32 bytes_high) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1699,33 +1732,42 @@ u32 MEW4GAPI GetFinalPathNameByHandleA(u32 handle, char* path, u32 cap, u32 flag
         return 0;
     }
     usize tmp_cap = (usize)needed * 4 + 1;
-    char* tmp = (char*)malloc(tmp_cap);
-    if (!tmp) {
+    char* utf8_tmp = (char*)malloc(tmp_cap);
+    char* acp_tmp = (char*)malloc(tmp_cap);
+    if (!utf8_tmp || !acp_tmp) {
         free(wide);
+        free(utf8_tmp);
+        free(acp_tmp);
         teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
         return 0;
     }
-    i32 len = utf16_to_utf8(wide, (i32)got, tmp, (i32)tmp_cap);
+    i32 ulen = utf16_to_utf8(wide, (i32)got, utf8_tmp, (i32)tmp_cap);
     free(wide);
+    if (ulen < 0)
+        ulen = 0;
+    utf8_tmp[ulen] = 0;
+    i32 len = utf8_to_acp(utf8_tmp, ulen, acp_tmp, (i32)tmp_cap);
+    free(utf8_tmp);
     if (len < 0)
         len = 0;
     u32 aneed = (u32)len + 1;
     if (!path || cap == 0) {
-        free(tmp);
+        free(acp_tmp);
         return aneed;
     }
     if (cap < aneed) {
-        free(tmp);
+        free(acp_tmp);
         teb_set_last_error(ERROR_INSUFFICIENT_BUFFER);
         return aneed;
     }
-    memcpy(path, tmp, aneed);
-    free(tmp);
+    memcpy(path, acp_tmp, aneed);
+    free(acp_tmp);
     return (u32)len;
 }
 
 BOOL MEW4GAPI GetFileInformationByHandleEx(u32 hFile, u32 cls, void* info, u32 size) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1821,7 +1863,8 @@ BOOL MEW4GAPI LockFileEx(u32 hFile, u32 flags, u32 reserved, u32 bytes_low,
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1851,7 +1894,8 @@ BOOL MEW4GAPI UnlockFileEx(u32 hFile, u32 reserved, u32 bytes_low, u32 bytes_hig
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1879,7 +1923,8 @@ BOOL MEW4GAPI ReadDirectoryChangesW(u32 hDirectory, void* lpBuffer, u32 nBufferL
                                     void* lpCompletionRoutine) {
     if (lpBytesReturned)
         *lpBytesReturned = 0;
-    FileObject* f = file_from_handle(hDirectory);
+    FileRef fref(hDirectory);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1913,7 +1958,10 @@ BOOL MEW4GAPI ReadDirectoryChangesW(u32 hDirectory, void* lpBuffer, u32 nBufferL
     if (op->ov) {
         op->ov->internal_high = 0;
         __atomic_store_n(&op->ov->internal, 0x103u, __ATOMIC_RELEASE);
-        if (!op->completion && op->ov->event) ResetEvent(op->ov->event);
+        if (!op->completion) {
+            if (u32 ev = op->ov->event & ~1u)
+                ResetEvent(ev);
+        }
     }
     mew4g_mutex_lock(&g_pending_directory_lock);
     op->next = g_pending_directory_io; g_pending_directory_io = op;
@@ -1938,8 +1986,8 @@ BOOL MEW4GAPI ReadDirectoryChangesW(u32 hDirectory, void* lpBuffer, u32 nBufferL
     return TRUE_;
 }
 
-u32 MEW4GAPI FindFirstChangeNotificationA(const char* lpPathName, BOOL bWatchSubtree,
-                                          u32 dwNotifyFilter) {
+static u32 find_first_change_notification_utf8(const char* lpPathName, BOOL bWatchSubtree,
+                                               u32 dwNotifyFilter) {
     if (!lpPathName || !dwNotifyFilter) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return kInvalidHandleValue;
@@ -1969,16 +2017,32 @@ u32 MEW4GAPI FindFirstChangeNotificationA(const char* lpPathName, BOOL bWatchSub
     return handle;
 }
 
-u32 MEW4GAPI FindFirstChangeNotificationW(const u16* lpPathName, BOOL bWatchSubtree,
+u32 MEW4GAPI FindFirstChangeNotificationA(const char* lpPathName, BOOL bWatchSubtree,
                                           u32 dwNotifyFilter) {
-    if (!lpPathName) {
+    if (!lpPathName || !dwNotifyFilter) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return kInvalidHandleValue;
     }
     char buf[1024];
-    buf[0] = 0;
-    utf16_to_utf8(lpPathName, -1, buf, sizeof(buf));
-    return FindFirstChangeNotificationA(buf, bWatchSubtree, dwNotifyFilter);
+    if (acp_to_utf8(lpPathName, -1, buf, sizeof(buf)) >= (i32)sizeof(buf)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return kInvalidHandleValue;
+    }
+    return find_first_change_notification_utf8(buf, bWatchSubtree, dwNotifyFilter);
+}
+
+u32 MEW4GAPI FindFirstChangeNotificationW(const u16* lpPathName, BOOL bWatchSubtree,
+                                          u32 dwNotifyFilter) {
+    if (!lpPathName || !dwNotifyFilter) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return kInvalidHandleValue;
+    }
+    char buf[1024];
+    if (utf16_to_utf8(lpPathName, -1, buf, sizeof(buf)) >= (i32)sizeof(buf)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return kInvalidHandleValue;
+    }
+    return find_first_change_notification_utf8(buf, bWatchSubtree, dwNotifyFilter);
 }
 
 BOOL MEW4GAPI FindNextChangeNotification(u32 hChangeHandle) {
@@ -2006,8 +2070,8 @@ typedef u32(MEW4GAPI* CopyProgressRoutine)(i64 total, i64 transferred, i64 strea
                                            i64 stream_transferred, u32 number, u32 reason,
                                            u32 src_handle, u32 dst_handle, void* data);
 
-BOOL MEW4GAPI CopyFileExA(const char* from, const char* to, u32 progress, void* data,
-                          BOOL* cancel, u32 flags) {
+static BOOL copy_file_ex_utf8(const char* from, const char* to, u32 progress, void* data,
+                              BOOL* cancel, u32 flags) {
     char a[1024], b[1024];
     if (!from || !to || !vfs_resolve(from, a, sizeof(a), false) ||
         !vfs_resolve(to, b, sizeof(b), true)) {
@@ -2105,6 +2169,18 @@ BOOL MEW4GAPI CopyFileExA(const char* from, const char* to, u32 progress, void* 
     return TRUE_;
 }
 
+BOOL MEW4GAPI CopyFileExA(const char* from, const char* to, u32 progress, void* data,
+                          BOOL* cancel, u32 flags) {
+    char a[1024], b[1024];
+    if (!from || !to) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
+    if (acp_to_utf8(from, -1, a, sizeof(a)) >= (i32)sizeof(a) ||
+        acp_to_utf8(to, -1, b, sizeof(b)) >= (i32)sizeof(b)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return copy_file_ex_utf8(a, b, progress, data, cancel, flags);
+}
+
 BOOL MEW4GAPI CopyFileExW(const u16* from, const u16* to, u32 progress, void* data,
                           BOOL* cancel, u32 flags) {
     char a[1024], b[1024];
@@ -2115,10 +2191,10 @@ BOOL MEW4GAPI CopyFileExW(const u16* from, const u16* to, u32 progress, void* da
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return CopyFileExA(a, b, progress, data, cancel, flags);
+    return copy_file_ex_utf8(a, b, progress, data, cancel, flags);
 }
 
-BOOL MEW4GAPI MoveFileExA(const char* from, const char* to, u32 flags) {
+static BOOL move_file_ex_utf8(const char* from, const char* to, u32 flags) {
     char a[1024], b[1024];
     if (!from || !to || !vfs_resolve(from, a, sizeof(a), true) ||
         !vfs_resolve(to, b, sizeof(b), true)) {
@@ -2151,7 +2227,8 @@ BOOL MEW4GAPI MoveFileExA(const char* from, const char* to, u32 flags) {
         return FALSE_;
     }
     if (err == EXDEV && (flags & MOVEFILE_COPY_ALLOWED)) {
-        if (!CopyFileA(from, to, !(flags & MOVEFILE_REPLACE_EXISTING)))
+        if (!copy_file_ex_utf8(from, to, 0, nullptr, nullptr,
+                               (flags & MOVEFILE_REPLACE_EXISTING) ? 0u : 1u))
             return FALSE_;
         if (unlink(a) != 0) {
             teb_set_last_error(ERROR_ACCESS_DENIED);
@@ -2163,6 +2240,17 @@ BOOL MEW4GAPI MoveFileExA(const char* from, const char* to, u32 flags) {
     return FALSE_;
 }
 
+BOOL MEW4GAPI MoveFileExA(const char* from, const char* to, u32 flags) {
+    char a[1024], b[1024];
+    if (!from || !to) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
+    if (acp_to_utf8(from, -1, a, sizeof(a)) >= (i32)sizeof(a) ||
+        acp_to_utf8(to, -1, b, sizeof(b)) >= (i32)sizeof(b)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return move_file_ex_utf8(a, b, flags);
+}
+
 BOOL MEW4GAPI MoveFileExW(const u16* from, const u16* to, u32 flags) {
     char a[1024], b[1024];
     if (!from || !to) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
@@ -2172,11 +2260,11 @@ BOOL MEW4GAPI MoveFileExW(const u16* from, const u16* to, u32 flags) {
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return MoveFileExA(a, b, flags);
+    return move_file_ex_utf8(a, b, flags);
 }
 
-BOOL MEW4GAPI ReplaceFileA(const char* replaced, const char* replacement,
-                           const char* backup, u32 flags, void* exclude, void* reserved) {
+static BOOL replace_file_utf8(const char* replaced, const char* replacement,
+                              const char* backup, u32 flags, void* exclude, void* reserved) {
     (void)flags; (void)exclude; (void)reserved;
     char a[1024], b[1024], c[1024];
     if (!replaced || !replacement || !vfs_resolve(replaced, a, sizeof(a), true) ||
@@ -2211,6 +2299,19 @@ BOOL MEW4GAPI ReplaceFileA(const char* replaced, const char* replacement,
     return TRUE_;
 }
 
+BOOL MEW4GAPI ReplaceFileA(const char* replaced, const char* replacement,
+                           const char* backup, u32 flags, void* exclude, void* reserved) {
+    if (!replaced || !replacement) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
+    char a[1024], b[1024], c[1024];
+    if (acp_to_utf8(replaced, -1, a, sizeof(a)) >= (i32)sizeof(a) ||
+        acp_to_utf8(replacement, -1, b, sizeof(b)) >= (i32)sizeof(b) ||
+        (backup && acp_to_utf8(backup, -1, c, sizeof(c)) >= (i32)sizeof(c))) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return replace_file_utf8(a, b, backup ? c : nullptr, flags, exclude, reserved);
+}
+
 BOOL MEW4GAPI ReplaceFileW(const u16* replaced, const u16* replacement,
                            const u16* backup, u32 flags, void* exclude, void* reserved) {
     if (!replaced || !replacement) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
@@ -2222,10 +2323,10 @@ BOOL MEW4GAPI ReplaceFileW(const u16* replaced, const u16* replacement,
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return ReplaceFileA(a, b, backup ? c : nullptr, flags, exclude, reserved);
+    return replace_file_utf8(a, b, backup ? c : nullptr, flags, exclude, reserved);
 }
 
-BOOL MEW4GAPI CreateHardLinkA(const char* name, const char* existing, void* sa) {
+static BOOL create_hard_link_utf8(const char* name, const char* existing, void* sa) {
     (void)sa;
     char a[1024], b[1024];
     if (!name || !existing || !vfs_resolve(name, a, sizeof(a), true) ||
@@ -2233,15 +2334,24 @@ BOOL MEW4GAPI CreateHardLinkA(const char* name, const char* existing, void* sa) 
         teb_set_last_error(ERROR_PATH_NOT_FOUND);
         return FALSE_;
     }
-    if (access(a, F_OK) == 0) {
-        teb_set_last_error(ERROR_ALREADY_EXISTS);
-        return FALSE_;
-    }
     if (link(b, a) != 0) {
-        teb_set_last_error(errno == ENOENT ? ERROR_FILE_NOT_FOUND : ERROR_ACCESS_DENIED);
+        teb_set_last_error(errno == EEXIST ? ERROR_ALREADY_EXISTS
+                         : errno == ENOENT ? ERROR_FILE_NOT_FOUND
+                                           : ERROR_ACCESS_DENIED);
         return FALSE_;
     }
     return TRUE_;
+}
+
+BOOL MEW4GAPI CreateHardLinkA(const char* name, const char* existing, void* sa) {
+    if (!name || !existing) { teb_set_last_error(ERROR_INVALID_PARAMETER); return FALSE_; }
+    char a[1024], b[1024];
+    if (acp_to_utf8(name, -1, a, sizeof(a)) >= (i32)sizeof(a) ||
+        acp_to_utf8(existing, -1, b, sizeof(b)) >= (i32)sizeof(b)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        return FALSE_;
+    }
+    return create_hard_link_utf8(a, b, sa);
 }
 
 BOOL MEW4GAPI CreateHardLinkW(const u16* name, const u16* existing, void* sa) {
@@ -2253,7 +2363,7 @@ BOOL MEW4GAPI CreateHardLinkW(const u16* name, const u16* existing, void* sa) {
         teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
         return FALSE_;
     }
-    return CreateHardLinkA(a, b, sa);
+    return create_hard_link_utf8(a, b, sa);
 }
 
 u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
@@ -2394,7 +2504,8 @@ BOOL MEW4GAPI SearchPathW(const u16* path, const u16* name, const u16* extension
 }
 
 BOOL MEW4GAPI CancelIo(u32 hFile) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2407,7 +2518,8 @@ BOOL MEW4GAPI CancelIo(u32 hFile) {
 }
 
 BOOL MEW4GAPI CancelIoEx(u32 hFile, void* overlapped) {
-    if (!file_from_handle(hFile)) { teb_set_last_error(ERROR_INVALID_HANDLE); return FALSE_; }
+    FileRef fref(hFile);
+    if (!fref.ptr) { teb_set_last_error(ERROR_INVALID_HANDLE); return FALSE_; }
     bool pipe = pending_pipe_cancel(hFile, (Overlapped32*)overlapped, 0, false);
     bool directory = pending_directory_cancel(hFile, (Overlapped32*)overlapped, 0, false);
     if (!pipe && !directory) {
@@ -2417,7 +2529,8 @@ BOOL MEW4GAPI CancelIoEx(u32 hFile, void* overlapped) {
 }
 
 BOOL MEW4GAPI SetFileCompletionNotificationModes(u32 hFile, u8 flags) {
-    FileObject* f = file_from_handle(hFile);
+    FileRef fref(hFile);
+    FileObject* f = fref.ptr;
     if (!f) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2435,7 +2548,7 @@ void* MEW4GAPI MapViewOfFileEx(u32 hMap, u32 access, u32 offset_high, u32 offset
     return map_view_of_file(hMap, access, offset_high, offset_low, bytes, base);
 }
 
-u32 MEW4GAPI GetCompressedFileSizeA(const char* name, u32* high) {
+static u32 get_compressed_file_size_utf8(const char* name, u32* high) {
     char host[1024];
     if (!name || !resolve_path(name, host, sizeof(host), false)) {
         teb_set_last_error(ERROR_FILE_NOT_FOUND);
@@ -2457,11 +2570,34 @@ u32 MEW4GAPI GetCompressedFileSizeA(const char* name, u32* high) {
     return (u32)size;
 }
 
-u32 MEW4GAPI GetCompressedFileSizeW(const u16* name, u32* high) {
+u32 MEW4GAPI GetCompressedFileSizeA(const char* name, u32* high) {
+    if (!name) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        if (high) *high = 0xffffffffu;
+        return 0xffffffffu;
+    }
     char tmp[1024];
-    if (name)
-        utf16_to_utf8(name, -1, tmp, sizeof(tmp));
-    return GetCompressedFileSizeA(name ? tmp : nullptr, high);
+    if (acp_to_utf8(name, -1, tmp, sizeof(tmp)) >= (i32)sizeof(tmp)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        if (high) *high = 0xffffffffu;
+        return 0xffffffffu;
+    }
+    return get_compressed_file_size_utf8(tmp, high);
+}
+
+u32 MEW4GAPI GetCompressedFileSizeW(const u16* name, u32* high) {
+    if (!name) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        if (high) *high = 0xffffffffu;
+        return 0xffffffffu;
+    }
+    char tmp[1024];
+    if (utf16_to_utf8(name, -1, tmp, sizeof(tmp)) >= (i32)sizeof(tmp)) {
+        teb_set_last_error(ERROR_FILENAME_EXCED_RANGE);
+        if (high) *high = 0xffffffffu;
+        return 0xffffffffu;
+    }
+    return get_compressed_file_size_utf8(tmp, high);
 }
 
 } // extern "C"
