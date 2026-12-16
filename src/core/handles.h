@@ -54,6 +54,7 @@ struct HandleEntry {
     HandleType type;
     void* ptr;
     u32 flags;
+    u32 next_free;
 };
 
 constexpr u32 kInvalidHandleValue = 0xffffffffu;

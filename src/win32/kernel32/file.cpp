@@ -1144,13 +1144,17 @@ static bool is_closehandle_type(HandleType type) {
 }
 
 BOOL MEW4GAPI CloseHandle(u32 hObject) {
-    pending_pipe_cancel(hObject, nullptr, 0, true);
-    pending_directory_cancel(hObject, nullptr, 0, true);
     void* ptr = nullptr;
     HandleType type = HANDLE_NONE;
-    if (!handle_get_any(hObject, &type) || !is_closehandle_type(type)) {
+    u32 hflags = 0;
+    if (!handle_get_any(hObject, &type) || !is_closehandle_type(type) ||
+        !handle_flags_get(hObject, &hflags) || (hflags & 0x2u /* HANDLE_FLAG_PROTECT_FROM_CLOSE */)) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
+    }
+    if (type == HANDLE_FILE) {
+        pending_pipe_cancel(hObject, nullptr, 0, true);
+        pending_directory_cancel(hObject, nullptr, 0, true);
     }
     if (!handle_close(hObject, &ptr, &type, HANDLE_NONE, false, type)) {
         teb_set_last_error(ERROR_INVALID_HANDLE);

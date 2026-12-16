@@ -1369,13 +1369,15 @@ BOOL MEW4GAPI EnumDesktopWindows(u32 desktop, u32 proc, u32 param) {
 // interactive session from a service one.
 u32 g_winsta;
 u32 g_desktop;
+static int g_winsta_sentinel;
+static int g_desktop_sentinel;
 
 
 
 u32 MEW4GAPI GetProcessWindowStation(void) {
     mew4g_mutex_lock(&g_window_lock);
     if (!g_winsta)
-        g_winsta = handle_alloc(HANDLE_OTHER, nullptr);
+        g_winsta = handle_alloc(HANDLE_OTHER, &g_winsta_sentinel);
     u32 station = g_winsta;
     mew4g_mutex_unlock(&g_window_lock);
     return station;
@@ -1385,7 +1387,7 @@ u32 MEW4GAPI GetThreadDesktop(u32 thread_id) {
     (void)thread_id;
     mew4g_mutex_lock(&g_window_lock);
     if (!g_desktop)
-        g_desktop = handle_alloc(HANDLE_OTHER, nullptr);
+        g_desktop = handle_alloc(HANDLE_OTHER, &g_desktop_sentinel);
     u32 desktop = g_desktop;
     mew4g_mutex_unlock(&g_window_lock);
     return desktop;

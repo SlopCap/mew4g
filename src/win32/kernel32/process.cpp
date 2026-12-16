@@ -133,37 +133,26 @@ BOOL MEW4GAPI GetDiskFreeSpaceA(const char* directory, u32* sectors_per_cluster,
 BOOL MEW4GAPI DuplicateHandle(u32 source_process, u32 source_handle,
                               u32 target_process, u32* target_handle, u32 access,
                               BOOL inherit, u32 options) {
-    (void)source_process;
-    (void)target_process;
     (void)access;
-    HandleType source_type = HANDLE_NONE;
-    if (handle_get_any(source_handle, &source_type) && source_type == HANDLE_TIMER) {
-        BOOL result = FALSE_;
-        u32 error = 0;
-        if (!handle_is_current_process(source_process) || (target_process && !handle_is_current_process(target_process))) {
-            error = ERROR_INVALID_HANDLE;
-        } else if (!target_process && (options & 1u)) {
-            result = TRUE_;
-        } else if (!target_handle || !target_process || (options & ~3u)) {
-            error = ERROR_INVALID_PARAMETER;
-        } else if (!thread_duplicate_sync_handle(source_handle, target_handle)) {
-            error = handle_get(source_handle, HANDLE_TIMER) ? ERROR_NOT_ENOUGH_MEMORY
-                                                           : ERROR_INVALID_HANDLE;
-        } else {
-            handle_flags_set(*target_handle, 1u, inherit ? 1u : 0u);
-            result = TRUE_;
-        }
-        if ((options & 1u) && handle_is_current_process(source_process))
-            CloseHandle(source_handle);
-        if (error) teb_set_last_error(error);
-        return result;
-    }
     if (options & ~3u) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
-    if ((target_process && !handle_is_current_process(target_process)) ||
-        !handle_is_current_process(source_process)) {
+    if (!handle_is_current_process(source_process)) {
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    if (!target_process) {
+        if ((options & 1u) && !target_handle)
+            return CloseHandle(source_handle);
+        if (options & 1u)
+            CloseHandle(source_handle);
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    if (!handle_is_current_process(target_process)) {
+        if (options & 1u)
+            CloseHandle(source_handle);
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
     }
@@ -195,7 +184,7 @@ BOOL MEW4GAPI DuplicateHandle(u32 source_process, u32 source_handle,
         }
         return finish(true);
     }
-    if (source_handle == 0xffffffffu || handle_get(source_handle, HANDLE_PROCESS)) {
+    if (handle_is_current_process(source_handle)) {
         *target_handle = handle_current_process_duplicate();
         if (!*target_handle) { teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY); return finish(false); }
         return finish(true);
@@ -208,21 +197,29 @@ BOOL MEW4GAPI DuplicateHandle(u32 source_process, u32 source_handle,
     HandleType sync_type = HANDLE_NONE;
     if (handle_get_any(source_handle, &sync_type) &&
         (sync_type == HANDLE_EVENT || sync_type == HANDLE_MUTEX ||
-         sync_type == HANDLE_SEMAPHORE))
+         sync_type == HANDLE_SEMAPHORE || sync_type == HANDLE_TIMER))
         return finish(thread_duplicate_sync_handle(source_handle, target_handle));
     // File objects and their share reservations survive until the last handle.
-    mew4g_mutex_lock(&g_file_share_lock);
-    FileObject* file = file_from_handle(source_handle);
-    if (file) {
-        bool ok = handle_duplicate(source_handle, target_handle);
-        if (ok) {
+    {
+        FileRef fref(source_handle);
+        FileObject* file = fref.ptr;
+        if (file) {
+            mew4g_mutex_lock(&g_file_share_lock);
             ++file->duplicate_refs;
             __atomic_add_fetch(&file->extra_refs, 1, __ATOMIC_RELAXED);
+            u32 dup = handle_alloc(HANDLE_FILE, file);
+            if (!dup) {
+                --file->duplicate_refs;
+                __atomic_sub_fetch(&file->extra_refs, 1, __ATOMIC_RELAXED);
+                mew4g_mutex_unlock(&g_file_share_lock);
+                teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
+                return finish(false);
+            }
+            mew4g_mutex_unlock(&g_file_share_lock);
+            *target_handle = dup;
+            return finish(true);
         }
-        mew4g_mutex_unlock(&g_file_share_lock);
-        return finish(ok);
     }
-    mew4g_mutex_unlock(&g_file_share_lock);
     // A completion port owns one reference per handle, so the plain duplicate
     // (which shares the object pointer) would free it while one handle lives.
     mew4g_mutex_lock(&g_port_lock);

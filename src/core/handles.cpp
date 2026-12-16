@@ -4,14 +4,18 @@
 #include <pthread.h>
 #include "core/sync.h"
 
+constexpr u32 kFreeEnd = 0xffffffffu;
+
 struct HandleTable {
     HandleEntry* entries;
     u32 count;
     u32 cap;
+    u32 free_head;
+    u32 free_tail;
     mew4g_mutex_t lock;
 };
 
-static HandleTable g_handles = {nullptr, 0, 0, MEW4G_MUTEX_INITIALIZER};
+static HandleTable g_handles = {nullptr, 0, 0, kFreeEnd, kFreeEnd, MEW4G_MUTEX_INITIALIZER};
 
 // Handles are handed to 32-bit guest code as HANDLE (a void*, but frequently
 // stored in a signed int). Windows only reserves -1 (INVALID_HANDLE_VALUE) and
@@ -28,19 +32,43 @@ static inline u32 encode_handle(u16 gen, u32 index) {
 }
 
 static inline bool decode_handle(u32 handle, u32* index_out, u32* gen_out) {
-    if (handle == 0 || handle >= 0xffff0000u || (handle & 3u) != 0)
+    if (handle == 0 || (handle & 0x80000003u) != 0)
         return false;
     u32 slot = (handle >> 2) & 0xffffu;
-    if (slot == 0)
+    u32 gen = handle >> 18;
+    if (slot == 0 || gen == 0 || gen > kMaxGeneration)
         return false;
     *index_out = slot - 1;
-    *gen_out = handle >> 18;
+    *gen_out = gen;
     return true;
 }
 
 static u16 next_generation(u16 gen) {
     gen++;
     return (gen == 0 || gen > kMaxGeneration) ? 1 : gen;
+}
+
+static void free_list_push_range(u32 start, u32 end) {
+    for (u32 i = start; i < end; i++)
+        g_handles.entries[i].next_free = (i + 1 < end) ? (i + 1) : kFreeEnd;
+    if (g_handles.free_tail == kFreeEnd) {
+        g_handles.free_head = start;
+        g_handles.free_tail = end - 1;
+    } else {
+        g_handles.entries[g_handles.free_tail].next_free = start;
+        g_handles.free_tail = end - 1;
+    }
+}
+
+static void free_list_push(u32 index) {
+    g_handles.entries[index].next_free = kFreeEnd;
+    if (g_handles.free_tail == kFreeEnd) {
+        g_handles.free_head = index;
+        g_handles.free_tail = index;
+    } else {
+        g_handles.entries[g_handles.free_tail].next_free = index;
+        g_handles.free_tail = index;
+    }
 }
 
 // Called with the table lock held. Initialization must not publish a partial
@@ -53,49 +81,54 @@ static bool ensure_table(void) {
         return false;
     g_handles.entries = entries;
     g_handles.cap = 1024;
+    free_list_push_range(0, 1024);
     return true;
 }
 
 static bool grow(void) {
-    if (g_handles.count < g_handles.cap)
+    if (g_handles.free_head != kFreeEnd)
         return true;
     if (g_handles.cap >= 0xffff)
         return false;
-    u32 ncap = g_handles.cap * 2;
+    u32 old_cap = g_handles.cap;
+    u32 ncap = old_cap * 2;
     if (ncap > 0xffff)
         ncap = 0xffff;
     HandleEntry* ne = (HandleEntry*)realloc(g_handles.entries, (usize)ncap * sizeof(HandleEntry));
     if (!ne)
         return false;
-    memset(ne + g_handles.cap, 0, (usize)(ncap - g_handles.cap) * sizeof(HandleEntry));
+    memset(ne + old_cap, 0, (usize)(ncap - old_cap) * sizeof(HandleEntry));
     g_handles.entries = ne;
     g_handles.cap = ncap;
+    free_list_push_range(old_cap, ncap);
     return true;
+}
+
+static u32 alloc_slot_locked(HandleType type, void* ptr, u32 flags) {
+    if (!ensure_table() || !grow() || g_handles.free_head == kFreeEnd)
+        return 0;
+    u32 i = g_handles.free_head;
+    HandleEntry* e = &g_handles.entries[i];
+    g_handles.free_head = e->next_free;
+    if (g_handles.free_head == kFreeEnd)
+        g_handles.free_tail = kFreeEnd;
+    e->next_free = kFreeEnd;
+    if (e->generation == 0 || e->generation > kMaxGeneration)
+        e->generation = 1;
+    e->type = type;
+    e->ptr = ptr;
+    e->flags = flags;
+    g_handles.count++;
+    return encode_handle(e->generation, i);
 }
 
 u32 handle_alloc(HandleType type, void* ptr, u32 flags) {
     mew4g_mutex_lock(&g_handles.lock);
-    if (!ensure_table() || !grow()) {
-        mew4g_mutex_unlock(&g_handles.lock);
-        return 0;
-    }
-    for (u32 i = 0; i < g_handles.cap; i++) {
-        HandleEntry* e = &g_handles.entries[i];
-        if (e->type == HANDLE_NONE) {
-            if (e->generation == 0 || e->generation > kMaxGeneration)
-                e->generation = 1;
-            e->type = type;
-            e->ptr = ptr;
-            e->flags = flags;
-            g_handles.count++;
-            u32 h = encode_handle(e->generation, i);
-            mew4g_mutex_unlock(&g_handles.lock);
-            LOG_TRACE("handle: alloc %08x type=%u ptr=%p", h, (u32)type, ptr);
-            return h;
-        }
-    }
+    u32 h = alloc_slot_locked(type, ptr, flags);
     mew4g_mutex_unlock(&g_handles.lock);
-    return 0;
+    if (h)
+        LOG_TRACE("handle: alloc %08x type=%u ptr=%p", h, (u32)type, ptr);
+    return h;
 }
 
 void* handle_get_any(u32 handle, HandleType* type_out) {
@@ -172,6 +205,7 @@ bool handle_close(u32 handle, void** ptr_out, HandleType* type_out, HandleType e
     e->flags = 0;
     e->generation = next_generation(e->generation);
     g_handles.count--;
+    free_list_push(index);
     mew4g_mutex_unlock(&g_handles.lock);
     LOG_TRACE("handle: close %08x", handle);
     return true;
@@ -207,27 +241,13 @@ bool handle_duplicate(u32 handle, u32* out) {
         mew4g_mutex_unlock(&g_handles.lock);
         return false;
     }
-    if (!ensure_table() || !grow()) {
-        mew4g_mutex_unlock(&g_handles.lock);
-        return false;
-    }
-    for (u32 i = 0; i < g_handles.cap; i++) {
-        HandleEntry* e = &g_handles.entries[i];
-        if (e->type == HANDLE_NONE) {
-            if (e->generation == 0 || e->generation > kMaxGeneration)
-                e->generation = 1;
-            e->type = type;
-            e->ptr = p;
-            e->flags = flags & ~kHandleFlagProtectFromClose;
-            g_handles.count++;
-            *out = encode_handle(e->generation, i);
-            mew4g_mutex_unlock(&g_handles.lock);
-            LOG_TRACE("handle: dup %08x -> %08x type=%u ptr=%p", handle, *out, (u32)type, p);
-            return true;
-        }
-    }
+    u32 dup = alloc_slot_locked(type, p, flags & ~kHandleFlagProtectFromClose);
     mew4g_mutex_unlock(&g_handles.lock);
-    return false;
+    if (!dup)
+        return false;
+    *out = dup;
+    LOG_TRACE("handle: dup %08x -> %08x type=%u ptr=%p", handle, *out, (u32)type, p);
+    return true;
 }
 
 bool handle_flags_get(u32 handle, u32* out) {
