@@ -49,6 +49,13 @@ mew4g_mutex_t g_input_lock = MEW4G_MUTEX_INITIALIZER;
 
 GuestDisplayMode g_display_mode;
 
+GuestDisplayMode display_mode_snapshot(void) {
+    mew4g_mutex_lock(&g_window_lock);
+    GuestDisplayMode dm = g_display_mode;
+    mew4g_mutex_unlock(&g_window_lock);
+    return dm;
+}
+
 // Chrome Engine applies a video-mode change by quitting: the video options
 // screen marks a changed width/height as "restart required" and the deferred
 // apply calls IGame::ExitGame, which posts WM_CLOSE to the game window so the
@@ -69,7 +76,8 @@ RECT window_frame(u32 style) {
 }
 
 bool window_fullscreen_active(const Window* w) {
-    return g_display_mode.active || (w && (w->guest_fullscreen || w->fullscreen_sized));
+    return __atomic_load_n(&g_display_mode.active, __ATOMIC_ACQUIRE) ||
+           (w && (w->guest_fullscreen || w->fullscreen_sized));
 }
 
 RECT window_frame(const Window* w) {
@@ -85,13 +93,14 @@ i32 client_extent(i32 outer, i32 first, i32 last) {
 }
 
 bool user32_active_display_mode(i32* w, i32* h) {
-    if (!g_display_mode.active)
+    GuestDisplayMode dm = display_mode_snapshot();
+    if (!dm.active)
         return false;
     if (w)
-        *w = g_display_mode.w;
+        *w = dm.w;
     if (h)
-        *h = g_display_mode.h;
-    return g_display_mode.w > 0 && g_display_mode.h > 0;
+        *h = dm.h;
+    return dm.w > 0 && dm.h > 0;
 }
 
 static bool style_borderless(u32 style) {
@@ -492,8 +501,8 @@ bool g_focus_lost = false;
 // Windows starts with a cursor display count of 0; ShowCursor(TRUE) makes it
 // visible, ShowCursor(FALSE) hides it.
 i32 g_cursor_show = 0;
-u32 g_last_msg_time = 0;
-u32 g_last_msg_pos = 0;
+thread_local u32 g_last_msg_time = 0;
+thread_local u32 g_last_msg_pos = 0;
 u32 g_last_input_time = 0;
 
 void record_input_time(u32 tick) {

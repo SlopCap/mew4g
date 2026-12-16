@@ -1337,8 +1337,10 @@ static i32 MEW4GAPI dev_SetProperty(void* self, const GUID* guid, const void* da
         const DIPROPDWORD* p = (const DIPROPDWORD*)data;
         if (p->diph.dwSize < sizeof(DIPROPDWORD) || p->dwData > 1)
             return DIERR_INVALIDPARAM_;
+        mew4g_mutex_lock(&g_live_devices_lock);
         dev->axis_mode = p->dwData;
-        LOG_DEBUG("dinput8: axis mode kind=%u -> %u", dev->kind, dev->axis_mode);
+        mew4g_mutex_unlock(&g_live_devices_lock);
+        LOG_DEBUG("dinput8: axis mode kind=%u -> %u", dev->kind, p->dwData);
         return DI_OK_;
     }
     case 4: { // DIPROP_RANGE

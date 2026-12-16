@@ -265,64 +265,54 @@ BOOL MEW4GAPI EnumDisplaySettingsA(const char* device, i32 mode, DEVMODEA_* dm) 
     return EnumDisplaySettingsExA(device, mode, dm, 0);
 }
 
+static void set_display_mode_common(bool clear, i32 mode_w, i32 mode_h, bool has_h, i32 refresh) {
+    if (clear) {
+        mew4g_mutex_lock(&g_window_lock);
+        bool was_active = g_display_mode.active;
+        __atomic_store_n(&g_display_mode.active, false, __ATOMIC_RELEASE);
+        g_display_mode.w = g_display_mode.h = g_display_mode.refresh = 0;
+        mew4g_mutex_unlock(&g_window_lock);
+        apply_display_mode_client_size(false, 0, 0);
+        if (was_active)
+            disable_fullscreen_all();
+        sync_all_windows();
+        return;
+    }
+    mew4g_mutex_lock(&g_window_lock);
+    if (!has_h)
+        mode_h = g_display_mode.h;
+    if (!g_display_mode.active || g_display_mode.w != mode_w || g_display_mode.h != mode_h)
+        g_display_mode_changed_ns = time_monotonic_ns();
+    g_display_mode.w = mode_w;
+    g_display_mode.h = mode_h;
+    g_display_mode.refresh = refresh;
+    __atomic_store_n(&g_display_mode.active, true, __ATOMIC_RELEASE);
+    mew4g_mutex_unlock(&g_window_lock);
+    LOG_DEBUG("user32: ChangeDisplaySettings %dx%d @%d", mode_w, mode_h, refresh);
+    apply_display_mode_client_size(true, mode_w, mode_h);
+    sync_all_windows();
+}
+
 static void set_display_mode(const DEVMODEW_* dm, u32 flags) {
     // CDS_FULLSCREEN only marks a temporary mode; Windows still applies the
     // requested width/height without it. Games use ChangeDisplaySettings(dm, 0)
     // to restore a resolution saved in their config, so gating on the flag made
     // those settings silently fail to take effect at startup.
     (void)flags;
-    if (!dm || !(dm->dmFields & DM_PELSWIDTH) || !dm->dmPelsWidth) {
-        bool was_active = g_display_mode.active;
-        g_display_mode.active = false;
-        g_display_mode.w = g_display_mode.h = g_display_mode.refresh = 0;
-        apply_display_mode_client_size(false, 0, 0);
-        if (was_active)
-            disable_fullscreen_all();
-        sync_all_windows();
-        return;
-    }
-    i32 mode_w = (i32)dm->dmPelsWidth;
-    i32 mode_h = (dm->dmFields & DM_PELSHEIGHT) && dm->dmPelsHeight
-                     ? (i32)dm->dmPelsHeight
-                     : g_display_mode.h;
-    if (!g_display_mode.active || g_display_mode.w != mode_w || g_display_mode.h != mode_h)
-        g_display_mode_changed_ns = time_monotonic_ns();
-    g_display_mode.active = true;
-    g_display_mode.w = mode_w;
-    g_display_mode.h = mode_h;
-    g_display_mode.refresh = (i32)dm->dmDisplayFrequency;
-    LOG_DEBUG("user32: ChangeDisplaySettings %dx%d @%d", g_display_mode.w,
-              g_display_mode.h, g_display_mode.refresh);
-    apply_display_mode_client_size(true, g_display_mode.w, g_display_mode.h);
-    sync_all_windows();
+    bool clear = !dm || !(dm->dmFields & DM_PELSWIDTH) || !dm->dmPelsWidth;
+    bool has_h = dm && (dm->dmFields & DM_PELSHEIGHT) && dm->dmPelsHeight;
+    set_display_mode_common(clear, dm ? (i32)dm->dmPelsWidth : 0,
+                            dm ? (i32)dm->dmPelsHeight : 0, has_h,
+                            dm ? (i32)dm->dmDisplayFrequency : 0);
 }
 
 static void set_display_mode(const DEVMODEA_* dm, u32 flags) {
     (void)flags;
-    if (!dm || !(dm->dmFields & DM_PELSWIDTH) || !dm->dmPelsWidth) {
-        bool was_active = g_display_mode.active;
-        g_display_mode.active = false;
-        g_display_mode.w = g_display_mode.h = g_display_mode.refresh = 0;
-        apply_display_mode_client_size(false, 0, 0);
-        if (was_active)
-            disable_fullscreen_all();
-        sync_all_windows();
-        return;
-    }
-    i32 mode_w = (i32)dm->dmPelsWidth;
-    i32 mode_h = (dm->dmFields & DM_PELSHEIGHT) && dm->dmPelsHeight
-                     ? (i32)dm->dmPelsHeight
-                     : g_display_mode.h;
-    if (!g_display_mode.active || g_display_mode.w != mode_w || g_display_mode.h != mode_h)
-        g_display_mode_changed_ns = time_monotonic_ns();
-    g_display_mode.active = true;
-    g_display_mode.w = mode_w;
-    g_display_mode.h = mode_h;
-    g_display_mode.refresh = (i32)dm->dmDisplayFrequency;
-    LOG_DEBUG("user32: ChangeDisplaySettings %dx%d @%d", g_display_mode.w,
-              g_display_mode.h, g_display_mode.refresh);
-    apply_display_mode_client_size(true, g_display_mode.w, g_display_mode.h);
-    sync_all_windows();
+    bool clear = !dm || !(dm->dmFields & DM_PELSWIDTH) || !dm->dmPelsWidth;
+    bool has_h = dm && (dm->dmFields & DM_PELSHEIGHT) && dm->dmPelsHeight;
+    set_display_mode_common(clear, dm ? (i32)dm->dmPelsWidth : 0,
+                            dm ? (i32)dm->dmPelsHeight : 0, has_h,
+                            dm ? (i32)dm->dmDisplayFrequency : 0);
 }
 
 // The runtime has a single display: remember the requested mode and switch

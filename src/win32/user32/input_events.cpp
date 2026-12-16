@@ -544,29 +544,42 @@ void user32_on_sdl_event(void* evp) {
                 user32_push_input_event(2, 4, (u32)dy, stamp);
         }
         i32 cur_x = 0, cur_y = 0;
+        Window* ref = src ? src : w;
+        i32 ref_cx = 0, ref_cy = 0, ref_w = 0, ref_h = 0;
+        i32 src_cx = 0, src_cy = 0, w_cx = 0, w_cy = 0;
+        mew4g_mutex_lock(&g_window_lock);
+        ref_cx = client_x(ref);
+        ref_cy = client_y(ref);
+        ref_w = ref->w;
+        ref_h = ref->h;
+        if (src) {
+            src_cx = client_x(src);
+            src_cy = client_y(src);
+        }
+        w_cx = client_x(w);
+        w_cy = client_y(w);
+        mew4g_mutex_unlock(&g_window_lock);
         if (__atomic_load_n(&g_mouse_relative, __ATOMIC_ACQUIRE)) {
             // Relative mode has no meaningful absolute position; track a
             // virtual *screen-space* one so GetCursorPos keeps moving. Clamp
             // it to the source window's client area in the same space.
-            Window* ref = src ? src : w;
-            i32 x = client_x(ref), y = client_y(ref);
-            i32 max_x = ref->w > 0 ? x + ref->w - 1 : x - 1;
-            i32 max_y = ref->h > 0 ? y + ref->h - 1 : y - 1;
-            cursor_add_clamped(dx, dy, x, y, max_x, max_y, &cur_x, &cur_y);
+            i32 max_x = ref_w > 0 ? ref_cx + ref_w - 1 : ref_cx - 1;
+            i32 max_y = ref_h > 0 ? ref_cy + ref_h - 1 : ref_cy - 1;
+            cursor_add_clamped(dx, dy, ref_cx, ref_cy, max_x, max_y, &cur_x, &cur_y);
         } else {
             // SDL x/y are client-relative to the event's window; Win32 cursor
             // APIs are screen-relative. Fullscreen windows sit at (0,0), so
             // this also preserves the old fullscreen behaviour.
             float x = ev->motion.x, y = ev->motion.y;
             mouse_host_to_guest(src, &x, &y);
-            cur_x = (i32)SDL_lroundf(x) + (src ? client_x(src) : 0);
-            cur_y = (i32)SDL_lroundf(y) + (src ? client_y(src) : 0);
+            cur_x = (i32)SDL_lroundf(x) + src_cx;
+            cur_y = (i32)SDL_lroundf(y) + src_cy;
             cursor_set_pos(cur_x, cur_y);
         }
         // Message coordinates are client-relative to the *target* window,
         // which may differ from the event window when a capture is active.
-        i32 cx = cur_x - client_x(w);
-        i32 cy = cur_y - client_y(w);
+        i32 cx = cur_x - w_cx;
+        i32 cy = cur_y - w_cy;
         // RIDEV_NOLEGACY leaves WM_INPUT as the only motion source; the
         // relative deltas above are already queued for DirectInput and raw.
         if (!raw_legacy_suppressed(kRawMouse))
