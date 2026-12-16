@@ -2,6 +2,7 @@
 #include "win32/opengl32.h"
 #include "win32/win32.h"
 #include "bridge/gl_context.h"
+#include "bridge/host_thread.h"
 #include "bridge/ui_bridge.h"
 #include "core/fp_state.h"
 #include "core/frame_limit.h"
@@ -18,7 +19,6 @@
 #endif
 
 #include <SDL3/SDL.h>
-#include <pthread.h>
 #include <string.h>
 #include "core/sync.h"
 
@@ -378,14 +378,17 @@ extern "C" void mew4g_gl_prepare_symbol(const char* name) {
 // (Windows APIENTRY), but the host GL library invokes its callback as cdecl.
 // These trampolines let the generated wrappers register a host-ABI function
 // while still dispatching to the guest callback with stdcall.
+static mew4g_mutex_t g_gl_debug_lock = MEW4G_MUTEX_INITIALIZER;
 static void* g_gl_debug_callback = nullptr;
 static const void* g_gl_debug_user_param = nullptr;
 static int g_gl_debug_callback_amd = 0;
 
 void mew4g_gl_debug_callback_bind(void* callback, const void* user_param, int amd) {
+    mew4g_mutex_lock(&g_gl_debug_lock);
     g_gl_debug_callback = callback;
     g_gl_debug_user_param = user_param;
     g_gl_debug_callback_amd = amd;
+    mew4g_mutex_unlock(&g_gl_debug_lock);
 }
 
 void mew4g_gl_debug_callback_host(GLenum source, GLenum type, GLuint id,
@@ -396,14 +399,25 @@ void mew4g_gl_debug_callback_host(GLenum source, GLenum type, GLuint id,
 #ifdef MEW4G_STATIC_MUSL
     sdl_host_leave(); // host called us: switch to musl TLS for runtime code
 #endif
-    if (!g_gl_debug_callback || g_gl_debug_callback_amd)
-        goto out;
-    {
-        GuestCallFp fp;
-        Mew4gGlDebugProc cb = (Mew4gGlDebugProc)g_gl_debug_callback;
-        cb(source, type, id, severity, length, message, g_gl_debug_user_param);
+    mew4g_mutex_lock(&g_gl_debug_lock);
+    void* cb_ptr = g_gl_debug_callback;
+    const void* param = g_gl_debug_user_param;
+    int amd = g_gl_debug_callback_amd;
+    mew4g_mutex_unlock(&g_gl_debug_lock);
+    if (cb_ptr && !amd) {
+        bool attached = false;
+        if (!mew4g_host_thread_attached()) {
+            mew4g_host_thread_enter();
+            attached = true;
+        }
+        {
+            GuestCallFp fp;
+            Mew4gGlDebugProc cb = (Mew4gGlDebugProc)cb_ptr;
+            cb(source, type, id, severity, length, message, param);
+        }
+        if (attached)
+            mew4g_host_thread_leave();
     }
-out:
 #ifdef MEW4G_STATIC_MUSL
     sdl_host_enter();
 #endif
@@ -417,15 +431,25 @@ void mew4g_gl_debug_callback_host_amd(GLuint id, GLenum category,
 #ifdef MEW4G_STATIC_MUSL
     sdl_host_leave();
 #endif
-    if (!g_gl_debug_callback || !g_gl_debug_callback_amd)
-        goto out;
-    {
-        GuestCallFp fp;
-        Mew4gGlDebugProcAMD cb = (Mew4gGlDebugProcAMD)g_gl_debug_callback;
-        cb(id, category, severity, length, message,
-           (void*)g_gl_debug_user_param);
+    mew4g_mutex_lock(&g_gl_debug_lock);
+    void* cb_ptr = g_gl_debug_callback;
+    const void* param = g_gl_debug_user_param;
+    int amd = g_gl_debug_callback_amd;
+    mew4g_mutex_unlock(&g_gl_debug_lock);
+    if (cb_ptr && amd) {
+        bool attached = false;
+        if (!mew4g_host_thread_attached()) {
+            mew4g_host_thread_enter();
+            attached = true;
+        }
+        {
+            GuestCallFp fp;
+            Mew4gGlDebugProcAMD cb = (Mew4gGlDebugProcAMD)cb_ptr;
+            cb(id, category, severity, length, message, (void*)param);
+        }
+        if (attached)
+            mew4g_host_thread_leave();
     }
-out:
 #ifdef MEW4G_STATIC_MUSL
     sdl_host_enter();
 #endif
@@ -481,7 +505,7 @@ void* MEW4GAPI wglCreateContext(u32 hdc) {
     if (group < kMaxShareGroups)
         c = context_alloc_locked(group, 2, 0, 2, 0, false);
     if (!c && group < kMaxShareGroups)
-        g_share_groups[group].used = false;
+        memset(&g_share_groups[group], 0, sizeof(g_share_groups[group]));
     mew4g_mutex_unlock(&g_context_lock);
     if (!c)
         LOG_ERROR("wgl: out of context handles");
@@ -490,6 +514,7 @@ void* MEW4GAPI wglCreateContext(u32 hdc) {
 }
 
 BOOL MEW4GAPI wglDeleteContext(void* handle) {
+    HostCallFp fp;
     if (!handle) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -632,13 +657,8 @@ BOOL MEW4GAPI wglMakeCurrent(u32 hdc, void* handle) {
             // Creation runs on the SDL main thread. Release this thread's old
             // binding first; a failure leaves it non-current, as WGL
             // specifies.
-            WglContext* prev = context_from_handle_locked(tls_current_hglrc);
-            if (prev && prev->created && prev->sdl &&
-                gl_context_make_current(nullptr, nullptr) != 0) {
-                mew4g_mutex_unlock(&g_context_lock);
-                LOG_ERROR("wglMakeCurrent: release before creation failed");
-                return FALSE_;
-            }
+            if (tls_current_hglrc)
+                drop_current_locked();
 
             c->creating = true;
             // Reserve the context for the creator while the anchor and
@@ -916,8 +936,15 @@ static void wgl_present(void* visible) {
     i32 old_drawable_w = drawable_w, old_drawable_h = drawable_h;
     ui_bridge_grow_window(drawable, sw, sh);
     ui_bridge_window_pixel_size(drawable, &drawable_w, &drawable_h);
-    if (drawable_w != old_drawable_w || drawable_h != old_drawable_h)
+    if (drawable_w != old_drawable_w || drawable_h != old_drawable_h) {
         gl_context_make_current(drawable, sdl_context);
+        mew4g_mutex_lock(&g_context_lock);
+        if (c->drawable == drawable) {
+            c->drawable_w = drawable_w;
+            c->drawable_h = drawable_h;
+        }
+        mew4g_mutex_unlock(&g_context_lock);
+    }
 #else
     if (drawable_w < sw || drawable_h < sh) {
         ui_bridge_set_window_size(drawable, sw, sh);
@@ -958,20 +985,24 @@ static void wgl_present(void* visible) {
         static u32 presents = 0;
         // Log the first frame that actually scales (the window may still be
         // resizing on the first present), or an early windowed frame.
-        if (!logged && (pw != sw || ph != sh || ++presents > 60)) {
-            logged = true;
-            LOG_DEBUG("wgl: present %dx%d -> %dx%d (visible %dx%d, %s)", sw, sh, dw,
-                     dh, pw, ph, fullscreen ? "fullscreen" : "windowed");
+        if (!__atomic_load_n(&logged, __ATOMIC_RELAXED) &&
+            (pw != sw || ph != sh || __atomic_add_fetch(&presents, 1, __ATOMIC_RELAXED) > 60)) {
+            if (!__atomic_exchange_n(&logged, true, __ATOMIC_RELAXED)) {
+                LOG_DEBUG("wgl: present %dx%d -> %dx%d (visible %dx%d, %s)", sw, sh, dw,
+                          dh, pw, ph, fullscreen ? "fullscreen" : "windowed");
+            }
         }
     }
 
     // Everything below runs in the guest's context, so preserve the state the
     // game/WineD3D tracks (FBO, texture, PBO bindings, scissor, color mask,
-    // sRGB, rasterizer discard, clear colour).
+    // sRGB, rasterizer discard).
     GLint prev_read = 0, prev_draw = 0, prev_tex = 0, prev_pbo = 0;
     // Draw/read buffer selection is state too: a game that set GL_NONE or
     // GL_FRONT must get it back after the present blit.
     GLint prev_read_buffer = GL_BACK, prev_draw_buffer = GL_BACK;
+    GLint prev_fbo0_read_buffer = GL_BACK;
+    bool touched_fbo0_read_buffer = false;
     my_glGetIntegerv(GL_READ_BUFFER, &prev_read_buffer);
     my_glGetIntegerv(GL_DRAW_BUFFER, &prev_draw_buffer);
     my_glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prev_read);
@@ -991,8 +1022,6 @@ static void wgl_present(void* visible) {
     my_glGetBooleanv(GL_COLOR_WRITEMASK, color_mask);
     if (!(color_mask[0] && color_mask[1] && color_mask[2] && color_mask[3]))
         my_glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-    GLfloat clear_color[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    my_glGetFloatv(GL_COLOR_CLEAR_VALUE, clear_color);
     GLsync fence = nullptr;
     bool ready_to_present = false;
 
@@ -1025,10 +1054,8 @@ static void wgl_present(void* visible) {
                                   GL_TEXTURE_2D, tex, 0);
         if (my_glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             static bool warned = false;
-            if (!warned) {
-                warned = true;
+            if (!__atomic_exchange_n(&warned, true, __ATOMIC_RELAXED))
                 LOG_WARN("wgl: present snapshot FBO incomplete; presenting unscaled");
-            }
             my_glDeleteFramebuffers(1, &fbo);
             my_glDeleteTextures(1, &tex);
             fbo = tex = 0;
@@ -1052,6 +1079,11 @@ static void wgl_present(void* visible) {
     // texture, then synchronize so the anchor context on the main thread sees
     // the completed blit.
     my_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    if (prev_read != 0)
+        my_glGetIntegerv(GL_READ_BUFFER, &prev_fbo0_read_buffer);
+    else
+        prev_fbo0_read_buffer = prev_read_buffer;
+    touched_fbo0_read_buffer = true;
     my_glReadBuffer(GL_BACK);
     my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
     my_glBlitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh,
@@ -1065,9 +1097,14 @@ static void wgl_present(void* visible) {
     ready_to_present = true;
 
 restore:
+    if (touched_fbo0_read_buffer) {
+        my_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        my_glReadBuffer((GLenum)prev_fbo0_read_buffer);
+    }
     my_glBindFramebuffer(GL_READ_FRAMEBUFFER, prev_read);
     my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prev_draw);
-    my_glReadBuffer((GLenum)prev_read_buffer);
+    if (prev_read != 0)
+        my_glReadBuffer((GLenum)prev_read_buffer);
     // Only restore single draw buffer on FBO 0; calling glDrawBuffer on a
     // custom MRT FBO would reset GL_DRAW_BUFFER1..N to GL_NONE.
     if (prev_draw == 0)
@@ -1076,8 +1113,6 @@ restore:
     if (prev_pbo)
         my_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)prev_pbo);
     my_glColorMask(color_mask[0], color_mask[1], color_mask[2], color_mask[3]);
-    my_glClearColor(clear_color[0], clear_color[1], clear_color[2],
-                    clear_color[3]);
     if (rast_discard)
         my_glEnable(GL_RASTERIZER_DISCARD);
     if (srgb)
@@ -1085,9 +1120,9 @@ restore:
     if (scissor)
         my_glEnable(GL_SCISSOR_TEST);
 
+    PresentMainArgs args = {};
+    args.visible = visible;
     if (ready_to_present) {
-        PresentMainArgs args = {};
-        args.visible = visible;
         args.anchor = anchor;
         args.anchor_drawable = anchor_drawable;
         args.anchor_read_fbo = anchor_read_fbo;
@@ -1101,12 +1136,12 @@ restore:
         args.dh = dh;
         args.pw = pw;
         args.ph = ph;
-        ui_bridge_call(present_on_main, &args);
-        if (args.skipped)
-            time_sleep_ns(16000000ull);
-        else
-            frame_limit_wait();
     }
+    ui_bridge_call(present_on_main, &args);
+    if (args.skipped)
+        time_sleep_ns(16000000ull);
+    else
+        frame_limit_wait();
 }
 
 BOOL MEW4GAPI wglSwapBuffers(u32 hdc) {
@@ -1116,7 +1151,8 @@ BOOL MEW4GAPI wglSwapBuffers(u32 hdc) {
         return FALSE_;
     if (MEW4G_GL_READBACK) {
         static u32 n = 0;
-        if (++n <= 8 || (n % 300) == 0) {
+        u32 cur = __atomic_add_fetch(&n, 1, __ATOMIC_RELAXED);
+        if (cur <= 8 || (cur % 300) == 0) {
             typedef void (*ReadPixelsFn)(i32, i32, i32, i32, u32, u32, void*);
             ReadPixelsFn rp = (ReadPixelsFn)sdl_gl_getprocaddress("glReadPixels");
             unsigned char px[4] = {0, 0, 0, 0};
@@ -1129,7 +1165,7 @@ BOOL MEW4GAPI wglSwapBuffers(u32 hdc) {
                 sdl_host_leave();
 #endif
             }
-            LOG_DEBUG("wgl: swap #%u center=%02x%02x%02x%02x", n, px[0], px[1], px[2], px[3]);
+            LOG_DEBUG("wgl: swap #%u center=%02x%02x%02x%02x", cur, px[0], px[1], px[2], px[3]);
         }
     }
     // wgl_present moves the context to the visible window, blits the snapshot
@@ -1186,6 +1222,7 @@ static constexpr auto g_wgl_ext_map =
     mew4g_static_map_build<false, ARRAY_SIZE(kWglExtNames), 32>(kWglExtNames);
 
 void* MEW4GAPI wglGetProcAddress(const char* name) {
+    HostCallFp fp;
     if (!name)
         return nullptr;
     u32 index;
@@ -1500,6 +1537,7 @@ static void* set_swap_interval_main(void* p) {
 }
 
 BOOL MEW4GAPI wglSwapIntervalEXT(i32 interval) {
+    HostCallFp fp;
     if (!tls_current_hglrc)
         return FALSE_;
     __atomic_store_n(&g_swap_interval, interval, __ATOMIC_RELEASE);
@@ -1532,6 +1570,7 @@ BOOL MEW4GAPI wglMakeContextCurrentARB(u32 draw_hdc, u32 read_hdc, void* ctx) {
 void opengl32_thread_detach(void) {
     if (!tls_current_hglrc)
         return;
+    HostCallFp fp;
     mew4g_mutex_lock(&g_context_lock);
     if (tls_current_hglrc)
         drop_current_locked();
