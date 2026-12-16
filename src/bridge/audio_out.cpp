@@ -102,6 +102,7 @@ struct AudioOutStream {
     Mew4gThread* thread;
     bool running;
     bool device_active;
+    bool in_fill;
     bool stop;
 };
 
@@ -128,64 +129,6 @@ static void silent_drain_locked(AudioOut* out) {
     }
 }
 
-struct QueuedMainArgs {
-    SDL_AudioStream* stream;
-    int queued;
-};
-
-static void* get_queued_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_queued_frames");
-    HostCallFp fp;
-    QueuedMainArgs* a = (QueuedMainArgs*)p;
-    a->queued = SDL_GetAudioStreamQueued(a->stream);
-    return nullptr;
-}
-
-struct PutDataMainArgs {
-    SDL_AudioStream* stream;
-    const void* data;
-    int bytes;
-    bool ok;
-};
-
-static void* put_data_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_queue");
-    HostCallFp fp;
-    PutDataMainArgs* a = (PutDataMainArgs*)p;
-    a->ok = SDL_PutAudioStreamData(a->stream, a->data, a->bytes);
-    return nullptr;
-}
-
-struct PauseMainArgs {
-    SDL_AudioStream* stream;
-    bool pause;
-};
-
-static void* pause_stream_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_pause");
-    HostCallFp fp;
-    PauseMainArgs* a = (PauseMainArgs*)p;
-    if (a->pause)
-        SDL_PauseAudioStreamDevice(a->stream);
-    else
-        SDL_ResumeAudioStreamDevice(a->stream);
-    return nullptr;
-}
-
-static void* resume_stream_if_running_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_resume_stream");
-    HostCallFp fp;
-    AudioOutStream* out = (AudioOutStream*)p;
-    mew4g_mutex_lock(&out->lock);
-    bool should_resume = out->running && !out->stop;
-    if (should_resume)
-        out->device_active = true;
-    mew4g_mutex_unlock(&out->lock);
-    if (should_resume && out->stream)
-        SDL_ResumeAudioStreamDevice(out->stream);
-    return nullptr;
-}
-
 static int stream_queued_direct(SDL_AudioStream* stream) {
     HostCallFp fp;
     return SDL_GetAudioStreamQueued(stream);
@@ -194,6 +137,48 @@ static int stream_queued_direct(SDL_AudioStream* stream) {
 static bool stream_put_direct(SDL_AudioStream* stream, const void* data, int bytes) {
     HostCallFp fp;
     return SDL_PutAudioStreamData(stream, data, bytes);
+}
+
+static void stream_pause_direct(SDL_AudioStream* stream, bool pause) {
+    HostCallFp fp;
+    if (pause)
+        SDL_PauseAudioStreamDevice(stream);
+    else
+        SDL_ResumeAudioStreamDevice(stream);
+}
+
+static void stream_clear_direct(SDL_AudioStream* stream) {
+    HostCallFp fp;
+    SDL_ClearAudioStream(stream);
+}
+
+static bool stream_flush_direct(SDL_AudioStream* stream) {
+    HostCallFp fp;
+    return SDL_FlushAudioStream(stream);
+}
+
+static void stream_set_gain_direct(SDL_AudioStream* stream, float gain) {
+    HostCallFp fp;
+    SDL_SetAudioStreamGain(stream, gain);
+}
+
+static bool invoke_fill(AudioOutStream* out, u32 bytes) {
+    mew4g_mutex_lock(&out->lock);
+    if (!out->running || out->stop) {
+        mew4g_mutex_unlock(&out->lock);
+        return false;
+    }
+    out->in_fill = true;
+    mew4g_mutex_unlock(&out->lock);
+
+    out->fill(out->user, out->buffer, bytes);
+
+    mew4g_mutex_lock(&out->lock);
+    out->in_fill = false;
+    mew4g_cond_broadcast(&out->cond);
+    bool still_running = out->running && !out->stop;
+    mew4g_mutex_unlock(&out->lock);
+    return still_running;
 }
 
 static void* audio_stream_thread(void* arg) {
@@ -228,7 +213,7 @@ static void* audio_stream_thread(void* arg) {
             if (!next_tick_ns)
                 next_tick_ns = audio_now_ns();
             if (out->fill && out->buffer && period_bytes)
-                out->fill(out->user, out->buffer, period_bytes);
+                invoke_fill(out, period_bytes);
             next_tick_ns += period_ns;
             u64 now = audio_now_ns();
             if (now > next_tick_ns + period_ns * 4u)
@@ -247,17 +232,21 @@ static void* audio_stream_thread(void* arg) {
         if (need_prefill) {
             int queued = stream_queued_direct(out->stream);
             while (queued >= 0 && (u32)queued < target_bytes) {
-                mew4g_mutex_lock(&out->lock);
-                bool keep_going = out->running && !out->stop;
-                mew4g_mutex_unlock(&out->lock);
-                if (!keep_going)
+                if (!invoke_fill(out, period_bytes))
                     break;
-                out->fill(out->user, out->buffer, period_bytes);
                 if (!stream_put_direct(out->stream, out->buffer, (int)period_bytes))
                     break;
                 queued += (int)period_bytes;
             }
-            audio_run_main(resume_stream_if_running_main, out);
+            // Resume directly (SDL3 audio stream device pause/resume is
+            // thread-safe) so we never block on ui_bridge_call() while the
+            // main thread might be joining this thread in audio_out_close_stream().
+            mew4g_mutex_lock(&out->lock);
+            if (out->running && !out->stop) {
+                out->device_active = true;
+                stream_pause_direct(out->stream, false);
+            }
+            mew4g_mutex_unlock(&out->lock);
             next_tick_ns = audio_now_ns() + period_ns;
             audio_sleep_until_ns(next_tick_ns);
             continue;
@@ -268,12 +257,8 @@ static void* audio_stream_thread(void* arg) {
             if (queued == 0) {
                 // Hard underrun (e.g. host suspend/resume): refill cleanly.
                 while ((u32)queued < target_bytes) {
-                    mew4g_mutex_lock(&out->lock);
-                    bool keep_going = out->running && !out->stop;
-                    mew4g_mutex_unlock(&out->lock);
-                    if (!keep_going)
+                    if (!invoke_fill(out, period_bytes))
                         break;
-                    out->fill(out->user, out->buffer, period_bytes);
                     if (!stream_put_direct(out->stream, out->buffer, (int)period_bytes))
                         break;
                     queued += (int)period_bytes;
@@ -282,8 +267,8 @@ static void* audio_stream_thread(void* arg) {
             } else if ((u32)queued < target_bytes + period_bytes) {
                 // Steady state: strictly 1 mixer period per tick so OpenAL /
                 // DSOAL / FAudio play cursors advance smoothly at real-time.
-                out->fill(out->user, out->buffer, period_bytes);
-                if (stream_put_direct(out->stream, out->buffer, (int)period_bytes))
+                if (invoke_fill(out, period_bytes) &&
+                    stream_put_direct(out->stream, out->buffer, (int)period_bytes))
                     queued += (int)period_bytes;
                 // Gentle PLL against the audio hardware clock: trim sleep to
                 // 75% when below target so we stay centered without bursting.
@@ -356,39 +341,6 @@ static void* destroy_stream_main(void* p) {
     ui_bridge_assert_main_thread("audio_out_close");
     HostCallFp fp;
     SDL_DestroyAudioStream((SDL_AudioStream*)p);
-    return nullptr;
-}
-
-static void* clear_stream_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_clear");
-    HostCallFp fp;
-    SDL_ClearAudioStream((SDL_AudioStream*)p);
-    return nullptr;
-}
-
-struct FlushMainArgs {
-    SDL_AudioStream* stream;
-    bool ok;
-};
-
-static void* flush_stream_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_flush");
-    HostCallFp fp;
-    FlushMainArgs* a = (FlushMainArgs*)p;
-    a->ok = SDL_FlushAudioStream(a->stream);
-    return nullptr;
-}
-
-struct GainMainArgs {
-    SDL_AudioStream* stream;
-    float gain;
-};
-
-static void* set_gain_main(void* p) {
-    ui_bridge_assert_main_thread("audio_out_set_gain");
-    HostCallFp fp;
-    GainMainArgs* a = (GainMainArgs*)p;
-    SDL_SetAudioStreamGain(a->stream, a->gain);
     return nullptr;
 }
 
@@ -490,9 +442,7 @@ uint32_t audio_out_queued_frames(AudioOut* out, uint32_t source_rate) {
     }
     if (!out->stream)
         return 0;
-    QueuedMainArgs args = {out->stream, 0};
-    audio_run_main(get_queued_main, &args);
-    int queued = args.queued;
+    int queued = stream_queued_direct(out->stream);
     if (queued <= 0)
         return 0;
     uint32_t frames = (uint32_t)queued / out->source_frame_size;
@@ -518,8 +468,7 @@ void audio_out_pause(AudioOut* out, bool pause) {
     }
     if (!out->stream)
         return;
-    PauseMainArgs args = {out->stream, pause};
-    audio_run_main(pause_stream_main, &args);
+    stream_pause_direct(out->stream, pause);
 }
 
 void audio_out_clear(AudioOut* out) {
@@ -533,7 +482,7 @@ void audio_out_clear(AudioOut* out) {
         return;
     }
     if (out->stream)
-        audio_run_main(clear_stream_main, out->stream);
+        stream_clear_direct(out->stream);
 }
 
 bool audio_out_queue(AudioOut* out, const void* data, uint32_t bytes) {
@@ -548,9 +497,7 @@ bool audio_out_queue(AudioOut* out, const void* data, uint32_t bytes) {
     }
     if (!out->stream)
         return false;
-    PutDataMainArgs args = {out->stream, data, (int)bytes, false};
-    audio_run_main(put_data_main, &args);
-    return args.ok;
+    return stream_put_direct(out->stream, data, (int)bytes);
 }
 
 bool audio_out_flush(AudioOut* out) {
@@ -560,9 +507,7 @@ bool audio_out_flush(AudioOut* out) {
         return true;
     if (!out->stream)
         return false;
-    FlushMainArgs args = {out->stream, false};
-    audio_run_main(flush_stream_main, &args);
-    return args.ok;
+    return stream_flush_direct(out->stream);
 }
 
 void audio_out_set_gain(AudioOut* out, float gain) {
@@ -572,8 +517,7 @@ void audio_out_set_gain(AudioOut* out, float gain) {
         gain = 0.0f;
     if (gain > 1.0f)
         gain = 1.0f;
-    GainMainArgs args = {out->stream, gain};
-    audio_run_main(set_gain_main, &args);
+    stream_set_gain_direct(out->stream, gain);
 }
 
 void audio_out_init(void) {
@@ -700,12 +644,12 @@ void audio_out_stop_stream(AudioOutStream* out) {
     mew4g_mutex_lock(&out->lock);
     out->running = false;
     out->device_active = false;
-    mew4g_cond_signal(&out->cond);
+    mew4g_cond_broadcast(&out->cond);
+    while (out->in_fill)
+        mew4g_cond_wait(&out->cond, &out->lock);
+    if (out->stream)
+        stream_pause_direct(out->stream, true);
     mew4g_mutex_unlock(&out->lock);
-    if (out->stream) {
-        PauseMainArgs args = {out->stream, true};
-        audio_run_main(pause_stream_main, &args);
-    }
 }
 
 bool audio_out_stream_format(AudioOutStream* out, uint16_t* format, uint32_t* channels,
