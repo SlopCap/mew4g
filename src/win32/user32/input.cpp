@@ -104,40 +104,59 @@ u32 MEW4GAPI CallNextHookEx(u32 hook, i32 code, u32 wp, u32 lp) {
 
 
 
+static constexpr const char* kDisplayAdapterName = "\\\\.\\DISPLAY1";
+static constexpr const char* kDisplayAdapterString = "Generic Display Adapter";
+static constexpr const char* kDisplayAdapterId = "PCI\\VEN_0000&DEV_0000";
+static constexpr const char* kDisplayAdapterKey =
+    "\\Registry\\Machine\\System\\CurrentControlSet\\Control\\Video";
+static constexpr const char* kDisplayMonitorName = "\\\\.\\DISPLAY1\\Monitor0";
+static constexpr const char* kDisplayMonitorString = "Generic PnP Monitor";
+static constexpr const char* kDisplayMonitorId = "MONITOR\\Default_Monitor";
+
 BOOL MEW4GAPI EnumDisplayDevicesA(const char* device, u32 devnum, DISPLAY_DEVICEA_* info, u32 flags) {
-    (void)device; (void)flags;
+    (void)flags;
     if (!info || info->cb != sizeof(*info)) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
     if (devnum != 0)
         return FALSE_;
+    bool monitor = device && *device;
+    if (monitor && strcasecmp(device, kDisplayAdapterName) != 0)
+        return FALSE_;
     memset(info, 0, sizeof(*info));
     info->cb = sizeof(*info);
-    strcpy(info->DeviceName, "\\\\.\\DISPLAY1");
-    strcpy(info->DeviceString, "AMD Radeon Graphics");
-    info->StateFlags = 1 | 4; // DISPLAY_DEVICE_ATTACHED_TO_DESKTOP | DISPLAY_DEVICE_PRIMARY_DEVICE
-    strcpy(info->DeviceID, "PCI\\VEN_1002&DEV_1638");
-    strcpy(info->DeviceKey, "\\Registry\\Machine\\System\\CurrentControlSet\\Control\\Video");
+    strcpy(info->DeviceName, monitor ? kDisplayMonitorName : kDisplayAdapterName);
+    strcpy(info->DeviceString, monitor ? kDisplayMonitorString : kDisplayAdapterString);
+    info->StateFlags = monitor ? 1u : (1u | 4u); // ACTIVE / ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+    strcpy(info->DeviceID, monitor ? kDisplayMonitorId : kDisplayAdapterId);
+    strcpy(info->DeviceKey, kDisplayAdapterKey);
     return TRUE_;
 }
 
 BOOL MEW4GAPI EnumDisplayDevicesW(const u16* device, u32 devnum, DISPLAY_DEVICEW_* info, u32 flags) {
-    (void)device; (void)flags;
+    (void)flags;
     if (!info || info->cb != sizeof(*info)) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
     if (devnum != 0)
         return FALSE_;
+    bool monitor = device && *device;
+    if (monitor) {
+        char dev_utf8[64];
+        utf16_to_utf8(device, -1, dev_utf8, sizeof(dev_utf8));
+        if (strcasecmp(dev_utf8, kDisplayAdapterName) != 0)
+            return FALSE_;
+    }
     memset(info, 0, sizeof(*info));
     info->cb = sizeof(*info);
-    utf8_to_utf16("\\\\.\\DISPLAY1", -1, info->DeviceName, 32);
-    utf8_to_utf16("AMD Radeon Graphics", -1, info->DeviceString, 128);
-    info->StateFlags = 1 | 4; // DISPLAY_DEVICE_ATTACHED_TO_DESKTOP | DISPLAY_DEVICE_PRIMARY_DEVICE
-    utf8_to_utf16("PCI\\VEN_1002&DEV_1638", -1, info->DeviceID, 128);
-    utf8_to_utf16("\\Registry\\Machine\\System\\CurrentControlSet\\Control\\Video",
-                  -1, info->DeviceKey, 128);
+    utf8_to_utf16(monitor ? kDisplayMonitorName : kDisplayAdapterName, -1, info->DeviceName, 32);
+    utf8_to_utf16(monitor ? kDisplayMonitorString : kDisplayAdapterString, -1,
+                  info->DeviceString, 128);
+    info->StateFlags = monitor ? 1u : (1u | 4u); // ACTIVE / ATTACHED_TO_DESKTOP | PRIMARY_DEVICE
+    utf8_to_utf16(monitor ? kDisplayMonitorId : kDisplayAdapterId, -1, info->DeviceID, 128);
+    utf8_to_utf16(kDisplayAdapterKey, -1, info->DeviceKey, 128);
     return TRUE_;
 }
 
