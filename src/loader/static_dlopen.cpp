@@ -14,12 +14,15 @@
  * its TLS. Guest-visible code and musl stay on musl TLS; host calls switch to
  * the host selector.
  */
+#ifndef _GNU_SOURCE
 #define _GNU_SOURCE
+#endif
 #include "config.h"
 #include "loader/static_dlopen.h"
 #include "core/log.h"
 
 #include <elf.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <setjmp.h>
 #include <stdint.h>
@@ -32,6 +35,9 @@
 
 #ifndef MAP_FIXED_NOREPLACE
 #define MAP_FIXED_NOREPLACE 0x100000
+#endif
+#ifndef MFD_CLOEXEC
+#define MFD_CLOEXEC 0x0001u
 #endif
 
 #ifdef MEW4G_STUB_EMBEDDED
@@ -47,12 +53,12 @@ static int g_stub_fd = -1;
 
 u16 mew4g_gs_get(void) {
     u16 v;
-    __asm__ __volatile__("movw %%gs,%0" : "=r"(v));
+    __asm__ __volatile__("movw %%gs,%0" : "=r"(v) : : "memory");
     return v;
 }
 
 void mew4g_gs_set(u16 selector) {
-    __asm__ __volatile__("movw %0,%%gs" : : "r"(selector));
+    __asm__ __volatile__("movw %0,%%gs" : : "r"(selector) : "memory");
 }
 
 u16 mew4g_static_host_gs(void) { return g_host_gs; }
@@ -75,29 +81,85 @@ typedef struct {
     u16 phent;
 } LoadedElf;
 
+static bool pread_all(int fd, void* dst, usize len, off_t off) {
+    u8* p = (u8*)dst;
+    usize done = 0;
+    while (done < len) {
+        ssize_t n = pread(fd, p + done, len - done, off + (off_t)done);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return false;
+        }
+        if (n == 0)
+            return false;
+        done += (usize)n;
+    }
+    return true;
+}
+
+static bool write_all(int fd, const void* src, usize len) {
+    const u8* p = (const u8*)src;
+    usize done = 0;
+    while (done < len) {
+        ssize_t n = write(fd, p + done, len - done);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return false;
+        }
+        if (n == 0)
+            return false;
+        done += (usize)n;
+    }
+    return true;
+}
+
+static int phdr_prot(u32 p_flags) {
+    int prot = 0;
+    if (p_flags & PF_R)
+        prot |= PROT_READ;
+    if (p_flags & PF_W)
+        prot |= PROT_WRITE;
+    if (p_flags & PF_X)
+        prot |= PROT_EXEC;
+    return prot;
+}
+
 static bool elf_load(int fd, LoadedElf* out, char* interp, usize interp_cap) {
     Elf32_Ehdr eh;
-    if (pread(fd, &eh, sizeof eh, 0) != (ssize_t)sizeof eh)
+    if (!pread_all(fd, &eh, sizeof eh, 0))
         return false;
     if (memcmp(eh.e_ident, ELFMAG, SELFMAG) || eh.e_ident[EI_CLASS] != ELFCLASS32 ||
-        eh.e_machine != EM_386 || eh.e_phnum > 64)
+        eh.e_machine != EM_386 || eh.e_phnum == 0 || eh.e_phnum > 64 ||
+        eh.e_phentsize != sizeof(Elf32_Phdr))
         return false;
     Elf32_Phdr ph[64];
-    if (pread(fd, ph, eh.e_phnum * sizeof(Elf32_Phdr), eh.e_phoff) !=
-        (ssize_t)(eh.e_phnum * sizeof(Elf32_Phdr)))
+    if (!pread_all(fd, ph, eh.e_phnum * sizeof(Elf32_Phdr), (off_t)eh.e_phoff))
         return false;
 
+    bool any_load = false;
     u32 min_va = 0xffffffffu, max_va = 0;
     for (u32 i = 0; i < eh.e_phnum; i++) {
-        if (ph[i].p_type != PT_LOAD)
+        if (ph[i].p_type != PT_LOAD || ph[i].p_memsz == 0)
             continue;
+        if (ph[i].p_filesz > ph[i].p_memsz)
+            return false;
+        u32 seg_end = ph[i].p_vaddr + ph[i].p_memsz;
+        if (seg_end < ph[i].p_vaddr)
+            return false;
+        any_load = true;
         if (ph[i].p_vaddr < min_va)
             min_va = ph[i].p_vaddr;
-        if (ph[i].p_vaddr + ph[i].p_memsz > max_va)
-            max_va = ph[i].p_vaddr + ph[i].p_memsz;
+        if (seg_end > max_va)
+            max_va = seg_end;
     }
+    if (!any_load)
+        return false;
     min_va &= 0xfffff000u;
     max_va = (max_va + 0xfffu) & 0xfffff000u;
+    if (max_va <= min_va)
+        return false;
     u32 span = max_va - min_va;
     bool dyn = eh.e_type == ET_DYN;
     int flags = MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE;
@@ -106,31 +168,56 @@ static bool elf_load(int fd, LoadedElf* out, char* interp, usize interp_cap) {
     void* base = mmap(dyn ? nullptr : (void*)(uptr)min_va, span, PROT_NONE, flags, -1, 0);
     if (base == MAP_FAILED)
         return false;
-    munmap(base, span);
     u32 load_bias = dyn ? ((u32)(uptr)base - min_va) : 0;
 
+    struct MappedSeg {
+        u32 beg;
+        u32 end;
+        int prot;
+    };
+    MappedSeg segs[64];
+    u32 nsegs = 0;
+
+    // Populate all PT_LOAD segments inside the single reservation without
+    // unmapping, so adjacent segments sharing a 4 KiB page boundary never
+    // zero out each other's bytes.
     for (u32 i = 0; i < eh.e_phnum; i++) {
-        if (ph[i].p_type != PT_LOAD)
+        if (ph[i].p_type != PT_LOAD || ph[i].p_memsz == 0)
             continue;
         u32 off = ph[i].p_vaddr & 0xfffu;
         u32 beg = load_bias + (ph[i].p_vaddr & 0xfffff000u);
         u32 sz = (ph[i].p_memsz + off + 0xfffu) & 0xfffff000u;
-        void* m = mmap((void*)(uptr)beg, sz, PROT_READ | PROT_WRITE,
-                       MAP_FIXED | MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-        if (m == MAP_FAILED)
+        if (mprotect((void*)(uptr)beg, sz, PROT_READ | PROT_WRITE) != 0) {
+            munmap(base, span);
             return false;
+        }
         if (ph[i].p_filesz &&
-            pread(fd, (u8*)m + off, ph[i].p_filesz, ph[i].p_offset) !=
-                (ssize_t)ph[i].p_filesz)
+            !pread_all(fd, (u8*)(uptr)beg + off, ph[i].p_filesz, (off_t)ph[i].p_offset)) {
+            munmap(base, span);
             return false;
-        int prot = 0;
-        if (ph[i].p_flags & PF_R)
-            prot |= PROT_READ;
-        if (ph[i].p_flags & PF_W)
-            prot |= PROT_WRITE;
-        if (ph[i].p_flags & PF_X)
-            prot |= PROT_EXEC;
-        mprotect(m, sz, prot);
+        }
+        segs[nsegs++] = {beg, beg + sz, phdr_prot(ph[i].p_flags)};
+    }
+
+    // Apply final segment permissions, taking the union on any shared boundary pages.
+    for (u32 i = 0; i < nsegs; i++) {
+        if (mprotect((void*)(uptr)segs[i].beg, segs[i].end - segs[i].beg, segs[i].prot) != 0) {
+            munmap(base, span);
+            return false;
+        }
+    }
+    for (u32 i = 0; i < nsegs; i++) {
+        for (u32 j = i + 1; j < nsegs; j++) {
+            u32 ov_beg = segs[i].beg > segs[j].beg ? segs[i].beg : segs[j].beg;
+            u32 ov_end = segs[i].end < segs[j].end ? segs[i].end : segs[j].end;
+            if (ov_beg < ov_end) {
+                int combined = segs[i].prot | segs[j].prot;
+                if (mprotect((void*)(uptr)ov_beg, ov_end - ov_beg, combined) != 0) {
+                    munmap(base, span);
+                    return false;
+                }
+            }
+        }
     }
 
     u32 phdr_va = load_bias + eh.e_phoff;
@@ -163,8 +250,10 @@ static bool elf_load(int fd, LoadedElf* out, char* interp, usize interp_cap) {
             if (ph[i].p_type != PT_INTERP)
                 continue;
             usize n = ph[i].p_filesz < interp_cap - 1 ? ph[i].p_filesz : interp_cap - 1;
-            if (pread(fd, interp, n, ph[i].p_offset) != (ssize_t)n)
+            if (!pread_all(fd, interp, n, (off_t)ph[i].p_offset)) {
+                munmap(base, span);
                 return false;
+            }
             interp[n] = 0;
             break;
         }
@@ -186,7 +275,13 @@ static u32 build_stack(u32* orig_sp, const char* stub_path, const char* hex,
         auxc++;
 
     u32 words = 1 + 2 + 1 + envc + 1 + auxc * 2 + 2;
-    u8* buf = (u8*)malloc(1 << 20);
+    constexpr usize kStackBufSize = 1u << 20;
+    usize str_bytes = 7 + strlen(hex) + 1 + strlen(stub_path) + 1;
+    usize vec_bytes = (usize)words * 4 + 16;
+    if (str_bytes + vec_bytes + 4096 > kStackBufSize)
+        return 0;
+
+    u8* buf = (u8*)malloc(kStackBufSize);
     if (!buf)
         return 0;
 
@@ -203,7 +298,7 @@ static u32 build_stack(u32* orig_sp, const char* stub_path, const char* hex,
     strcpy(path, stub_path);
     strings += strlen(stub_path) + 1;
 
-    u8* top = buf + (1 << 20);
+    u8* top = buf + kStackBufSize;
     u32* st = (u32*)(((uptr)(top - (usize)words * 4)) & ~(uptr)15u);
     u32* x = st;
     *x++ = 2;
@@ -289,7 +384,7 @@ u32* early_sp_block() {
 } // namespace
 
 bool mew4g_static_dlopen_init(char** argv) {
-    if (g_initialized)
+    if (__atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE))
         return true;
 
     const u8* stub = nullptr;
@@ -300,8 +395,12 @@ bool mew4g_static_dlopen_init(char** argv) {
 #endif
     char stub_path[64];
     if (stub) {
-        g_stub_fd = memfd_create("mew4g-ldstub", 0);
-        if (g_stub_fd < 0 || write(g_stub_fd, stub, stub_size) != (ssize_t)stub_size) {
+        g_stub_fd = memfd_create("mew4g-ldstub", MFD_CLOEXEC);
+        if (g_stub_fd < 0 || !write_all(g_stub_fd, stub, stub_size)) {
+            if (g_stub_fd >= 0) {
+                close(g_stub_fd);
+                g_stub_fd = -1;
+            }
             LOG_ERROR("static_dlopen: cannot create helper memfd");
             return false;
         }
@@ -328,6 +427,10 @@ bool mew4g_static_dlopen_init(char** argv) {
             return false;
         }
         close(fd);
+        if (!interp[0]) {
+            LOG_ERROR("static_dlopen: helper %s has no PT_INTERP", stub_path);
+            return false;
+        }
         int ifd = open(interp, O_RDONLY | O_CLOEXEC);
         if (ifd < 0 || !elf_load(ifd, &interp_elf, nullptr, 0)) {
             LOG_ERROR("static_dlopen: cannot load interpreter %s", interp);
@@ -338,17 +441,20 @@ bool mew4g_static_dlopen_init(char** argv) {
         close(ifd);
         char hex[16];
         hex_u32(hex, (u32)(uptr)&mew4g_static_dlopen_link);
+        u32* early_block = nullptr;
         u32* orig_sp = nullptr;
         if (argv) {
             orig_sp = (u32*)argv - 1;
         } else {
-            orig_sp = early_sp_block();
+            early_block = early_sp_block();
+            orig_sp = early_block;
         }
         if (!orig_sp) {
             LOG_ERROR("static_dlopen: cannot reconstruct the initial stack");
             return false;
         }
         u32 sp = build_stack(orig_sp, stub_path, hex, &stub_elf, &interp_elf);
+        free(early_block);
         if (!sp)
             return false;
         enter_loader(sp, interp_elf.entry);
@@ -371,12 +477,12 @@ bool mew4g_static_dlopen_init(char** argv) {
             LOG_DEBUG("static_dlopen: fenced host brk at %p", (void*)start);
     }
 
-    g_initialized = true;
+    __atomic_store_n(&g_initialized, true, __ATOMIC_RELEASE);
     LOG_DEBUG("static_dlopen: host loader ready (host gs=%04x musl gs=%04x)",
              g_host_gs, g_musl_gs);
     return true;
 }
 
 const Mew4gDlopen* mew4g_static_dlopen(void) {
-    return g_initialized ? &g_linker : nullptr;
+    return __atomic_load_n(&g_initialized, __ATOMIC_ACQUIRE) ? &g_linker : nullptr;
 }
