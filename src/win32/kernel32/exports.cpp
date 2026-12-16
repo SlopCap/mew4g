@@ -307,8 +307,6 @@ static const ModuleExport g_kernel32_exports[] = {
     {"RtlCaptureContext", 0, (void*)(uptr)&RtlCaptureContext, nullptr},
     {"RtlCaptureStackBackTrace", 0, (void*)(uptr)&RtlCaptureStackBackTrace, nullptr},
     {"RtlRaiseException", 0, (void*)(uptr)&RtlRaiseException, nullptr},
-    {"AddVectoredContinueHandler", 0, (void*)(uptr)&AddVectoredContinueHandler, nullptr},
-    {"RemoveVectoredContinueHandler", 0, (void*)(uptr)&RemoveVectoredContinueHandler, nullptr},
     {"DbgUiRemoteBreakin", 0, (void*)(uptr)&DbgUiRemoteBreakin, nullptr},
     {"Borland32", 0, (void*)(uptr)&Borland32, nullptr},
     {"FT_Thunk", 0, (void*)(uptr)&FT_Thunk, nullptr},

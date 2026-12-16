@@ -1623,20 +1623,6 @@ extern "C" void MEW4GAPI RtlCaptureContext(void* context);
 extern "C" u16 MEW4GAPI RtlCaptureStackBackTrace(u32 frames_to_skip, u32 frames_to_capture,
                                                 void** back_trace, u32* hash);
 
-static void* g_vectored_continue_handler;
-
-void* MEW4GAPI AddVectoredContinueHandler(u32 first, void* handler) {
-    (void)first;
-    g_vectored_continue_handler = handler;
-    return &g_vectored_continue_handler;
-}
-
-u32 MEW4GAPI RemoveVectoredContinueHandler(void* handle) {
-    (void)handle;
-    g_vectored_continue_handler = nullptr;
-    return 1;
-}
-
 void MEW4GAPI DbgUiRemoteBreakin(void* param) {
     (void)param;
     DebugBreak();

@@ -827,8 +827,6 @@ void MEW4GAPI RtlMoveMemory(void* dst, const void* src, SIZE_T len);
 void MEW4GAPI RtlCopyMemory(void* dst, const void* src, SIZE_T len);
 void MEW4GAPI RtlZeroMemory(void* dst, SIZE_T len);
 void MEW4GAPI RtlRaiseException(void* record);
-void* MEW4GAPI AddVectoredContinueHandler(u32 first, void* handler);
-u32 MEW4GAPI RemoveVectoredContinueHandler(void* handle);
 void MEW4GAPI DbgUiRemoteBreakin(void* param);
 u32 MEW4GAPI Borland32(void);
 u32 MEW4GAPI FT_Thunk(void);

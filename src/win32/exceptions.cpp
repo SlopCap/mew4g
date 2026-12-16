@@ -109,6 +109,8 @@ static MEW4GALIGN NORETURN void seh_resume(XContext* c) {
 constexpr i32 EXCEPTION_CONTINUE_SEARCH = 0;
 constexpr i32 EXCEPTION_EXECUTE_HANDLER = 1;
 constexpr i32 EXCEPTION_CONTINUE_EXECUTION = -1;
+constexpr u32 EXCEPTION_NONCONTINUABLE = 0x1u;
+constexpr u32 STATUS_NONCONTINUABLE_EXCEPTION = 0xC0000025u;
 // dispatch_guest_exception return values
 constexpr i32 DISPATCH_UNHANDLED = 1;
 constexpr i32 DISPATCH_RESUME = 2;
@@ -117,14 +119,23 @@ static void* g_unhandled_filter = nullptr;
 static u32 g_error_mode = 0;
 
 constexpr u32 kMaxVectoredHandlers = 32;
+constexpr u32 kVectoredSnapshotSlots = 8;
 struct VectoredEntry {
     u32 handle;
     void* handler;
 };
-static VectoredEntry g_veh_list[kMaxVectoredHandlers];
-static u32 g_veh_count = 0;
-static u32 g_veh_next_handle = 1;
-static mew4g_mutex_t g_veh_lock = MEW4G_MUTEX_INITIALIZER;
+struct VectoredSnapshot {
+    u32 count;
+    VectoredEntry entries[kMaxVectoredHandlers];
+};
+struct VectoredList {
+    mew4g_mutex_t lock;
+    u32 next_handle;
+    u32 active;
+    VectoredSnapshot snaps[kVectoredSnapshotSlots];
+};
+static VectoredList g_veh_list = {MEW4G_MUTEX_INITIALIZER, 1, 0, {}};
+static VectoredList g_vch_list = {MEW4G_MUTEX_INITIALIZER, 1, 0, {}};
 
 static __thread int g_in_signal_handler = 0;
 
@@ -152,9 +163,11 @@ extern "C" void MEW4GAPI RtlUnwind(void* target_frame, void* target_ip,
 // MEW4GALIGN: hosts the GuestFpContext save image; reached from signal
 // frames whose stack is only 4-byte aligned.
 static MEW4GALIGN i32 dispatch_guest_exception(EXCEPTION_RECORD* record, XContext* context) {
+    TEB* teb = teb_current();
+    if (!teb)
+        return DISPATCH_UNHANDLED;
     GuestFpContext fp;
-    u32 frame = 0xffffffffu;
-    __asm__ volatile("movl %%fs:0, %0" : "=r"(frame));
+    u32 frame = teb->exception_list;
     for (u32 depth = 0; depth < 1024 && frame != 0xffffffffu; depth++) {
         if (!is_guest_range((void*)(uptr)frame, 8))
             break;
@@ -179,6 +192,8 @@ static MEW4GALIGN i32 dispatch_guest_exception(EXCEPTION_RECORD* record, XContex
             if (disp == 0 && context->Eip)
                 return DISPATCH_RESUME;
         }
+        if (next == frame)
+            break;
         frame = next;
     }
     return DISPATCH_UNHANDLED;
@@ -194,26 +209,96 @@ static i32 call_filter(void* filter, EXCEPTION_POINTERS* ep, GuestFpContext* fp)
     return r;
 }
 
-static MEW4GALIGN i32 dispatch_vectored_handlers(EXCEPTION_POINTERS* ep) {
-    // Async-signal-safe snapshot: avoid taking g_veh_lock inside a POSIX
-    // signal handler so a fault while holding g_veh_lock cannot deadlock.
-    void* handlers[kMaxVectoredHandlers];
-    u32 count = __atomic_load_n(&g_veh_count, __ATOMIC_ACQUIRE);
+static void* vectored_list_add(VectoredList* list, u32 first, void* handler) {
+    if (!handler)
+        return nullptr;
+    mew4g_mutex_lock(&list->lock);
+    u32 cur = __atomic_load_n(&list->active, __ATOMIC_RELAXED);
+    const VectoredSnapshot& src = list->snaps[cur];
+    if (src.count >= kMaxVectoredHandlers) {
+        mew4g_mutex_unlock(&list->lock);
+        return nullptr;
+    }
+    u32 h = list->next_handle++;
+    if (!h)
+        h = list->next_handle++;
+    u32 nxt = (cur + 1) % kVectoredSnapshotSlots;
+    VectoredSnapshot& dst = list->snaps[nxt];
+    if (first) {
+        dst.entries[0] = {h, handler};
+        if (src.count > 0)
+            memcpy(&dst.entries[1], &src.entries[0], src.count * sizeof(VectoredEntry));
+    } else {
+        if (src.count > 0)
+            memcpy(&dst.entries[0], &src.entries[0], src.count * sizeof(VectoredEntry));
+        dst.entries[src.count] = {h, handler};
+    }
+    dst.count = src.count + 1;
+    __atomic_store_n(&list->active, nxt, __ATOMIC_RELEASE);
+    mew4g_mutex_unlock(&list->lock);
+    return (void*)(uptr)h;
+}
+
+static u32 vectored_list_remove(VectoredList* list, void* handle) {
+    u32 h = (u32)(uptr)handle;
+    if (!h)
+        return 0;
+    mew4g_mutex_lock(&list->lock);
+    u32 cur = __atomic_load_n(&list->active, __ATOMIC_RELAXED);
+    const VectoredSnapshot& src = list->snaps[cur];
+    for (u32 i = 0; i < src.count; i++) {
+        if (src.entries[i].handle == h) {
+            u32 nxt = (cur + 1) % kVectoredSnapshotSlots;
+            VectoredSnapshot& dst = list->snaps[nxt];
+            if (i > 0)
+                memcpy(&dst.entries[0], &src.entries[0], i * sizeof(VectoredEntry));
+            if (i + 1 < src.count) {
+                memcpy(&dst.entries[i], &src.entries[i + 1],
+                       (src.count - i - 1) * sizeof(VectoredEntry));
+            }
+            dst.count = src.count - 1;
+            __atomic_store_n(&list->active, nxt, __ATOMIC_RELEASE);
+            mew4g_mutex_unlock(&list->lock);
+            return 1;
+        }
+    }
+    mew4g_mutex_unlock(&list->lock);
+    return 0;
+}
+
+static MEW4GALIGN i32 dispatch_vectored_list(VectoredList* list, EXCEPTION_POINTERS* ep,
+                                             bool stop_on_continue) {
+    // Async-signal-safe wait-free snapshot read: writers publish complete
+    // immutable snapshots into the next ring slot before advancing `active`.
+    u32 idx = __atomic_load_n(&list->active, __ATOMIC_ACQUIRE);
+    if (idx >= kVectoredSnapshotSlots)
+        return EXCEPTION_CONTINUE_SEARCH;
+    const VectoredSnapshot& snap = list->snaps[idx];
+    u32 count = snap.count;
     if (count > kMaxVectoredHandlers)
         count = kMaxVectoredHandlers;
-    for (u32 i = 0; i < count; i++)
-        handlers[i] = __atomic_load_n(&g_veh_list[i].handler, __ATOMIC_ACQUIRE);
     if (!count)
         return EXCEPTION_CONTINUE_SEARCH;
+    void* handlers[kMaxVectoredHandlers];
+    for (u32 i = 0; i < count; i++)
+        handlers[i] = snap.entries[i].handler;
     GuestFpContext fp;
     for (u32 i = 0; i < count; i++) {
         if (!handlers[i])
             continue;
         i32 r = call_filter(handlers[i], ep, &fp);
-        if (r == EXCEPTION_CONTINUE_EXECUTION)
+        if (stop_on_continue && r == EXCEPTION_CONTINUE_EXECUTION)
             return EXCEPTION_CONTINUE_EXECUTION;
     }
     return EXCEPTION_CONTINUE_SEARCH;
+}
+
+static MEW4GALIGN i32 dispatch_vectored_handlers(EXCEPTION_POINTERS* ep) {
+    return dispatch_vectored_list(&g_veh_list, ep, true);
+}
+
+static MEW4GALIGN void dispatch_vectored_continue_handlers(EXCEPTION_POINTERS* ep) {
+    dispatch_vectored_list(&g_vch_list, ep, false);
 }
 
 extern "C" i32 MEW4GAPI UnhandledExceptionFilter(EXCEPTION_POINTERS* ep);
@@ -353,46 +438,42 @@ static void crash_handler(int sig, siginfo_t* info, void* ucv) {
     EXCEPTION_POINTERS ep = {&record, &ctx};
     if (dispatch_vectored_handlers(&ep) == EXCEPTION_CONTINUE_EXECUTION) {
         if (ctx.Eip) {
+            dispatch_vectored_continue_handlers(&ep);
             unblock_fault_signals();
             seh_resume(&ctx);
         }
         _exit(128 + sig);
     }
 
-    LOG_ERROR("hard fault sig=%d addr=%p eip=%08x esp=%08x", sig,
-              info ? info->si_addr : nullptr, ctx.Eip, ctx.Esp);
-    LOG_ERROR("fault thread=%u eax=%08x ebx=%08x ecx=%08x edx=%08x esi=%08x edi=%08x efl=%08x",
-              guest_thread_current_id(), ctx.Eax, ctx.Ebx, ctx.Ecx, ctx.Edx, ctx.Esi,
-              ctx.Edi, ctx.EFlags);
-    // Which region does the faulting write target? `edi` is page-aligned in
-    // the texture-loader crash, so it is not a heap user pointer (those sit
-    // kRedzone past the block start). Resolve it as a module and as an arena
-    // block so the allocator path is identifiable from one log.
-    u32 fault_addr = (u32)(uptr)(info ? info->si_addr : nullptr);
-    log_module_addr(ctx.Edi, "edi");
-    log_module_addr(fault_addr, "fault addr");
-    {
-        u32 blk_size = 0;
-        uptr blk = arena_block_for(&g_arena, ctx.Edi, &blk_size);
-        if (blk)
-            LOG_ERROR("edi in arena block base=%08x size=%08x (edi offset +%x)", (u32)blk,
-                      blk_size, ctx.Edi - (u32)blk);
-        blk = arena_block_for(&g_arena, fault_addr, &blk_size);
-        if (blk)
-            LOG_ERROR("fault in arena block base=%08x size=%08x (fault offset +%x)",
-                      (u32)blk, blk_size, fault_addr - (u32)blk);
-    }
-    log_guest_backtrace(&ctx);
     i32 disp = dispatch_guest_exception(&record, &ctx);
     if (disp == 0 || disp == DISPATCH_RESUME) {
         if (ctx.Eip) {
+            dispatch_vectored_continue_handlers(&ep);
             unblock_fault_signals();
             seh_resume(&ctx);
         }
         _exit(128 + sig);
     }
+
+    u32 fault_addr = (u32)(uptr)(info ? info->si_addr : nullptr);
+    LOG_ERROR("hard fault sig=%d addr=%p eip=%08x esp=%08x", sig,
+              info ? info->si_addr : nullptr, ctx.Eip, ctx.Esp);
+    LOG_ERROR("fault thread=%u eax=%08x ebx=%08x ecx=%08x edx=%08x esi=%08x edi=%08x efl=%08x",
+              guest_thread_current_id(), ctx.Eax, ctx.Ebx, ctx.Ecx, ctx.Edx, ctx.Esi,
+              ctx.Edi, ctx.EFlags);
+    log_module_addr(fault_addr, "fault addr");
+    {
+        u32 blk_size = 0;
+        uptr blk = arena_block_for(&g_arena, fault_addr, &blk_size);
+        if (blk)
+            LOG_ERROR("fault in arena block base=%08x size=%08x (fault offset +%x)",
+                      (u32)blk, blk_size, fault_addr - (u32)blk);
+    }
+    log_guest_backtrace(&ctx);
+
     i32 r = UnhandledExceptionFilter(&ep);
     if (r == EXCEPTION_CONTINUE_EXECUTION && ctx.Eip) {
+        dispatch_vectored_continue_handlers(&ep);
         unblock_fault_signals();
         seh_resume(&ctx);
     }
@@ -415,39 +496,65 @@ void exceptions_install_signal_handlers(void) {
 extern "C" {
 
 void* MEW4GAPI SetUnhandledExceptionFilter(void* filter) {
-    void* old = g_unhandled_filter;
-    g_unhandled_filter = filter;
+    void* old = __atomic_exchange_n(&g_unhandled_filter, filter, __ATOMIC_ACQ_REL);
     LOG_DEBUG("exception: SetUnhandledExceptionFilter(%p)", filter);
     return old;
 }
 
 i32 MEW4GAPI UnhandledExceptionFilter(EXCEPTION_POINTERS* ep) {
+    void* filter = __atomic_load_n(&g_unhandled_filter, __ATOMIC_ACQUIRE);
     GuestFpContext fp;
-    i32 r = call_filter(g_unhandled_filter, ep, &fp);
+    i32 r = call_filter(filter, ep, &fp);
     if (r == EXCEPTION_CONTINUE_EXECUTION)
         return r;
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-void MEW4GAPI RaiseException(u32 code, u32 flags, u32 nargs, const u32* args) {
-    u32 saved_eax, saved_ebx, saved_ecx, saved_edx, saved_esi, saved_edi, saved_eflags;
-    __asm__ volatile(
-        "movl %%eax, %0\n\t"
-        "movl %%ebx, %1\n\t"
-        "movl %%ecx, %2\n\t"
-        "movl %%edx, %3\n\t"
-        "movl %%esi, %4\n\t"
-        "movl %%edi, %5\n\t"
-        "pushfl\n\t"
-        "popl %6"
-        : "=m"(saved_eax), "=m"(saved_ebx), "=m"(saved_ecx), "=m"(saved_edx),
-          "=m"(saved_esi), "=m"(saved_edi), "=m"(saved_eflags)
-        :
-        : "memory");
+struct RaiseEntryFrame {
+    u32 eax;
+    u32 ecx;
+    u32 edx;
+    u32 ebx;
+    u32 esi;
+    u32 edi;
+    u32 ebp;
+    u32 eflags;
+    u32 ret_addr;
+    u32 code;
+    u32 flags;
+    u32 nargs;
+    const u32* args;
+};
+
+extern "C" void MEW4GAPI RaiseException(u32 code, u32 flags, u32 nargs, const u32* args);
+
+static void raise_continue_or_abort(const EXCEPTION_RECORD* record, XContext* context,
+                                    EXCEPTION_POINTERS* ep) {
+    if (record->ExceptionFlags & EXCEPTION_NONCONTINUABLE) {
+        if (record->ExceptionCode != STATUS_NONCONTINUABLE_EXCEPTION) {
+            RaiseException(STATUS_NONCONTINUABLE_EXCEPTION, EXCEPTION_NONCONTINUABLE, 0, nullptr);
+        }
+        guest_thread_exit_process(STATUS_NONCONTINUABLE_EXCEPTION);
+    }
+    if (context->Eip) {
+        dispatch_vectored_continue_handlers(ep);
+        seh_resume(context);
+    }
+}
+
+extern "C" MEW4GALIGN void MEW4GCDECL raise_exception_impl(const RaiseEntryFrame* f) {
+    u32 code = f->code;
+    u32 flags = f->flags;
+    u32 nargs = f->nargs;
+    const u32* args = f->args;
+    if (code == 0x406D1388u) {
+        // MSVC SetThreadName convention; no debugger is attached.
+        return;
+    }
     EXCEPTION_RECORD record = {};
     record.ExceptionCode = code;
     record.ExceptionFlags = flags;
-    record.ExceptionAddress = __builtin_return_address(0);
+    record.ExceptionAddress = (void*)(uptr)f->ret_addr;
     record.NumberParameters = nargs > 15 ? 15 : nargs;
     if (args) {
         for (u32 i = 0; i < record.NumberParameters; i++)
@@ -455,30 +562,22 @@ void MEW4GAPI RaiseException(u32 code, u32 flags, u32 nargs, const u32* args) {
     }
     XContext context = {};
     context.ContextFlags = 0x00010007u; // CONTEXT_FULL
-    context.Eax = saved_eax;
-    context.Ebx = saved_ebx;
-    context.Ecx = saved_ecx;
-    context.Edx = saved_edx;
-    context.Esi = saved_esi;
-    context.Edi = saved_edi;
-    context.EFlags = saved_eflags;
-    {
-        u8* fp = (u8*)__builtin_frame_address(0);
-        context.Ebp = *(u32*)fp;          // caller's EBP
-        context.Eip = *(u32*)(fp + 4);    // caller's return address
-        // The compiler may realign its own frame. Use the incoming argument
-        // area, not EBP, to find the caller's post-stdcall stack pointer.
-        context.Esp = (u32)(uptr)&code + 16;
-    }
+    context.Eax = f->eax;
+    context.Ebx = f->ebx;
+    context.Ecx = f->ecx;
+    context.Edx = f->edx;
+    context.Esi = f->esi;
+    context.Edi = f->edi;
+    context.Ebp = f->ebp;
+    context.Eip = f->ret_addr;
+    context.EFlags = f->eflags;
+    // Caller's post-stdcall ESP sits immediately past the 4 arguments.
+    context.Esp = (u32)(uptr)&f->args + 4;
     EXCEPTION_POINTERS ep = {&record, &context};
-    if (code == 0x406D1388u) {
-        // MSVC SetThreadName convention; no debugger is attached.
-        return;
-    }
     {
-        u32 fs0 = 0;
-        __asm__ volatile("movl %%fs:0, %0" : "=r"(fs0));
-        LOG_DEBUG("exception: fs0=%08x teb=%p", fs0, (void*)teb_current());
+        TEB* teb = teb_current();
+        u32 fs0 = teb ? teb->exception_list : 0xffffffffu;
+        LOG_DEBUG("exception: fs0=%08x teb=%p", fs0, (void*)teb);
     }
     xcontext_capture_fp(&context);
     LOG_DEBUG("exception: RaiseException(%08x, flags=%x, nargs=%u) args=%08x,%08x,%08x",
@@ -488,23 +587,49 @@ void MEW4GAPI RaiseException(u32 code, u32 flags, u32 nargs, const u32* args) {
               nargs > 2 && args ? args[2] : 0);
 
     if (dispatch_vectored_handlers(&ep) == EXCEPTION_CONTINUE_EXECUTION) {
-        if (context.Eip)
-            seh_resume(&context);
+        raise_continue_or_abort(&record, &context, &ep);
         return;
     }
 
     i32 disp = dispatch_guest_exception(&record, &context);
     if (disp == 0 || disp == DISPATCH_RESUME) {
-        if (context.Eip)
-            seh_resume(&context);
+        raise_continue_or_abort(&record, &context, &ep);
         return;
     }
 
     i32 r = UnhandledExceptionFilter(&ep);
-    if (r == EXCEPTION_CONTINUE_EXECUTION && context.Eip)
-        seh_resume(&context);
+    if (r == EXCEPTION_CONTINUE_EXECUTION) {
+        raise_continue_or_abort(&record, &context, &ep);
+    }
     guest_thread_exit_process(code);
 }
+
+__asm__(
+    ".text\n"
+    ".globl RaiseException\n"
+    "RaiseException:\n"
+    "  pushfl\n"
+    "  pushl %ebp\n"
+    "  pushl %edi\n"
+    "  pushl %esi\n"
+    "  pushl %ebx\n"
+    "  pushl %edx\n"
+    "  pushl %ecx\n"
+    "  pushl %eax\n"
+    "  movl %esp, %eax\n"
+    "  pushl %eax\n"
+    "  call raise_exception_impl\n"
+    "  addl $4, %esp\n"
+    "  popl %eax\n"
+    "  popl %ecx\n"
+    "  popl %edx\n"
+    "  popl %ebx\n"
+    "  popl %esi\n"
+    "  popl %edi\n"
+    "  popl %ebp\n"
+    "  popfl\n"
+    "  ret $16\n"
+);
 
 // Fill a guest CONTEXT with the live register state, as the CRT and crash
 // reporters expect from the real RtlCaptureContext.
@@ -550,45 +675,19 @@ __attribute__((naked)) void MEW4GAPI RtlCaptureContext(void* context) {
 }
 
 void* MEW4GAPI AddVectoredExceptionHandler(u32 first, void* handler) {
-    if (!handler)
-        return nullptr;
-    mew4g_mutex_lock(&g_veh_lock);
-    if (g_veh_count >= kMaxVectoredHandlers) {
-        mew4g_mutex_unlock(&g_veh_lock);
-        return nullptr;
-    }
-    u32 h = g_veh_next_handle++;
-    if (!h)
-        h = g_veh_next_handle++;
-    if (first) {
-        memmove(&g_veh_list[1], &g_veh_list[0], g_veh_count * sizeof(VectoredEntry));
-        g_veh_list[0] = {h, handler};
-    } else {
-        g_veh_list[g_veh_count] = {h, handler};
-    }
-    g_veh_count++;
-    mew4g_mutex_unlock(&g_veh_lock);
-    return (void*)(uptr)h;
+    return vectored_list_add(&g_veh_list, first, handler);
 }
 
 u32 MEW4GAPI RemoveVectoredExceptionHandler(void* handle) {
-    u32 h = (u32)(uptr)handle;
-    if (!h)
-        return 0;
-    mew4g_mutex_lock(&g_veh_lock);
-    for (u32 i = 0; i < g_veh_count; i++) {
-        if (g_veh_list[i].handle == h) {
-            if (i + 1 < g_veh_count) {
-                memmove(&g_veh_list[i], &g_veh_list[i + 1],
-                        (g_veh_count - i - 1) * sizeof(VectoredEntry));
-            }
-            g_veh_count--;
-            mew4g_mutex_unlock(&g_veh_lock);
-            return 1;
-        }
-    }
-    mew4g_mutex_unlock(&g_veh_lock);
-    return 0;
+    return vectored_list_remove(&g_veh_list, handle);
+}
+
+void* MEW4GAPI AddVectoredContinueHandler(u32 first, void* handler) {
+    return vectored_list_add(&g_vch_list, first, handler);
+}
+
+u32 MEW4GAPI RemoveVectoredContinueHandler(void* handle) {
+    return vectored_list_remove(&g_vch_list, handle);
 }
 
 // Windows x86 RtlUnwind behaves as if it returned normally to its caller,
@@ -650,6 +749,8 @@ extern "C" MEW4GALIGN u32 MEW4GCDECL rtl_unwind_impl(void* target_frame, void* t
                     teb->exception_list = next;
             }
         }
+        if (next == frame)
+            break;
         frame = next;
     }
     if (teb)
@@ -699,13 +800,11 @@ __asm__(
 );
 
 u32 MEW4GAPI SetErrorMode(u32 mode) {
-    u32 old = g_error_mode;
-    g_error_mode = mode;
-    return old;
+    return __atomic_exchange_n(&g_error_mode, mode, __ATOMIC_ACQ_REL);
 }
 
 u32 MEW4GAPI GetErrorMode(void) {
-    return g_error_mode;
+    return __atomic_load_n(&g_error_mode, __ATOMIC_ACQUIRE);
 }
 
 } // extern "C"
@@ -716,6 +815,8 @@ static const ModuleExport g_exception_exports[] = {
     {"RaiseException", 0, (void*)(uptr)&RaiseException, nullptr},
     {"AddVectoredExceptionHandler", 0, (void*)(uptr)&AddVectoredExceptionHandler, nullptr},
     {"RemoveVectoredExceptionHandler", 0, (void*)(uptr)&RemoveVectoredExceptionHandler, nullptr},
+    {"AddVectoredContinueHandler", 0, (void*)(uptr)&AddVectoredContinueHandler, nullptr},
+    {"RemoveVectoredContinueHandler", 0, (void*)(uptr)&RemoveVectoredContinueHandler, nullptr},
     {"RtlUnwind", 0, (void*)(uptr)&RtlUnwind, nullptr},
     {"RtlCaptureContext", 0, (void*)(uptr)&RtlCaptureContext, nullptr},
     {"SetErrorMode", 0, (void*)(uptr)&SetErrorMode, nullptr},
