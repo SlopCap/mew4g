@@ -280,6 +280,8 @@ i32 map_normalized(const u16* src, i32 len, u16* dst, i32 cap, u32 flags) {
 } // namespace
 
 i32 units_at(const u16* s, i32 len, i32 i) {
+    if (!s || i < 0 || i >= len)
+        return 0;
     u16 c = s[i];
     if (c >= 0xd800 && c <= 0xdbff && i + 1 < len) {
         u16 t = s[i + 1];
@@ -290,6 +292,11 @@ i32 units_at(const u16* s, i32 len, i32 i) {
 }
 
 u32 cp_at(const u16* s, i32 len, i32 i, i32* units) {
+    if (!s || i < 0 || i >= len) {
+        if (units)
+            *units = 0;
+        return 0;
+    }
     u16 c = s[i];
     if (c >= 0xd800 && c <= 0xdbff && i + 1 < len) {
         u16 t = s[i + 1];
@@ -365,12 +372,14 @@ bool is_digit(u32 cp) {
 }
 
 bool is_space(u32 cp) {
-    // Win32 counts the C whitespace set plus the Unicode space separators.
+    // Win32 counts the C whitespace set plus the Unicode space/line/paragraph separators.
     if (cp == ' ' || (cp >= 0x09 && cp <= 0x0d))
         return true;
     if (cp == 0x85 || cp == 0xa0)
         return true;
-    return category(cp) == UTF8PROC_CATEGORY_ZS;
+    utf8proc_category_t cat = category(cp);
+    return cat == UTF8PROC_CATEGORY_ZS || cat == UTF8PROC_CATEGORY_ZL ||
+           cat == UTF8PROC_CATEGORY_ZP;
 }
 
 bool is_punct(u32 cp) {
@@ -459,6 +468,8 @@ i32 wide_to_codepage(u32 codepage, u16 unit) {
 }
 
 i32 cp932_to_utf16(const char* src, i32 src_len, u16* dst, i32 cap, bool err_invalid) {
+    if (!src || src_len < 0)
+        return err_invalid ? -1 : 0;
     i32 out = 0;
     for (i32 i = 0; i < src_len; ++i) {
         u8 b = (u8)src[i];
@@ -473,19 +484,25 @@ i32 cp932_to_utf16(const char* src, i32 src_len, u16* dst, i32 cap, bool err_inv
                     return -1;
                 w = 0xfffd;
             } else {
-                u8 t = (u8)src[++i];
+                u8 t = (u8)src[i + 1];
                 u32 lead_idx = (b <= 0x9f) ? (u32)(b - 0x81) : (u32)(b - 0xe0 + 31);
                 u32 trail_idx = kCp932TrailCount;
                 if (t >= 0x40 && t <= 0x7e)
                     trail_idx = (u32)(t - 0x40);
                 else if (t >= 0x80 && t <= 0xfc)
                     trail_idx = (u32)(t - 0x80 + 63);
-                u16 mapped = trail_idx < kCp932TrailCount
-                                 ? kCp932ToUni[lead_idx * kCp932TrailCount + trail_idx]
-                                 : 0;
-                if (mapped) {
-                    w = mapped;
+                if (trail_idx < kCp932TrailCount) {
+                    ++i;
+                    u16 mapped = kCp932ToUni[lead_idx * kCp932TrailCount + trail_idx];
+                    if (mapped) {
+                        w = mapped;
+                    } else {
+                        if (err_invalid)
+                            return -1;
+                        w = 0xfffd;
+                    }
                 } else {
+                    // Out-of-range trail byte (e.g. NUL or ASCII): do not consume it.
                     if (err_invalid)
                         return -1;
                     w = 0xfffd;
@@ -505,6 +522,11 @@ i32 cp932_to_utf16(const char* src, i32 src_len, u16* dst, i32 cap, bool err_inv
 
 i32 utf16_to_cp932(const u16* src, i32 src_len, char* dst, i32 cap,
                    const char* def_char, bool* used_def) {
+    if (!src || src_len < 0) {
+        if (used_def)
+            *used_def = false;
+        return 0;
+    }
     u8 def = def_char ? (u8)*def_char : (u8)'?';
     bool any_def = false;
     i32 out = 0;
@@ -564,11 +586,12 @@ static u32 next_utf8_cp(const char** pp) {
     const u8* p = (const u8*)*pp;
     u8 c = *p++;
     u32 cp;
+    u32 min_cp = 0;
     int extra = 0;
     if (c < 0x80) cp = c;
-    else if (c >= 0xc2 && c <= 0xdf) { cp = c & 0x1f; extra = 1; }
-    else if (c >= 0xe0 && c <= 0xef) { cp = c & 0x0f; extra = 2; }
-    else if (c >= 0xf0 && c <= 0xf4) { cp = c & 0x07; extra = 3; }
+    else if (c >= 0xc2 && c <= 0xdf) { cp = c & 0x1f; extra = 1; min_cp = 0x80; }
+    else if (c >= 0xe0 && c <= 0xef) { cp = c & 0x0f; extra = 2; min_cp = 0x800; }
+    else if (c >= 0xf0 && c <= 0xf4) { cp = c & 0x07; extra = 3; min_cp = 0x10000; }
     else { *pp = (const char*)p; return 0xfffd; }
     for (int k = 0; k < extra; ++k) {
         u8 cc = *p;
@@ -580,6 +603,8 @@ static u32 next_utf8_cp(const char** pp) {
         cp = (cp << 6) | (cc & 0x3f);
     }
     *pp = (const char*)p;
+    if (cp < min_cp || cp > 0x10ffffu || (cp >= 0xd800u && cp <= 0xdfffu))
+        return 0xfffd;
     return cp;
 }
 
@@ -721,8 +746,10 @@ private:
             }
             if (n <= 0)
                 continue;
-            if (n > kDecomposeCap)
-                n = kDecomposeCap;
+            if (n > kDecomposeCap) {
+                pending_[0] = cp;
+                n = 1;
+            }
             if (flags_ & kCollateIgnoreKanaType) {
                 for (i32 i = 0; i < n; ++i)
                     pending_[i] = fold_kana(pending_[i]);
