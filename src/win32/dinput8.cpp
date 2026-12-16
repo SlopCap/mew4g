@@ -448,9 +448,32 @@ static u32 next_event_sequence(void) {
     return seq;
 }
 
-// Caller holds g_live_devices_lock.
-static void device_push_event(DIDeviceObject* dev, u32 ofs, u32 data, u32 time,
+// Caller holds g_live_devices_lock. Returns true if coalesced into an existing
+// buffered event (no new entry added).
+static bool device_push_event(DIDeviceObject* dev, u32 ofs, u32 data, u32 time,
                               bool raw_ofs = false) {
+    // Coalesce consecutive relative mouse X/Y deltas so high-polling-rate mice
+    // (1kHz-8kHz) do not overflow small DirectInput buffers (often 16-64 slots)
+    // within a single frame. Never merge across button/wheel/injected events.
+    if (dev->kind == 2 && dev->axis_mode == 1 && !raw_ofs && (ofs == 0 || ofs == 4) &&
+        dev->event_count > 0) {
+        u32 scan = dev->event_count < 2 ? dev->event_count : 2;
+        for (u32 k = 1; k <= scan; k++) {
+            u32 idx = (dev->event_tail + kDeviceEventCap - k) % kDeviceEventCap;
+            DIBufferedEvent* prev = &dev->events[idx];
+            if (prev->raw_ofs || (prev->ofs != 0 && prev->ofs != 4))
+                break;
+            if (prev->ofs == ofs) {
+                i64 sum = (i64)(i32)prev->data + (i64)(i32)data;
+                if (sum >= -2147483647ll - 1 && sum <= 2147483647ll) {
+                    prev->data = (u32)(i32)sum;
+                    prev->time = time;
+                    return true;
+                }
+                break;
+            }
+        }
+    }
     // DIPROP_BUFFERSIZE caps the device's hardware queue, not just one read.
     // Zero keeps the runtime's historical unbounded default.
     u32 cap = dev->buffer_size ? dev->buffer_size : kDeviceEventCap;
@@ -473,6 +496,7 @@ static void device_push_event(DIDeviceObject* dev, u32 ofs, u32 data, u32 time,
         g_event_sequence = 1;
     dev->event_tail = (dev->event_tail + 1) % kDeviceEventCap;
     dev->event_count++;
+    return false;
 }
 
 void dinput8_queue_event(u32 kind, u32 ofs, u32 data, u32 time) {
@@ -488,8 +512,8 @@ void dinput8_queue_event(u32 kind, u32 ofs, u32 data, u32 time) {
         // everything the guest did before it acquired.
         if (!dev || !dev->acquired || dev->kind != kind)
             continue;
-        device_push_event(dev, ofs, data, time);
-        if (dev->event_handle)
+        bool coalesced = device_push_event(dev, ofs, data, time);
+        if (!coalesced && dev->event_handle)
             handles[count++] = dev->event_handle;
     }
     mew4g_mutex_unlock(&g_live_devices_lock);

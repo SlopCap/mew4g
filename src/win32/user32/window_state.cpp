@@ -777,7 +777,8 @@ void queue_message(u32 target_thread, u32 hwnd, u32 msg, u32 wp, u32 lp) {
     else if (!coalesced)
         LOG_WARN("user32: message queue full, dropping msg=%04x hwnd=%08x", msg, hwnd);
     mew4g_mutex_unlock(&g_msgs.lock);
-    wait_wake_signal();
+    if (!coalesced)
+        wait_wake_signal();
 }
 
 static void queue_raw_input(u32 target, u32 type, const void* body, u32 body_size, u32 device) {
@@ -785,37 +786,51 @@ static void queue_raw_input(u32 target, u32 type, const void* body, u32 body_siz
     if (!thread)
         return;
     mew4g_mutex_lock(&g_msgs.lock);
-    // SDL produces a raw motion message followed by WM_MOUSEMOVE. Merge
-    // consecutive motion pairs, but never across a button/key event or after
-    // the guest has inspected the old packet with PM_NOREMOVE.
-    if (type == kRawMouse && body_size == sizeof(RawMouse32) && g_msgs.count >= 2) {
+    // Merge consecutive raw mouse motion packets — both when WM_MOUSEMOVE is
+    // interleaved ([WM_INPUT, WM_MOUSEMOVE]) and under RIDEV_NOLEGACY where
+    // raw packets sit back-to-back ([WM_INPUT, WM_INPUT]). Never merge across
+    // a button/key event or after the guest inspected the packet with PM_NOREMOVE.
+    if (type == kRawMouse && body_size == sizeof(RawMouse32) && g_msgs.count >= 1) {
         const RawMouse32* motion = (const RawMouse32*)body;
-        u32 last = (g_msgs.tail + ARRAY_SIZE(g_msgs.msgs) - 1) % ARRAY_SIZE(g_msgs.msgs);
-        u32 prev = (last + ARRAY_SIZE(g_msgs.msgs) - 1) % ARRAY_SIZE(g_msgs.msgs);
-        QueuedMsg* raw = &g_msgs.msgs[prev];
-        QueuedMsg* move = &g_msgs.msgs[last];
-        if (!motion->flags && !motion->buttons && !motion->raw_buttons &&
-            raw->target_thread == thread && raw->msg.hwnd == target && raw->msg.message == WM_INPUT &&
-            move->target_thread == thread && move->msg.hwnd == target && move->msg.message == WM_MOUSEMOVE &&
-            (raw->msg.lParam & kRawHandleTagMask) == kRawHandleTag) {
-            u32 slot = raw->msg.lParam & (kRawMaxPackets - 1);
-            mew4g_mutex_lock(&g_input_lock);
-            RawInputHeader32* header = (RawInputHeader32*)(void*)g_raw_packets[slot];
-            RawMouse32* old = (RawMouse32*)(void*)(g_raw_packets[slot] + 16);
-            i64 x = (i64)old->last_x + motion->last_x;
-            i64 y = (i64)old->last_y + motion->last_y;
-            bool merge = g_raw_handle[slot] == raw->msg.lParam && g_raw_pending[slot] &&
-                         !g_raw_inspected[slot] && header->type == kRawMouse && !old->flags &&
-                         !old->buttons && !old->raw_buttons && x >= -2147483647ll - 1 &&
-                         x <= 2147483647ll && y >= -2147483647ll - 1 && y <= 2147483647ll;
-            if (merge) {
-                old->last_x = (i32)x;
-                old->last_y = (i32)y;
+        if (!motion->flags && !motion->buttons && !motion->raw_buttons) {
+            u32 last = (g_msgs.tail + ARRAY_SIZE(g_msgs.msgs) - 1) % ARRAY_SIZE(g_msgs.msgs);
+            QueuedMsg* tail_msg = &g_msgs.msgs[last];
+            QueuedMsg* raw = nullptr;
+            if (tail_msg->target_thread == thread && tail_msg->msg.hwnd == target &&
+                tail_msg->msg.message == WM_INPUT &&
+                (tail_msg->msg.lParam & kRawHandleTagMask) == kRawHandleTag) {
+                raw = tail_msg;
+            } else if (g_msgs.count >= 2 &&
+                       tail_msg->target_thread == thread && tail_msg->msg.hwnd == target &&
+                       tail_msg->msg.message == WM_MOUSEMOVE) {
+                u32 prev = (last + ARRAY_SIZE(g_msgs.msgs) - 1) % ARRAY_SIZE(g_msgs.msgs);
+                QueuedMsg* prev_msg = &g_msgs.msgs[prev];
+                if (prev_msg->target_thread == thread && prev_msg->msg.hwnd == target &&
+                    prev_msg->msg.message == WM_INPUT &&
+                    (prev_msg->msg.lParam & kRawHandleTagMask) == kRawHandleTag) {
+                    raw = prev_msg;
+                }
             }
-            mew4g_mutex_unlock(&g_input_lock);
-            if (merge) {
-                mew4g_mutex_unlock(&g_msgs.lock);
-                return;
+            if (raw) {
+                u32 slot = raw->msg.lParam & (kRawMaxPackets - 1);
+                mew4g_mutex_lock(&g_input_lock);
+                RawInputHeader32* header = (RawInputHeader32*)(void*)g_raw_packets[slot];
+                RawMouse32* old = (RawMouse32*)(void*)(g_raw_packets[slot] + 16);
+                i64 x = (i64)old->last_x + motion->last_x;
+                i64 y = (i64)old->last_y + motion->last_y;
+                bool merge = g_raw_handle[slot] == raw->msg.lParam && g_raw_pending[slot] &&
+                             !g_raw_inspected[slot] && header->type == kRawMouse && !old->flags &&
+                             !old->buttons && !old->raw_buttons && x >= -2147483647ll - 1 &&
+                             x <= 2147483647ll && y >= -2147483647ll - 1 && y <= 2147483647ll;
+                if (merge) {
+                    old->last_x = (i32)x;
+                    old->last_y = (i32)y;
+                }
+                mew4g_mutex_unlock(&g_input_lock);
+                if (merge) {
+                    mew4g_mutex_unlock(&g_msgs.lock);
+                    return;
+                }
             }
         }
     }
