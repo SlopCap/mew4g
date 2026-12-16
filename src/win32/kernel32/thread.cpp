@@ -274,24 +274,27 @@ static void thread_registry_remove(ThreadObj* t) {
     mew4g_mutex_unlock(&g_thread_registry_lock);
 }
 
-static void deadline(i64 ms, struct timespec* ts) {
-    clock_gettime(CLOCK_REALTIME, ts);
+static int cond_wait_remaining_ms(mew4g_cond_t* cond, mew4g_mutex_t* lock, u64 start_ms,
+                                  i64 ms) {
     if (ms == (i64)INFINITE)
-        return;
-    ts->tv_sec += ms / 1000;
-    ts->tv_nsec += (ms % 1000) * 1000000;
-    if (ts->tv_nsec >= 1000000000) {
-        ts->tv_sec++;
-        ts->tv_nsec -= 1000000000;
-    }
+        return mew4g_cond_wait(cond, lock);
+    if (ms <= 0)
+        return ETIMEDOUT;
+    u64 now_ms = time_monotonic_ns() / 1000000ull;
+    if (now_ms - start_ms >= (u64)ms)
+        return ETIMEDOUT;
+    u64 rem = (u64)ms - (now_ms - start_ms);
+    u32 rem_u32 = rem > 0x7fffffffu ? 0x7fffffffu : (u32)rem;
+    return mew4g_cond_timedwait_ms(cond, lock, rem_u32);
 }
 
 static int cond_wait_ms(mew4g_cond_t* cond, mew4g_mutex_t* lock, i64 ms) {
     if (ms == (i64)INFINITE)
         return mew4g_cond_wait(cond, lock);
-    struct timespec ts;
-    deadline(ms, &ts);
-    return mew4g_cond_timedwait(cond, lock, &ts);
+    if (ms <= 0)
+        return ETIMEDOUT;
+    u32 ms_u32 = (u64)ms > 0x7fffffffu ? 0x7fffffffu : (u32)ms;
+    return mew4g_cond_timedwait_ms(cond, lock, ms_u32);
 }
 
 // A thread that exits while owning a mutex leaves it in the abandoned state,
@@ -320,6 +323,10 @@ static void thread_obj_ref(ThreadObj* t) {
         __atomic_add_fetch(&t->refs, 1, __ATOMIC_RELAXED);
 }
 
+static void thread_retain_cb(void* ptr) {
+    thread_obj_ref((ThreadObj*)ptr);
+}
+
 static void thread_obj_unref(ThreadObj* t) {
     if (!t || __atomic_fetch_sub(&t->refs, 1, __ATOMIC_ACQ_REL) != 1)
         return;
@@ -330,6 +337,37 @@ static void thread_obj_unref(ThreadObj* t) {
     mew4g_cond_destroy(&t->gate_cond);
     free(t);
 }
+
+extern "C" ThreadObj* thread_obj_for_id_impl(u32 id, bool retain);
+
+// Keeps a ThreadObj alive across handle operations so a concurrent CloseHandle
+// on an exited thread cannot free it mid-call.
+struct ThreadRef {
+    ThreadObj* ptr = nullptr;
+    bool retained = false;
+
+    explicit ThreadRef(u32 handle, bool allow_pseudo = true) {
+        if (allow_pseudo && handle == 0xfffffffeu) {
+            if (g_current_thread_obj) {
+                ptr = g_current_thread_obj;
+                thread_obj_ref(ptr);
+                retained = true;
+            } else {
+                ptr = thread_obj_for_id_impl(guest_thread_current_id(), true);
+                retained = ptr != nullptr;
+            }
+            return;
+        }
+        ptr = (ThreadObj*)handle_acquire(handle, HANDLE_THREAD, thread_retain_cb);
+        retained = ptr != nullptr;
+    }
+    ~ThreadRef() {
+        if (retained && ptr)
+            thread_obj_unref(ptr);
+    }
+    ThreadRef(const ThreadRef&) = delete;
+    ThreadRef& operator=(const ThreadRef&) = delete;
+};
 
 static void thread_finish(ThreadObj* t, u32 code) {
     abandon_mutexes_of(t->gt.id);
@@ -414,16 +452,14 @@ static void* thread_start(void* p) {
 }
 
 static u32 wait_thread(ThreadObj* t, i64 ms) {
-    struct timespec ts;
-    struct timespec* tsp = nullptr;
-    if (ms != (i64)INFINITE) {
-        deadline(ms, &ts);
-        tsp = &ts;
-    }
     mew4g_mutex_lock(&t->lock);
+    if (!t->done && ms == 0) {
+        mew4g_mutex_unlock(&t->lock);
+        return WAIT_TIMEOUT;
+    }
+    u64 start_ms = (ms == (i64)INFINITE) ? 0 : time_monotonic_ns() / 1000000ull;
     while (!t->done) {
-        int rc = tsp ? mew4g_cond_timedwait(&t->cond, &t->lock, tsp)
-                     : mew4g_cond_wait(&t->cond, &t->lock);
+        int rc = cond_wait_remaining_ms(&t->cond, &t->lock, start_ms, ms);
         if (rc == ETIMEDOUT && !t->done) {
             mew4g_mutex_unlock(&t->lock);
             return WAIT_TIMEOUT;
@@ -439,18 +475,16 @@ static u32 wait_thread(ThreadObj* t, i64 ms) {
 // (Windows wakes auto-reset event waiters FIFO). SetEvent broadcasts to all
 // waiters, and each waiter loops until it observes the flag itself.
 static u32 wait_event(EventObj* e, i64 ms) {
-    struct timespec ts;
-    struct timespec* tsp = nullptr;
-    if (ms != (i64)INFINITE) {
-        deadline(ms, &ts);
-        tsp = &ts;
-    }
     mew4g_mutex_lock(&e->lock);
     u32 pulse = e->pulse_count;
+    if (!e->signaled && e->auto_pulse == 0 && ms == 0) {
+        mew4g_mutex_unlock(&e->lock);
+        return WAIT_TIMEOUT;
+    }
+    u64 start_ms = (ms == (i64)INFINITE) ? 0 : time_monotonic_ns() / 1000000ull;
     while (!e->signaled && e->pulse_count == pulse && e->auto_pulse == 0) {
         e->waiters++;
-        int rc = tsp ? mew4g_cond_timedwait(&e->cond, &e->lock, tsp)
-                     : mew4g_cond_wait(&e->cond, &e->lock);
+        int rc = cond_wait_remaining_ms(&e->cond, &e->lock, start_ms, ms);
         e->waiters--;
         if (rc == ETIMEDOUT && !e->signaled && e->pulse_count == pulse &&
             e->auto_pulse == 0) {
@@ -481,14 +515,8 @@ static void* timer_worker(void* arg) {
         i64 now_ms = (i64)now.tv_sec * 1000 + now.tv_nsec / 1000000;
         if (now_ms < t->due_ms) {
             i64 wait = t->due_ms - now_ms;
-            struct timespec ts = now;
-            ts.tv_sec += (time_t)(wait / 1000);
-            ts.tv_nsec += (long)((wait % 1000) * 1000000);
-            if (ts.tv_nsec >= 1000000000L) {
-                ts.tv_sec++;
-                ts.tv_nsec -= 1000000000L;
-            }
-            mew4g_cond_timedwait(&t->cond, &t->lock, &ts);
+            u32 wait_u32 = wait > 0x7fffffffLL ? 0x7fffffffu : (u32)wait;
+            mew4g_cond_timedwait_ms(&t->cond, &t->lock, wait_u32);
             continue;
         }
         u32 completion = t->completion;
@@ -496,19 +524,26 @@ static void* timer_worker(void* arg) {
         u32 completion_thread = t->completion_thread;
         u32 event_handle = t->event_handle;
         u32 period = t->period_ms;
-        if (period)
+        if (period) {
             t->due_ms += period;
-        else
+            if (t->due_ms <= now_ms)
+                t->due_ms = now_ms + period;
+        } else {
             t->active = false;
+        }
+        // Release t->lock before signalling the event or queueing the APC so a
+        // woken waiter/APC that re-arms or cancels this timer cannot deadlock.
+        mew4g_mutex_unlock(&t->lock);
         if (completion) {
-            struct timespec now;
-            clock_gettime(CLOCK_REALTIME, &now);
-            u64 ticks = ((u64)now.tv_sec + 11644473600ull) * 10000000ull +
-                        (u64)now.tv_nsec / 100;
+            struct timespec fire_now;
+            clock_gettime(CLOCK_REALTIME, &fire_now);
+            u64 ticks = ((u64)fire_now.tv_sec + 11644473600ull) * 10000000ull +
+                        (u64)fire_now.tv_nsec / 100;
             kernel32_queue_timer_apc(completion_thread, event_handle, completion, completion_arg,
                                      (u32)ticks, (u32)(ticks >> 32));
         }
         SetEvent(event_handle);
+        mew4g_mutex_lock(&t->lock);
     }
     mew4g_mutex_unlock(&t->lock);
     return nullptr;
@@ -520,9 +555,10 @@ static void timer_stop(TimerObj* t) {
     mew4g_mutex_lock(&t->lock);
     t->active = false;
     t->stop = true;
+    bool started = t->worker_started;
     mew4g_cond_broadcast(&t->cond);
     mew4g_mutex_unlock(&t->lock);
-    if (t->worker_started)
+    if (started)
         guest_thread_join(&t->worker);
     kernel32_cancel_timer_apc(t->event_handle);
 }
@@ -535,15 +571,13 @@ static u32 wait_mutex(MutexObj* m, i64 ms) {
         mew4g_mutex_unlock(&m->lock);
         return WAIT_OBJECT_0;
     }
-    struct timespec ts;
-    struct timespec* tsp = nullptr;
-    if (ms != (i64)INFINITE) {
-        deadline(ms, &ts);
-        tsp = &ts;
+    if (m->owner != 0 && ms == 0) {
+        mew4g_mutex_unlock(&m->lock);
+        return WAIT_TIMEOUT;
     }
+    u64 start_ms = (ms == (i64)INFINITE) ? 0 : time_monotonic_ns() / 1000000ull;
     while (m->owner != 0) {
-        int rc = tsp ? mew4g_cond_timedwait(&m->cond, &m->lock, tsp)
-                     : mew4g_cond_wait(&m->cond, &m->lock);
+        int rc = cond_wait_remaining_ms(&m->cond, &m->lock, start_ms, ms);
         if (rc == ETIMEDOUT && m->owner != 0) {
             mew4g_mutex_unlock(&m->lock);
             return WAIT_TIMEOUT;
@@ -559,15 +593,13 @@ static u32 wait_mutex(MutexObj* m, i64 ms) {
 
 static u32 wait_semaphore(SemObj* s, i64 ms) {
     mew4g_mutex_lock(&s->lock);
-    struct timespec ts;
-    struct timespec* tsp = nullptr;
-    if (ms != (i64)INFINITE) {
-        deadline(ms, &ts);
-        tsp = &ts;
+    if (s->count == 0 && ms == 0) {
+        mew4g_mutex_unlock(&s->lock);
+        return WAIT_TIMEOUT;
     }
+    u64 start_ms = (ms == (i64)INFINITE) ? 0 : time_monotonic_ns() / 1000000ull;
     while (s->count == 0) {
-        int rc = tsp ? mew4g_cond_timedwait(&s->cond, &s->lock, tsp)
-                     : mew4g_cond_wait(&s->cond, &s->lock);
+        int rc = cond_wait_remaining_ms(&s->cond, &s->lock, start_ms, ms);
         if (rc == ETIMEDOUT && s->count == 0) {
             mew4g_mutex_unlock(&s->lock);
             return WAIT_TIMEOUT;
@@ -664,9 +696,12 @@ u32 MEW4GAPI CreateThread(void* sa, SIZE_T stack_size, u32 start, void* param, u
         if (size < reserve)
             size = reserve;
     }
-    thread_registry_add(t);
+    // Hold gate_lock across guest_thread_create + thread_registry_add so the
+    // new thread cannot run guest code or exit before its id is published, and
+    // concurrent OpenThread/snapshot readers never observe an uninitialized gt.
+    mew4g_mutex_lock(&t->gate_lock);
     if (!guest_thread_create(size, thread_start, t, &t->gt, false, thread_finished_hook)) {
-        thread_registry_remove(t);
+        mew4g_mutex_unlock(&t->gate_lock);
         handle_close(t->handle, nullptr, nullptr);
         mew4g_mutex_destroy(&t->lock);
         mew4g_cond_destroy(&t->cond);
@@ -676,17 +711,20 @@ u32 MEW4GAPI CreateThread(void* sa, SIZE_T stack_size, u32 start, void* param, u
         teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
         return 0;
     }
+    thread_registry_add(t);
+    u32 tid = t->gt.id;
     guest_thread_detach(&t->gt);
+    mew4g_mutex_unlock(&t->gate_lock);
     if (thread_id)
-        *thread_id = t->gt.id;
-    LOG_DEBUG("thread: CreateThread handle=%08x id=%u start=%08x", t->handle, t->gt.id,
+        *thread_id = tid;
+    LOG_DEBUG("thread: CreateThread handle=%08x id=%u start=%08x", t->handle, tid,
               start);
     return t->handle;
 }
 
 bool thread_get_start_filetime(u32 handle, u64* ticks) {
-    ThreadObj* t = handle == 0xfffffffeu ? g_current_thread_obj
-                                         : (ThreadObj*)handle_get(handle, HANDLE_THREAD);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t || !ticks || !t->start_filetime)
         return false;
     *ticks = t->start_filetime;
@@ -703,10 +741,8 @@ static ThreadObj* thread_obj_for_id(u32 id);
 
 void MEW4GAPI ExitThread(u32 code);
 u32 MEW4GAPI SetThreadIdealProcessor(u32 handle, u32 processor) {
-    ThreadObj* t = (ThreadObj*)handle_get(handle, HANDLE_THREAD);
-    if (!t && handle == 0xfffffffeu)
-        t = g_current_thread_obj ? g_current_thread_obj
-                                 : thread_obj_for_id(guest_thread_current_id());
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return 0xffffffffu;
@@ -725,7 +761,8 @@ u32 MEW4GAPI SetThreadIdealProcessor(u32 handle, u32 processor) {
 BOOL MEW4GAPI TerminateThread(u32 handle, u32 code) {
     if (handle == 0xfffffffeu)
         ExitThread(code);
-    ThreadObj* t = (ThreadObj*)handle_get(handle, HANDLE_THREAD);
+    ThreadRef ref(handle, false);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -763,7 +800,8 @@ BOOL MEW4GAPI GetExitCodeThread(u32 handle, u32* code) {
         *code = 259; // STILL_ACTIVE
         return TRUE_;
     }
-    ThreadObj* t = (ThreadObj*)handle_get(handle, HANDLE_THREAD);
+    ThreadRef ref(handle, false);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -1504,10 +1542,11 @@ static BOOL timer_set(u32 handle, const i64* due_time, i32 period, u32 completio
         if (guest_thread_create(128 * 1024, timer_worker, t, &t->worker, false))
             t->worker_started = true;
     }
+    bool started = t->worker_started;
     mew4g_cond_broadcast(&t->cond);
     mew4g_mutex_unlock(&t->lock);
 
-    if (!t->worker_started) {
+    if (!started) {
         teb_set_last_error(ERROR_NOT_ENOUGH_MEMORY);
         return FALSE_;
     }
@@ -1756,36 +1795,79 @@ BOOL MEW4GAPI InitializeCriticalSectionEx(CRITICAL_SECTION* cs, u32 spin, u32 fl
 // SRWLOCK state stored directly in the 32-bit guest SRWLOCK word:
 //   0            = unlocked
 //   0x80000000   = exclusively locked (writer)
-//   1..0x7ffffff = shared locked with that many active readers
+//   0x40000000   = writer waiting (blocks new readers for fairness)
+//   0x20000000   = at least one thread sleeping on the lock's wait bucket
+//   1..0x1ffffff = shared locked with that many active readers
 static constexpr u32 kSrwExclusive = 0x80000000u;
+static constexpr u32 kSrwWriterWaiting = 0x40000000u;
+static constexpr u32 kSrwHasWaiters = 0x20000000u;
+static constexpr u32 kSrwWaitMask = kSrwWriterWaiting | kSrwHasWaiters;
+static constexpr u32 kSrwReaderMask = 0x1fffffffu;
 static constexpr u32 kConditionVariableLockModeShared = 0x1u;
+
+struct SrwWaitBucket {
+    mew4g_mutex_t lock = MEW4G_MUTEX_INITIALIZER;
+    mew4g_cond_t cond = MEW4G_COND_INITIALIZER;
+};
+static constexpr u32 kSrwBucketCount = 64; // power of two
+static SrwWaitBucket g_srw_buckets[kSrwBucketCount];
+
+static SrwWaitBucket* srw_bucket_for(void* lock) {
+    u32 idx = (u32)((((uptr)lock >> 2) * 2654435761u) & (kSrwBucketCount - 1));
+    return &g_srw_buckets[idx];
+}
+
+static void srw_wake_bucket(void* lock) {
+    SrwWaitBucket* b = srw_bucket_for(lock);
+    mew4g_mutex_lock(&b->lock);
+    mew4g_cond_broadcast(&b->cond);
+    mew4g_mutex_unlock(&b->lock);
+}
 
 void MEW4GAPI InitializeSRWLock(void* lock) {
     if (lock)
         __atomic_store_n((u32*)lock, 0, __ATOMIC_RELEASE);
 }
 
-static constexpr u32 kSrwWriterWaiting = 0x40000000u;
-
 void MEW4GAPI AcquireSRWLockExclusive(void* lock) {
     if (!lock)
         return;
     u32* p = (u32*)lock;
-    for (u32 spins = 0;; ++spins) {
-        u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
-        if ((cur & ~kSrwWriterWaiting) == 0) {
-            if (__atomic_compare_exchange_n(p, &cur, kSrwExclusive, false,
-                                            __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
-                return;
-            continue;
-        }
-        if (!(cur & kSrwWriterWaiting))
-            __atomic_compare_exchange_n(p, &cur, cur | kSrwWriterWaiting, false,
-                                          __ATOMIC_RELAXED, __ATOMIC_RELAXED);
-        if (spins < 64)
+    for (;;) {
+        for (u32 spins = 0; spins < 64; ++spins) {
+            u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
+            if ((cur & ~kSrwWaitMask) == 0) {
+                if (__atomic_compare_exchange_n(p, &cur, kSrwExclusive, false,
+                                                __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
+                    return;
+                continue;
+            }
+            if (!(cur & kSrwWriterWaiting))
+                __atomic_compare_exchange_n(p, &cur, cur | kSrwWriterWaiting, false,
+                                              __ATOMIC_RELAXED, __ATOMIC_RELAXED);
             __asm__ __volatile__("pause");
-        else
-            sched_yield();
+        }
+        SrwWaitBucket* b = srw_bucket_for(lock);
+        mew4g_mutex_lock(&b->lock);
+        for (;;) {
+            u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
+            if ((cur & ~kSrwWaitMask) == 0) {
+                if (__atomic_compare_exchange_n(p, &cur, kSrwExclusive, false,
+                                                __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+                    mew4g_mutex_unlock(&b->lock);
+                    return;
+                }
+                continue;
+            }
+            if ((cur & kSrwWaitMask) != kSrwWaitMask) {
+                __atomic_compare_exchange_n(p, &cur, cur | kSrwWaitMask, false,
+                                              __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+                continue;
+            }
+            mew4g_cond_wait(&b->cond, &b->lock);
+            break;
+        }
+        mew4g_mutex_unlock(&b->lock);
     }
 }
 
@@ -1793,31 +1875,57 @@ void MEW4GAPI AcquireSRWLockShared(void* lock) {
     if (!lock)
         return;
     u32* p = (u32*)lock;
-    for (u32 spins = 0;; ++spins) {
-        u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
-        if (!(cur & (kSrwExclusive | kSrwWriterWaiting))) {
-            if (__atomic_compare_exchange_n(p, &cur, cur + 1, false,
-                                            __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
-                return;
-            continue;
-        }
-        if (spins < 64)
+    for (;;) {
+        for (u32 spins = 0; spins < 64; ++spins) {
+            u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
+            if (!(cur & (kSrwExclusive | kSrwWriterWaiting)) &&
+                (cur & kSrwReaderMask) < kSrwReaderMask) {
+                if (__atomic_compare_exchange_n(p, &cur, cur + 1, false,
+                                                __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
+                    return;
+                continue;
+            }
             __asm__ __volatile__("pause");
-        else
-            sched_yield();
+        }
+        SrwWaitBucket* b = srw_bucket_for(lock);
+        mew4g_mutex_lock(&b->lock);
+        for (;;) {
+            u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
+            if (!(cur & (kSrwExclusive | kSrwWriterWaiting)) &&
+                (cur & kSrwReaderMask) < kSrwReaderMask) {
+                if (__atomic_compare_exchange_n(p, &cur, cur + 1, false,
+                                                __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+                    mew4g_mutex_unlock(&b->lock);
+                    return;
+                }
+                continue;
+            }
+            if (!(cur & kSrwHasWaiters)) {
+                __atomic_compare_exchange_n(p, &cur, cur | kSrwHasWaiters, false,
+                                              __ATOMIC_RELAXED, __ATOMIC_RELAXED);
+                continue;
+            }
+            mew4g_cond_wait(&b->cond, &b->lock);
+            break;
+        }
+        mew4g_mutex_unlock(&b->lock);
     }
 }
 
 void MEW4GAPI ReleaseSRWLockExclusive(void* lock) {
     if (!lock)
         return;
-    __atomic_store_n((u32*)lock, 0, __ATOMIC_RELEASE);
+    u32 prev = __atomic_exchange_n((u32*)lock, 0, __ATOMIC_ACQ_REL);
+    if (prev & kSrwHasWaiters)
+        srw_wake_bucket(lock);
 }
 
 void MEW4GAPI ReleaseSRWLockShared(void* lock) {
     if (!lock)
         return;
-    __atomic_sub_fetch((u32*)lock, 1, __ATOMIC_RELEASE);
+    u32 prev = __atomic_fetch_sub((u32*)lock, 1, __ATOMIC_ACQ_REL);
+    if ((prev & kSrwReaderMask) == 1 && (prev & kSrwHasWaiters))
+        srw_wake_bucket(lock);
 }
 
 BOOL MEW4GAPI TryAcquireSRWLockExclusive(void* lock) {
@@ -1826,7 +1934,7 @@ BOOL MEW4GAPI TryAcquireSRWLockExclusive(void* lock) {
     u32* p = (u32*)lock;
     for (;;) {
         u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
-        if ((cur & ~kSrwWriterWaiting) != 0)
+        if ((cur & ~kSrwWaitMask) != 0)
             return FALSE_;
         if (__atomic_compare_exchange_n(p, &cur, kSrwExclusive, false,
                                         __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
@@ -1840,7 +1948,8 @@ BOOL MEW4GAPI TryAcquireSRWLockShared(void* lock) {
     u32* p = (u32*)lock;
     for (;;) {
         u32 cur = __atomic_load_n(p, __ATOMIC_RELAXED);
-        if (cur & (kSrwExclusive | kSrwWriterWaiting))
+        if ((cur & (kSrwExclusive | kSrwWriterWaiting)) ||
+            (cur & kSrwReaderMask) == kSrwReaderMask)
             return FALSE_;
         if (__atomic_compare_exchange_n(p, &cur, cur + 1, false,
                                         __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
@@ -2016,10 +2125,20 @@ BOOL MEW4GAPI SleepConditionVariableSRW(void* cv, void* srw, u32 ms, u32 flags) 
 // every recursive entry, and restores the recursion count before returning.
 // Releasing only one level leaves the host mutex held and deadlocks any other
 // thread that tries to enter it during the wait.
+static u32 current_crit_owner_id(void) {
+    u32 id = guest_thread_current_id();
+    if (id)
+        return id;
+    u32 tid = (u32)syscall(SYS_gettid);
+    return tid ? (tid | 0x80000000u) : 0xffffffffu;
+}
+
 static u32 crit_release_all(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return 0;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
+    if (!c)
+        return 0;
     mew4g_mutex_lock(&c->guard);
     u32 depth = c->count > 0 ? (u32)c->count : 0;
     if (depth > 0) {
@@ -2076,15 +2195,17 @@ void MEW4GAPI EnterCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    u32 self = guest_thread_current_id();
+    if (!c)
+        return;
+    u32 self = current_crit_owner_id();
     mew4g_mutex_lock(&c->guard);
-    if (c->owner == self) {
+    if (c->count > 0 && c->owner == self) {
         c->count++;
         cs->RecursionCount = c->count;
         mew4g_mutex_unlock(&c->guard);
         return;
     }
-    while (c->owner != 0) {
+    while (c->count > 0) {
         c->waiters++;
         mew4g_cond_wait(&c->cond, &c->guard);
         c->waiters--;
@@ -2101,9 +2222,11 @@ BOOL MEW4GAPI TryEnterCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return FALSE_;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    u32 self = guest_thread_current_id();
+    if (!c)
+        return FALSE_;
+    u32 self = current_crit_owner_id();
     mew4g_mutex_lock(&c->guard);
-    if (c->owner != 0 && c->owner != self) {
+    if (c->count > 0 && c->owner != self) {
         mew4g_mutex_unlock(&c->guard);
         return FALSE_;
     }
@@ -2120,6 +2243,8 @@ void MEW4GAPI LeaveCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
+    if (!c)
+        return;
     mew4g_mutex_lock(&c->guard);
     // Windows' RtlLeaveCriticalSection does not require the leaving thread to
     // match OwningThread: some engines (e.g. RAGE's ref-counted worker pool)
@@ -2144,9 +2269,11 @@ void MEW4GAPI DeleteCriticalSection(CRITICAL_SECTION* cs) {
     if (!cs || cs->SpinCount != kCritMagic)
         return;
     CritObj* c = (CritObj*)(uptr)cs->LockSemaphore;
-    mew4g_cond_destroy(&c->cond);
-    mew4g_mutex_destroy(&c->guard);
-    free(c);
+    if (c) {
+        mew4g_cond_destroy(&c->cond);
+        mew4g_mutex_destroy(&c->guard);
+        free(c);
+    }
     memset(cs, 0, sizeof(*cs));
 }
 
@@ -2155,20 +2282,13 @@ BOOL MEW4GAPI SwitchToThread(void) {
     return TRUE_;
 }
 
-static ThreadObj* thread_handle_or_current(u32 handle) {
-    ThreadObj* t = (ThreadObj*)handle_get(handle, HANDLE_THREAD);
-    if (!t && handle == 0xfffffffeu)
-        t = g_current_thread_obj ? g_current_thread_obj
-                                 : thread_obj_for_id(guest_thread_current_id());
-    return t;
-}
-
 // The process's first thread has no ThreadObj, so its priority lives here.
 static __thread i32 g_current_thread_priority = THREAD_PRIORITY_NORMAL;
 static __thread bool g_current_thread_boost_disabled = false;
 
 i32 MEW4GAPI SetThreadPriority(u32 handle, i32 priority) {
-    ThreadObj* t = thread_handle_or_current(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t && handle != 0xfffffffeu) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2196,7 +2316,8 @@ i32 MEW4GAPI SetThreadPriority(u32 handle, i32 priority) {
 }
 
 i32 MEW4GAPI GetThreadPriority(u32 handle) {
-    ThreadObj* t = thread_handle_or_current(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         if (handle == 0xfffffffeu)
             return g_current_thread_priority;
@@ -2239,7 +2360,8 @@ BOOL MEW4GAPI TlsSetValue(u32 index, void* value) {
 }
 
 i32 MEW4GAPI SetThreadPriorityBoost(u32 handle, BOOL disable) {
-    ThreadObj* t = thread_handle_or_current(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         if (handle == 0xfffffffeu) {
             g_current_thread_boost_disabled = disable != 0;
@@ -2253,7 +2375,8 @@ i32 MEW4GAPI SetThreadPriorityBoost(u32 handle, BOOL disable) {
 }
 
 i32 MEW4GAPI GetThreadPriorityBoost(u32 handle, BOOL* disabled) {
-    ThreadObj* t = thread_handle_or_current(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t && handle != 0xfffffffeu) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2268,9 +2391,8 @@ i32 MEW4GAPI GetThreadPriorityBoost(u32 handle, BOOL* disabled) {
 }
 
 u32 MEW4GAPI ResumeThread(u32 handle) {
-    ThreadObj* t = thread_handle_or_current(handle);
-    if (!t && handle == 0xfffffffeu)
-        t = thread_obj_for_id(guest_thread_current_id());
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return 0xffffffffu;
@@ -2290,7 +2412,7 @@ u32 MEW4GAPI ResumeThread(u32 handle) {
 // keeps finished threads until their slot is reused) and the main thread,
 // which has no ThreadObj of its own. The main thread's object is created on
 // demand so OpenThread(GetCurrentThreadId()) works like it does on Windows.
-static ThreadObj* thread_obj_for_id_impl(u32 id, bool retain) {
+ThreadObj* thread_obj_for_id_impl(u32 id, bool retain) {
     if (!id)
         return nullptr;
     mew4g_mutex_lock(&g_thread_registry_lock);
@@ -2348,10 +2470,6 @@ bool thread_duplicate_current(u32* out) {
         return false;
     }
     return true;
-}
-
-static void thread_retain_cb(void* ptr) {
-    thread_obj_ref((ThreadObj*)ptr);
 }
 
 bool thread_duplicate_handle(u32 source, u32* out) {
@@ -2419,9 +2537,8 @@ u32 MEW4GAPI NtQueryInformationThread(u32 handle, u32 info_class, void* info,
 
     // NtCurrentThread() is the pseudo-handle -2, which OpenThread-style ids
     // never collide with.
-    ThreadObj* t = (i32)handle == -2
-                       ? thread_obj_for_id(guest_thread_current_id())
-                       : (ThreadObj*)handle_get(handle, HANDLE_THREAD);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         if (return_len)
             *return_len = 0;
@@ -2546,9 +2663,8 @@ u32 MEW4GAPI NtQueryInformationThread(u32 handle, u32 info_class, void* info,
 }
 
 u32 MEW4GAPI SuspendThread(u32 handle) {
-    ThreadObj* t = thread_handle_or_current(handle);
-    if (!t && handle == 0xfffffffeu)
-        t = thread_obj_for_id(guest_thread_current_id());
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return 0xffffffffu;
@@ -2568,12 +2684,6 @@ u32 MEW4GAPI SuspendThread(u32 handle) {
 }
 
 // --- GetThreadContext / SetThreadContext --------------------------------
-
-static ThreadObj* thread_obj_for_context_handle(u32 handle) {
-    if ((i32)handle == -2)
-        return thread_obj_for_id(guest_thread_current_id());
-    return (ThreadObj*)handle_get(handle, HANDLE_THREAD);
-}
 
 static void thread_context_debug_regs(const ThreadObj* t, u32 out[6]) {
     if (t->has_debug_regs) {
@@ -2703,7 +2813,8 @@ extern "C" BOOL MEW4GALIGN MEW4GCDECL get_thread_context_impl(u32 handle,
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
-    ThreadObj* t = thread_obj_for_context_handle(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2750,7 +2861,8 @@ BOOL MEW4GAPI SetThreadContext(u32 handle, const GuestContext* context) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
-    ThreadObj* t = thread_obj_for_context_handle(handle);
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t) {
         teb_set_last_error(ERROR_INVALID_HANDLE);
         return FALSE_;
@@ -2781,7 +2893,8 @@ BOOL MEW4GAPI SetThreadContext(u32 handle, const GuestContext* context) {
 } // extern "C"
 
 bool thread_get_id(u32 handle, u32* id) {
-    ThreadObj* t = (ThreadObj*)handle_get(handle, HANDLE_THREAD);
+    ThreadRef ref(handle, false);
+    ThreadObj* t = ref.ptr;
     if (!t || !id)
         return false;
     *id = t->gt.id;
@@ -2815,10 +2928,8 @@ bool thread_set_process_affinity(u32 mask) {
 }
 
 bool thread_set_affinity(u32 handle, u32 mask, u32* previous) {
-    ThreadObj* t = handle == 0xfffffffeu ? g_current_thread_obj
-                                         : (ThreadObj*)handle_get(handle, HANDLE_THREAD);
-    if (!t && handle == 0xfffffffeu)
-        t = thread_obj_for_id(guest_thread_current_id());
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
     if (!t || !previous)
         return false;
     mew4g_mutex_lock(&t->lock);

@@ -133,7 +133,7 @@
 // subfolders, one level of subfolders deep, in alphabetical order. Each plugin
 // loads with the current directory set to its folder and receives an
 // InitializeASI call when it exports one. Set to 0 to disable.
-#define MEW4G_ASI_LOADER 1
+#define MEW4G_ASI_LOADER 0
 
 // Comma/semicolon separated DLL names that start the ASI scan when the guest
 // loads one of them. This replaces the proxy DLL of a Windows ASI loader setup:
