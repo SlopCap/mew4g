@@ -1,4 +1,4 @@
-#include "win32/toolhelp.h"
+#include "win32/kernel32/toolhelp.h"
 #include "win32/thread.h"
 #include "win32/win32.h"
 #include "core/handles.h"

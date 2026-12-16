@@ -1,4 +1,4 @@
-#include "win32/sysinfo.h"
+#include "win32/kernel32/sysinfo.h"
 #include "win32/guest_env.h"
 #include "win32/win32.h"
 #include "core/handles.h"

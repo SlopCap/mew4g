@@ -1,7 +1,7 @@
 #include "win32/win32.h"
 #include "win32/thread.h"
 #include "win32/kernel32.h"
-#include "win32/file_notify.h"
+#include "win32/kernel32/file_notify.h"
 #include "core/guest_thread.h"
 #include "core/handles.h"
 #include "core/log.h"

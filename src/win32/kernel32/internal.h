@@ -27,8 +27,8 @@
 #include "pe/resource.h"
 #include "vfs/vfs.h"
 #include "win32/thread.h"
-#include "win32/toolhelp.h"
-#include "win32/file_notify.h"
+#include "win32/kernel32/toolhelp.h"
+#include "win32/kernel32/file_notify.h"
 
 #include <fcntl.h>
 #include <stdio.h>

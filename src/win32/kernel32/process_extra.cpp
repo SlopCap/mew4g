@@ -1,4 +1,4 @@
-#include "win32/process.h"
+#include "win32/kernel32/process_extra.h"
 #include "win32/win32.h"
 #include "win32/kernel32.h"
 #include "win32/guest_env.h"

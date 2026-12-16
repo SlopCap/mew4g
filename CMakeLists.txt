@@ -282,8 +282,8 @@ set(SOURCES
     src/win32/user32/misc.cpp
     src/win32/user32/exports.cpp
     src/win32/kernel32/thread.cpp
-    src/win32/fibers.cpp
-    src/win32/toolhelp.cpp
+    src/win32/kernel32/fibers.cpp
+    src/win32/kernel32/toolhelp.cpp
     src/win32/xinput.cpp
     src/win32/sockets.cpp
     src/win32/advapi32.cpp
@@ -296,11 +296,11 @@ set(SOURCES
     src/win32/shell32.cpp
     src/win32/comctl32.cpp
     src/win32/kernelbase.cpp
-    src/win32/file_find.cpp
-    src/win32/time_extra.cpp
+    src/win32/kernel32/file_find.cpp
+    src/win32/kernel32/time_extra.cpp
     src/win32/winmm.cpp
+    src/win32/kernel32/exceptions.cpp
     src/win32/waveout.cpp
-    src/win32/exceptions.cpp
     src/win32/opengl32.cpp
     src/win32/d3d_bridge.cpp
     src/win32/d3dcompiler_stub.cpp
@@ -308,11 +308,11 @@ set(SOURCES
     src/win32/xact.cpp
     src/win32/xaudio.cpp
     src/win32/ole32.cpp
-    src/win32/sysinfo.cpp
+    src/win32/kernel32/sysinfo.cpp
     src/win32/guest_env.cpp
-    src/win32/process.cpp
+    src/win32/kernel32/process_extra.cpp
     src/win32/psapi.cpp
-    src/win32/profile.cpp
+    src/win32/kernel32/profile.cpp
     src/win32/oleaut32.cpp
     src/win32/shlwapi.cpp
     src/win32/ntdll_compat.cpp
@@ -331,6 +331,7 @@ set(SOURCES
     src/win32/gdi/metafile.cpp
     src/win32/kernel32/common.cpp
     src/win32/kernel32/file.cpp
+    src/win32/kernel32/file_notify.cpp
     src/win32/kernel32/mapping.cpp
     src/win32/kernel32/io_completion.cpp
     src/win32/kernel32/pipes.cpp
@@ -344,7 +345,6 @@ set(SOURCES
     src/win32/kernel32/surface.cpp
     src/win32/kernel32/threadpool.cpp
     src/win32/kernel32/exports.cpp
-    src/win32/file_notify.cpp
     src/win32/msvcrt.cpp
     src/win32/ucrt.cpp
     src/win32/gdiplus.cpp

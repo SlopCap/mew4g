@@ -3,7 +3,7 @@
 #include "win32/kernel32.h"
 #include "win32/win32.h"
 #include "win32/user32.h"
-#include "win32/file_notify.h"
+#include "win32/kernel32/file_notify.h"
 #include "core/fp_state.h"
 #include "core/guest_thread.h"
 #include "core/handles.h"
