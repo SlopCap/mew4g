@@ -242,7 +242,6 @@ static void FAUDIOCALL vc_on_processing_pass_start(FAudioVoiceCallback* cb,
 static FAudioVoiceCallback* wrap_voice_callback(void* com) {
     if (!com)
         return nullptr;
-    HostCallbackScope scope;
     VoiceCallbackAdapter* a = (VoiceCallbackAdapter*)calloc(1, sizeof(*a));
     if (!a)
         return nullptr;
@@ -536,7 +535,7 @@ static i32 FAPOCALL ga_AddRef(void* self) {
     HostCallbackScope scope;
     GuestApoAdapter* a = guest_adapter(self);
     void** vt = guest_vt(a->com);
-    a->external_refs++;
+    __atomic_add_fetch(&a->external_refs, 1, __ATOMIC_RELAXED);
     if (vt && vt[1]) {
         GuestCallFp fp;
         return (i32)((GA_AddRef)vt[1])(a->com);
@@ -553,9 +552,10 @@ static i32 FAPOCALL ga_Release(void* self) {
         GuestCallFp fp;
         result = ((GA_Release)vt[2])(a->com);
     }
-    if (a->external_refs)
-        a->external_refs--;
-    if (a->external_refs == 0)
+    u32 old = __atomic_load_n(&a->external_refs, __ATOMIC_RELAXED);
+    while (old > 0 && !__atomic_compare_exchange_n(&a->external_refs, &old, old - 1,
+                                                   false, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {}
+    if (old == 1)
         guest_adapter_free(a);
     return (i32)result;
 }
@@ -743,7 +743,8 @@ static FAPO* guest_apo_wrap(void* com) {
     if (vt[0]) {
         void* params = nullptr;
         GuestCallFp fp;
-        if (((GA_QueryInterface)vt[0])(com, &IID_IXAPOParameters_, &params) == 0)
+        if (((GA_QueryInterface)vt[0])(com, &IID_IXAPOParameters_, &params) == 0 ||
+            ((GA_QueryInterface)vt[0])(com, &IID_IXAPOParameters27_, &params) == 0)
             a->params = params;
     }
     return &a->fapo;
@@ -818,12 +819,13 @@ i32 MEW4GAPI xa2_RegisterForCallbacks(void* self, void* callback) {
     adapter->cb.OnProcessingPassEnd = ec_on_processing_pass_end;
     adapter->cb.OnProcessingPassStart = ec_on_processing_pass_start;
     adapter->com = callback;
+    mew4g_mutex_lock(&g_xa2_cb_lock);
     u32 hr = FAudio_RegisterForCallbacks(obj->audio, &adapter->cb);
     if (hr != 0) {
+        mew4g_mutex_unlock(&g_xa2_cb_lock);
         free(adapter);
         return (i32)hr;
     }
-    mew4g_mutex_lock(&g_xa2_cb_lock);
     adapter->next = obj->engine_callbacks;
     obj->engine_callbacks = adapter;
     mew4g_mutex_unlock(&g_xa2_cb_lock);
@@ -991,14 +993,17 @@ i32 MEW4GAPI xa27_CreateMasteringVoice(void* self, void** out, u32 channels, u32
 }
 
 i32 MEW4GAPI xa2_StartEngine(void* self) {
+    HostCallFp fp;
     return (i32)FAudio_StartEngine(((XAudio2Obj*)self)->audio);
 }
 
 void MEW4GAPI xa2_StopEngine(void* self) {
+    HostCallFp fp;
     FAudio_StopEngine(((XAudio2Obj*)self)->audio);
 }
 
 i32 MEW4GAPI xa2_CommitChanges(void* self, u32 operation_set) {
+    HostCallFp fp;
     // IXAudio2::CommitChanges takes an operation set. FAudio's deprecated
     // FAudio_CommitChanges prints a "your program is about to break" warning
     // on every call; FAudio_CommitOperationSet is the supported entry point.
@@ -1008,6 +1013,7 @@ i32 MEW4GAPI xa2_CommitChanges(void* self, u32 operation_set) {
 }
 
 void MEW4GAPI xa2_GetPerformanceData(void* self, void* data) {
+    HostCallFp fp;
     FAudioPerformanceData temp = {};
     FAudio_GetPerformanceData(((XAudio2Obj*)self)->audio, &temp);
     if (((XAudio2Obj*)self)->performance22) {
@@ -1043,6 +1049,7 @@ i32 MEW4GAPI xa27_GetDeviceDetails(void* self, u32 index, void* details) {
 }
 
 i32 MEW4GAPI xa27_Initialize(void* self, u32 flags, u32 processor) {
+    HostCallFp fp;
     return (i32)FAudio_Initialize(((XAudio2Obj*)self)->audio, flags, processor);
 }
 
@@ -1066,8 +1073,12 @@ void MEW4GAPI voice_GetVoiceDetails(void* self, void* details) {
 }
 
 i32 MEW4GAPI voice_SetOutputVoices(void* self, const void* sends) {
-    return (i32)FAudioVoice_SetOutputVoices(((VoiceObj*)self)->voice,
-                                            normalize_sends(sends, ((VoiceObj*)self)->owner->old));
+    HostCallFp fp;
+    VoiceObj* v = (VoiceObj*)self;
+    if (!v)
+        return E_POINTER_;
+    bool old = v->owner && v->owner->old;
+    return (i32)FAudioVoice_SetOutputVoices(v->voice, normalize_sends(sends, old));
 }
 
 // XAudio2 accepts an empty chain as "no effects". FAudio computes the last
@@ -1201,13 +1212,16 @@ static void effect_chain_done(void) {
     // themselves when the voice releases the chain.
     for (u32 i = 0; i < g_converted_chain.temporary_count; i++) {
         GuestApoAdapter* a = (GuestApoAdapter*)g_converted_chain.temporary[i];
-        if (a->external_refs == 0)
+        if (__atomic_load_n(&a->external_refs, __ATOMIC_ACQUIRE) == 0)
             guest_adapter_free(a);
     }
     g_converted_chain.temporary_count = 0;
 }
 
 i32 MEW4GAPI voice_SetEffectChain(void* self, const void* chain) {
+    HostCallFp fp;
+    if (!self)
+        return E_POINTER_;
     const FAudioEffectChain* c = (const FAudioEffectChain*)chain;
     // A chain must contain at least one effect; XAudio2 rejects an empty
     // chain with E_INVALIDARG. FAudio would index descriptor[-1].
@@ -1219,18 +1233,21 @@ i32 MEW4GAPI voice_SetEffectChain(void* self, const void* chain) {
                                              normalize_effect_chain(chain));
     effect_chain_done();
     if (hr == 0)
-        ((VoiceObj*)self)->effect_count = c ? c->EffectCount : 0;
+        __atomic_store_n(&((VoiceObj*)self)->effect_count, c ? c->EffectCount : 0,
+                         __ATOMIC_RELEASE);
     return hr;
 }
 
 i32 MEW4GAPI voice_EnableEffect(void* self, u32 index, u32 operation_set) {
-    if (!self || index >= ((VoiceObj*)self)->effect_count)
+    HostCallFp fp;
+    if (!self || index >= __atomic_load_n(&((VoiceObj*)self)->effect_count, __ATOMIC_ACQUIRE))
         return XAUDIO2_E_INVALID_CALL_;
     return (i32)FAudioVoice_EnableEffect(((VoiceObj*)self)->voice, index, operation_set);
 }
 
 i32 MEW4GAPI voice_DisableEffect(void* self, u32 index, u32 operation_set) {
-    if (!self || index >= ((VoiceObj*)self)->effect_count)
+    HostCallFp fp;
+    if (!self || index >= __atomic_load_n(&((VoiceObj*)self)->effect_count, __ATOMIC_ACQUIRE))
         return XAUDIO2_E_INVALID_CALL_;
     return (i32)FAudioVoice_DisableEffect(((VoiceObj*)self)->voice, index, operation_set);
 }
@@ -1238,27 +1255,30 @@ i32 MEW4GAPI voice_DisableEffect(void* self, u32 index, u32 operation_set) {
 void MEW4GAPI voice_GetEffectState(void* self, u32 index, i32* enabled) {
     if (enabled)
         *enabled = 0;
-    if (!self || index >= ((VoiceObj*)self)->effect_count)
+    if (!self || index >= __atomic_load_n(&((VoiceObj*)self)->effect_count, __ATOMIC_ACQUIRE))
         return;
     FAudioVoice_GetEffectState(((VoiceObj*)self)->voice, index, enabled);
 }
 
 i32 MEW4GAPI voice_SetEffectParameters(void* self, u32 index, const void* params,
                                      u32 size, u32 operation_set) {
-    if (!self || index >= ((VoiceObj*)self)->effect_count)
+    HostCallFp fp;
+    if (!self || index >= __atomic_load_n(&((VoiceObj*)self)->effect_count, __ATOMIC_ACQUIRE))
         return XAUDIO2_E_INVALID_CALL_;
     return (i32)FAudioVoice_SetEffectParameters(((VoiceObj*)self)->voice, index,
                                                 params, size, operation_set);
 }
 
 i32 MEW4GAPI voice_GetEffectParameters(void* self, u32 index, void* params, u32 size) {
-    if (!self || index >= ((VoiceObj*)self)->effect_count)
+    HostCallFp fp;
+    if (!self || index >= __atomic_load_n(&((VoiceObj*)self)->effect_count, __ATOMIC_ACQUIRE))
         return XAUDIO2_E_INVALID_CALL_;
     return (i32)FAudioVoice_GetEffectParameters(((VoiceObj*)self)->voice, index,
                                                 params, size);
 }
 
 i32 MEW4GAPI voice_SetFilterParameters(void* self, const void* params, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioVoice_SetFilterParameters(((VoiceObj*)self)->voice,
                                                 (const FAudioFilterParameters*)params,
                                                 operation_set);
@@ -1271,6 +1291,7 @@ void MEW4GAPI voice_GetFilterParameters(void* self, void* params) {
 
 i32 MEW4GAPI voice_SetOutputFilterParameters(void* self, void* destination,
                                            const void* params, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioVoice_SetOutputFilterParameters(((VoiceObj*)self)->voice,
         unwrap_voice(destination), (const FAudioFilterParameters*)params, operation_set);
 }
@@ -1281,6 +1302,7 @@ void MEW4GAPI voice_GetOutputFilterParameters(void* self, void* destination, voi
 }
 
 i32 MEW4GAPI voice_SetVolume(void* self, float volume, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioVoice_SetVolume(((VoiceObj*)self)->voice, volume, operation_set);
 }
 
@@ -1290,6 +1312,7 @@ void MEW4GAPI voice_GetVolume(void* self, float* volume) {
 
 i32 MEW4GAPI voice_SetChannelVolumes(void* self, u32 channels, const float* volumes,
                                    u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioVoice_SetChannelVolumes(((VoiceObj*)self)->voice, channels,
                                               volumes, operation_set);
 }
@@ -1300,6 +1323,7 @@ void MEW4GAPI voice_GetChannelVolumes(void* self, u32 channels, float* volumes) 
 
 i32 MEW4GAPI voice_SetOutputMatrix(void* self, void* destination, u32 source_channels,
                                  u32 dest_channels, const float* matrix, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioVoice_SetOutputMatrix(((VoiceObj*)self)->voice,
         unwrap_voice(destination), source_channels, dest_channels, matrix, operation_set);
 }
@@ -1311,6 +1335,7 @@ void MEW4GAPI voice_GetOutputMatrix(void* self, void* destination, u32 source_ch
 }
 
 void MEW4GAPI voice_DestroyVoice(void* self) {
+    HostCallFp fp;
     VoiceObj* obj = (VoiceObj*)self;
     if (!obj)
         return;
@@ -1324,10 +1349,12 @@ void MEW4GAPI voice_DestroyVoice(void* self) {
 
 // IXAudio2SourceVoice methods
 i32 MEW4GAPI src_Start(void* self, u32 flags, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_Start(((VoiceObj*)self)->voice, flags, operation_set);
 }
 
 i32 MEW4GAPI src_Stop(void* self, u32 flags, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_Stop(((VoiceObj*)self)->voice, flags, operation_set);
 }
 
@@ -1341,9 +1368,12 @@ i32 MEW4GAPI src_Stop(void* self, u32 flags, u32 operation_set) {
 bool guest_range_mapped(const void* p, u32 len) {
     if (!p || !len)
         return false;
+    uptr addr = (uptr)p;
+    if (addr + (uptr)(len - 1) < addr)
+        return false;
     constexpr uptr PAGE = 0x1000;
-    const uptr first = (uptr)p & ~(PAGE - 1);
-    const uptr last = ((uptr)p + len - 1) & ~(PAGE - 1);
+    const uptr first = addr & ~(PAGE - 1);
+    const uptr last = (addr + (uptr)(len - 1)) & ~(PAGE - 1);
     uptr pages = (last - first) / PAGE + 1;
     // Large buffers only need their ends and a sample of the middle: a bogus
     // pointer fails on the first page, an overrun fails on the last.
@@ -1364,12 +1394,12 @@ bool guest_range_mapped(const void* p, u32 len) {
 }
 
 i32 MEW4GAPI src_SubmitSourceBuffer(void* self, const void* buffer, const void* wma) {
+    HostCallFp fp;
     const FAudioBuffer* buf = (const FAudioBuffer*)buffer;
     if (buf && !wma && buf->pAudioData && buf->AudioBytes &&
         !guest_range_mapped(buf->pAudioData, (u32)buf->AudioBytes)) {
         static bool warned = false;
-        if (!warned) {
-            warned = true;
+        if (!__atomic_exchange_n(&warned, true, __ATOMIC_RELAXED)) {
             LOG_WARN("xaudio2: rejected %u-byte buffer at %p, range is not mapped",
                      (u32)buf->AudioBytes, (void*)buf->pAudioData);
         }
@@ -1382,20 +1412,22 @@ i32 MEW4GAPI src_SubmitSourceBuffer(void* self, const void* buffer, const void* 
 }
 
 i32 MEW4GAPI src_FlushSourceBuffers(void* self) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_FlushSourceBuffers(((VoiceObj*)self)->voice);
 }
 
 i32 MEW4GAPI src_Discontinuity(void* self) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_Discontinuity(((VoiceObj*)self)->voice);
 }
 
 i32 MEW4GAPI src_ExitLoop(void* self, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_ExitLoop(((VoiceObj*)self)->voice, operation_set);
 }
 
 void MEW4GAPI src_GetState(void* self, void* state, u32 flags) {
-    (void)flags;
-    FAudioSourceVoice_GetState(((VoiceObj*)self)->voice, (FAudioVoiceState*)state, 0);
+    FAudioSourceVoice_GetState(((VoiceObj*)self)->voice, (FAudioVoiceState*)state, flags);
 }
 
 void MEW4GAPI src27_GetState(void* self, void* state) {
@@ -1403,6 +1435,7 @@ void MEW4GAPI src27_GetState(void* self, void* state) {
 }
 
 i32 MEW4GAPI src_SetFrequencyRatio(void* self, float ratio, u32 operation_set) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_SetFrequencyRatio(((VoiceObj*)self)->voice,
                                                     ratio, operation_set);
 }
@@ -1412,6 +1445,7 @@ void MEW4GAPI src_GetFrequencyRatio(void* self, float* ratio) {
 }
 
 i32 MEW4GAPI src_SetSourceSampleRate(void* self, u32 rate) {
+    HostCallFp fp;
     return (i32)FAudioSourceVoice_SetSourceSampleRate(((VoiceObj*)self)->voice, rate);
 }
 
@@ -1791,6 +1825,7 @@ bool xaudio_is_apo_clsid(const GUID* clsid) {
 }
 
 i32 xaudio_create_apo(const GUID* clsid, void** out) {
+    HostCallFp fp;
     if (!clsid || !out)
         return E_POINTER_;
     *out = nullptr;
@@ -1802,7 +1837,7 @@ i32 xaudio_create_apo(const GUID* clsid, void** out) {
         hr = FAudioCreateVolumeMeterWithCustomAllocatorEXT(&fapo, 0, faudio_alloc, faudio_dealloc, faudio_realloc);
     if (hr == 0)
         *out = apo_wrap(fapo);
-    return *out ? (i32)hr : (i32)0x8007000Eu;
+    return *out ? 0 : (hr ? (i32)hr : (i32)0x8007000Eu);
 }
 
 bool xaudio_is_clsid(const GUID* clsid) {
@@ -1812,6 +1847,7 @@ bool xaudio_is_clsid(const GUID* clsid) {
 }
 
 i32 xaudio_create(const GUID* clsid, const GUID* iid, void** out) {
+    HostCallFp fp;
     if (!out)
         return E_POINTER_;
     *out = nullptr;
