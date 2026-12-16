@@ -7,9 +7,6 @@
 #include <sys/mman.h>
 #include <stdlib.h>
 #include "core/log.h"
-
-#include <pthread.h>
-#include <errno.h>
 #include "core/sync.h"
 
 struct user_desc {
@@ -106,12 +103,12 @@ static bool install_fs(TEB* teb) {
 
     u16 selector = ldt ? (u16)((desc.entry_number << 3) | 7)
                        : (u16)((desc.entry_number << 3) | 3);
-    __asm__ volatile("movw %0, %%fs" : : "r"(selector));
+    __asm__ volatile("movw %0, %%fs" : : "r"(selector) : "memory");
 
     g_fs_entry = desc.entry_number;
     g_fs_ldt = ldt;
     u32 self = 0;
-    __asm__ volatile("movl %%fs:0x18, %0" : "=r"(self));
+    __asm__ volatile("movl %%fs:0x18, %0" : "=r"(self) : : "memory");
     if (self != (u32)(uptr)teb) {
         LOG_ERROR("teb: FS base check failed (fs:[0x18]=%08x teb=%p)", self, teb);
         __asm__ volatile("xorw %%ax, %%ax\n\tmovw %%ax, %%fs" : : : "eax", "memory");
@@ -146,6 +143,8 @@ bool teb_init_process(u32 image_base) {
     g_peb->process_heap = kProcessHeapHandle;
     if (!teb_ldr_init()) {
         LOG_ERROR("teb: cannot allocate PEB loader data");
+        arena_free(&g_arena, g_peb, 0);
+        g_peb = nullptr;
         return false;
     }
     LOG_DEBUG("teb: PEB at %p, image base %08x", g_peb, image_base);
@@ -383,7 +382,11 @@ struct TlsThreadRecord {
 static TlsThreadRecord* g_tls_threads;
 
 static void tls_modules_lock(void) {
-    while (__atomic_exchange_n(&g_tls_modules_lock, 1u, __ATOMIC_ACQUIRE)) {
+    for (;;) {
+        if (!__atomic_exchange_n(&g_tls_modules_lock, 1u, __ATOMIC_ACQUIRE))
+            return;
+        while (__atomic_load_n(&g_tls_modules_lock, __ATOMIC_RELAXED))
+            __asm__ __volatile__("pause");
     }
 }
 
@@ -436,11 +439,14 @@ static bool tls_init_thread(TEB* teb) {
         if (m.index >= 64)
             continue;
         u8* block = alloc_tls_block(m.size, m.align);
-        if (!block)
-            continue;
+        if (!block) {
+            tls_retire_teb_locked(teb);
+            tls_modules_unlock();
+            return false;
+        }
         if (m.raw_size)
             memcpy(block, m.initial_data, m.raw_size);
-        static_ptrs[m.index] = (u32)(uptr)block;
+        __atomic_store_n(&static_ptrs[m.index], (u32)(uptr)block, __ATOMIC_RELEASE);
     }
     tls_modules_unlock();
     return true;
@@ -472,10 +478,6 @@ bool teb_register_tls_module(u32 module_base, u32 start, u32 end, u32 zero_fill,
             index = i;
             break;
         }
-    }
-    if (main_module && index != 0 && !g_static_tls_used[0]) {
-        g_static_tls_used[0] = true;
-        index = 0;
     }
     if (index == 0xffffffffu) {
         mew4g_mutex_unlock(&g_tls_lock);
@@ -514,8 +516,6 @@ bool teb_register_tls_module(u32 module_base, u32 start, u32 end, u32 zero_fill,
     TlsModuleRecord rec = {module_base, index, initial_data, raw, (u32)size, align};
     tls_modules_lock();
     g_tls_modules[g_tls_module_count++] = rec;
-    if (address_of_index)
-        *(u32*)(uptr)address_of_index = index;
     for (TlsThreadRecord* thread = g_tls_threads; thread; thread = thread->next) {
         u32* static_ptrs = (u32*)(uptr)thread->teb->tls_pointer;
         if (!static_ptrs)
@@ -524,9 +524,11 @@ bool teb_register_tls_module(u32 module_base, u32 start, u32 end, u32 zero_fill,
         if (block) {
             if (rec.raw_size)
                 memcpy(block, rec.initial_data, rec.raw_size);
-            static_ptrs[index] = (u32)(uptr)block;
+            __atomic_store_n(&static_ptrs[index], (u32)(uptr)block, __ATOMIC_RELEASE);
         }
     }
+    if (address_of_index)
+        __atomic_store_n((u32*)(uptr)address_of_index, index, __ATOMIC_RELEASE);
     tls_modules_unlock();
     mew4g_mutex_unlock(&g_tls_lock);
     LOG_DEBUG("teb: static TLS index %u size %u", index, rec.size);
@@ -536,21 +538,40 @@ bool teb_register_tls_module(u32 module_base, u32 start, u32 end, u32 zero_fill,
 void teb_for_each_bound_thread(void (*fn)(TEB*, void*), void* arg) {
     if (!fn)
         return;
-    TEB* tebs[64];
+    TEB* stack_tebs[64];
+    TEB** tebs = stack_tebs;
+    u32 cap = ARRAY_SIZE(stack_tebs);
     u32 count = 0;
     tls_modules_lock();
-    for (TlsThreadRecord* record = g_tls_threads;
-         record && count < ARRAY_SIZE(tebs); record = record->next) {
+    TEB* self = teb_current();
+    for (TlsThreadRecord* record = g_tls_threads; record; record = record->next) {
         TEB* teb = record->teb;
         // A thread with id 0 is the host launcher's bootstrap TEB: it never
         // runs guest code and never received DLL_THREAD_ATTACH.
-        if (!teb || teb->host_owned || !teb->unique_thread || teb == teb_current())
+        if (!teb || teb->host_owned || !teb->unique_thread || teb == self)
             continue;
-        tebs[count++] = teb;
+        count++;
+    }
+    if (count > cap) {
+        TEB** heap_tebs = (TEB**)malloc((usize)count * sizeof(TEB*));
+        if (heap_tebs) {
+            tebs = heap_tebs;
+            cap = count;
+        }
+    }
+    u32 filled = 0;
+    for (TlsThreadRecord* record = g_tls_threads;
+         record && filled < cap; record = record->next) {
+        TEB* teb = record->teb;
+        if (!teb || teb->host_owned || !teb->unique_thread || teb == self)
+            continue;
+        tebs[filled++] = teb;
     }
     tls_modules_unlock();
-    for (u32 i = 0; i < count; ++i)
+    for (u32 i = 0; i < filled; ++i)
         fn(tebs[i], arg);
+    if (tebs != stack_tebs)
+        free(tebs);
 }
 
 void teb_unlink_thread(TEB* teb) {
@@ -604,10 +625,13 @@ static void teb_clear_tls_slot(TEB* teb, u32 slot) {
     if (!teb)
         return;
     if (slot < kTlsInlineSlots) {
-        teb->tls_slots[slot] = 0;
-    } else if (slot < kTlsTotalSlots && teb->tls_expansion_slots) {
-        u32* exp = (u32*)(uptr)teb->tls_expansion_slots;
-        exp[slot - kTlsInlineSlots] = 0;
+        __atomic_store_n(&teb->tls_slots[slot], 0u, __ATOMIC_RELAXED);
+    } else if (slot < kTlsTotalSlots) {
+        u32 exp_addr = __atomic_load_n(&teb->tls_expansion_slots, __ATOMIC_ACQUIRE);
+        if (exp_addr) {
+            u32* exp = (u32*)(uptr)exp_addr;
+            __atomic_store_n(&exp[slot - kTlsInlineSlots], 0u, __ATOMIC_RELAXED);
+        }
     }
 }
 
@@ -652,10 +676,11 @@ u32 teb_get_tls(u32 slot) {
     if (!teb || slot >= kTlsTotalSlots)
         return 0;
     if (slot < kTlsInlineSlots)
-        return teb->tls_slots[slot];
-    if (!teb->tls_expansion_slots)
+        return __atomic_load_n(&teb->tls_slots[slot], __ATOMIC_RELAXED);
+    u32 exp_addr = __atomic_load_n(&teb->tls_expansion_slots, __ATOMIC_ACQUIRE);
+    if (!exp_addr)
         return 0;
-    return ((u32*)(uptr)teb->tls_expansion_slots)[slot - kTlsInlineSlots];
+    return __atomic_load_n(&((u32*)(uptr)exp_addr)[slot - kTlsInlineSlots], __ATOMIC_RELAXED);
 }
 
 bool teb_set_tls(u32 slot, u32 value) {
@@ -663,15 +688,17 @@ bool teb_set_tls(u32 slot, u32 value) {
     if (!teb || slot >= kTlsTotalSlots)
         return false;
     if (slot < kTlsInlineSlots) {
-        teb->tls_slots[slot] = value;
+        __atomic_store_n(&teb->tls_slots[slot], value, __ATOMIC_RELAXED);
         return true;
     }
-    if (!teb->tls_expansion_slots) {
+    u32 exp_addr = __atomic_load_n(&teb->tls_expansion_slots, __ATOMIC_ACQUIRE);
+    if (!exp_addr) {
         u32* exp = (u32*)calloc(kTlsExpansionSlots, sizeof(u32));
         if (!exp)
             return false;
-        teb->tls_expansion_slots = (u32)(uptr)exp;
+        exp_addr = (u32)(uptr)exp;
+        __atomic_store_n(&teb->tls_expansion_slots, exp_addr, __ATOMIC_RELEASE);
     }
-    ((u32*)(uptr)teb->tls_expansion_slots)[slot - kTlsInlineSlots] = value;
+    __atomic_store_n(&((u32*)(uptr)exp_addr)[slot - kTlsInlineSlots], value, __ATOMIC_RELAXED);
     return true;
 }
