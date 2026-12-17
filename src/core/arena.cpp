@@ -3,7 +3,6 @@
 #include "core/time.h"
 #include "core/log.h"
 
-#include <pthread.h>
 #include <sys/mman.h>
 #include <errno.h>
 #include "core/sync.h"
@@ -96,14 +95,14 @@ bool arena_init(Arena* a, uptr base, usize size) {
     a->allocation_protection = (u8*)calloc(a->page_count, 1);
     if (!a->committed || !a->protection || !a->allocation_protection) {
         free(a->used); free(a->committed); free(a->protection); free(a->allocation_protection);
-        a->used = nullptr;
+        memset(a, 0, sizeof(*a));
         return false;
     }
     a->alloc_size = (u32*)calloc(a->page_count, sizeof(u32));
     if (!a->alloc_size) {
         LOG_ERROR("arena: failed to allocate record table");
         free(a->used); free(a->committed); free(a->protection); free(a->allocation_protection);
-        a->used = nullptr;
+        memset(a, 0, sizeof(*a));
         return false;
     }
     mew4g_mutex_init(&a->lock, 0);
@@ -126,11 +125,8 @@ bool arena_init(Arena* a, uptr base, usize size) {
         free(a->protection);
         free(a->allocation_protection);
         free(a->alloc_size);
-        a->used = nullptr;
-        a->alloc_size = nullptr;
-        a->page_count = 0;
-        a->size = 0;
         mew4g_mutex_destroy(&a->lock);
+        memset(a, 0, sizeof(*a));
         return false;
     }
     a->initialized = true;
@@ -225,12 +221,18 @@ static void* arena_alloc_impl(Arena* a, usize size, usize align, u32 preferred, 
     if (preferred) {
         uptr base = (uptr)a->base;
         uptr arena_end = base + a->size;
-        uptr start = require_preferred
-                         ? ((uptr)preferred & ~(uptr)(align - 1))
-                         : (((uptr)preferred + align - 1) & ~(uptr)(align - 1));
+        bool ok = true;
+        uptr start;
+        if (require_preferred) {
+            start = (uptr)preferred & ~(uptr)(align - 1);
+        } else {
+            start = ((uptr)preferred + align - 1) & ~(uptr)(align - 1);
+            if (start < (uptr)preferred)
+                ok = false;
+        }
         // Compare without forming start + rounded, which can wrap around the
         // 32-bit guest address space.
-        if (start >= base && start <= arena_end && rounded <= arena_end - start) {
+        if (ok && start >= base && start <= arena_end && rounded <= arena_end - start) {
             usize idx = (start - base) / kPageSize;
             if (range_is_free(a, idx, pages))
                 first = idx;
@@ -259,11 +261,14 @@ static void* arena_alloc_impl(Arena* a, usize size, usize align, u32 preferred, 
             // First fit from the beginning of the arena, honoring the requested
             // alignment. VirtualAlloc callers rely on 64 KiB allocation
             // granularity, not just page alignment.
-            usize i = (a->first_free / align_pages) * align_pages;
-            for (; i + pages <= a->page_count; i += align_pages) {
-                if (range_is_free(a, i, pages)) {
-                    first = i;
-                    break;
+            usize rem = a->first_free % align_pages;
+            usize i = rem ? (a->first_free + (align_pages - rem)) : a->first_free;
+            if (i >= a->first_free) {
+                for (; i + pages <= a->page_count; i += align_pages) {
+                    if (range_is_free(a, i, pages)) {
+                        first = i;
+                        break;
+                    }
                 }
             }
         }
@@ -307,7 +312,7 @@ static void* arena_alloc_impl(Arena* a, usize size, usize align, u32 preferred, 
     if (first + pages >= a->last_free)
         retreat_last_free(a);
 
-    a->alloc_size[first] = (u32)rounded;
+    __atomic_store_n(&a->alloc_size[first], (u32)rounded, __ATOMIC_RELEASE);
     a->allocation_protection[first] = (u8)prot;
     mew4g_mutex_unlock(&a->lock);
 
@@ -323,7 +328,7 @@ static void* arena_alloc_impl(Arena* a, usize size, usize align, u32 preferred, 
             a->protection[first + i] = 0;
             __atomic_store_n(&a->used[first + i], kPageFree, __ATOMIC_RELEASE);
         }
-        a->alloc_size[first] = 0;
+        __atomic_store_n(&a->alloc_size[first], 0u, __ATOMIC_RELEASE);
         a->allocation_protection[first] = 0;
         if (first < a->first_free)
             a->first_free = first;
@@ -333,8 +338,14 @@ static void* arena_alloc_impl(Arena* a, usize size, usize align, u32 preferred, 
         return nullptr;
     }
     if (prot != PROT_NONE) {
-        for (usize i = 0; i < pages; i++)
-            __atomic_store_n(&a->used[first + i], kPageInUse, __ATOMIC_RELEASE);
+        mew4g_mutex_lock(&a->lock);
+        if (a->alloc_size[first] == (u32)rounded) {
+            for (usize i = 0; i < pages; i++) {
+                if (a->used[first + i] == kPageNoAccess && a->protection[first + i] != PROT_NONE)
+                    __atomic_store_n(&a->used[first + i], kPageInUse, __ATOMIC_RELEASE);
+            }
+        }
+        mew4g_mutex_unlock(&a->lock);
     }
     LOG_TRACE("arena: alloc %p size=0x%zx prot=%d preferred=%08x", (void*)addr, rounded, prot,
               preferred);
@@ -399,7 +410,8 @@ bool arena_free(Arena* a, void* ptr, usize size) {
     // may still hold stale pointers into them.
     // Replace any mapped-file backing as well as discarding anonymous pages;
     // future allocations must not inherit a previous view or stale contents.
-    if (mmap(ptr, actual, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED,
+    if (mmap(ptr, actual, PROT_NONE,
+             MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED,
              -1, 0) == MAP_FAILED) {
         for (usize i = 0; i < pages; i++) {
             u8 prev = a->protection[first + i] == PROT_NONE ? kPageNoAccess : kPageInUse;
@@ -418,7 +430,7 @@ bool arena_free(Arena* a, void* ptr, usize size) {
     if (first + pages > a->last_free)
         a->last_free = first + pages;
 
-    a->alloc_size[first] = 0;
+    __atomic_store_n(&a->alloc_size[first], 0u, __ATOMIC_RELEASE);
     a->allocation_protection[first] = 0;
 
     mew4g_mutex_unlock(&a->lock);
@@ -588,10 +600,11 @@ uptr arena_block_for(const Arena* a, uptr addr, u32* size_out) {
     // a live predecessor instead — rejected below unless `addr` still lies
     // inside that block (or exactly at its end, the overrun page).
     for (usize i = idx;; i--) {
-        if (a->alloc_size[i]) {
+        u32 sz = __atomic_load_n(&a->alloc_size[i], __ATOMIC_ACQUIRE);
+        if (sz) {
             uptr block_base = base + i * kPageSize;
-            if (addr - block_base <= a->alloc_size[i]) {
-                *size_out = a->alloc_size[i];
+            if (addr - block_base <= sz) {
+                *size_out = sz;
                 return block_base;
             }
             return 0;
@@ -606,6 +619,8 @@ uptr arena_end(void) {
 }
 
 void arena_dump(const Arena* a) {
+    if (!a || !a->initialized)
+        return;
     usize used = 0;
     for (usize i = 0; i < a->page_count; i++)
         used += __atomic_load_n(&a->used[i], __ATOMIC_RELAXED) != kPageFree;
