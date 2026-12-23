@@ -1,4 +1,5 @@
 #include "dxvk_shader.h"
+#include "dxvk_device.h"
 #include "dxvk_device_info.h"
 
 #include <algorithm>
@@ -135,14 +136,13 @@ namespace dxvk {
       uint32_t pushOffset, pushSize, uniformSize;
       int32_t xfbStream;
       uint32_t xfbStrides[MaxNumXfbBuffers];
-      uint32_t codeWords;
+      uint32_t codeWords, codeCompressedWords;
     };
   }
 
   std::string DxvkShader::captureData() const {
-    SpirvCodeBuffer code = m_code.decompress();
     CapturedShaderHeader h = { };
-    h.version = 1;
+    h.version = 2;
     h.keyType = m_key.type();
     std::memcpy(h.keyHash.data(), m_key.sha1().digest(), h.keyHash.size());
     h.stage = m_info.stage;
@@ -154,19 +154,40 @@ namespace dxvk {
     h.uniformSize = m_info.uniformSize;
     h.xfbStream = m_info.xfbRasterizedStream;
     std::memcpy(h.xfbStrides, m_info.xfbStrides, sizeof(h.xfbStrides));
-    h.codeWords = code.dwords();
+    h.codeWords = uint32_t(m_code.originalDwords());
+    h.codeCompressedWords = uint32_t(m_code.compressedDwords());
     std::string data(reinterpret_cast<const char*>(&h), sizeof(h));
     if (!m_slots.empty())
       data.append(reinterpret_cast<const char*>(m_slots.data()), m_slots.size() * sizeof(m_slots[0]));
     if (!m_uniformData.empty())
       data.append(m_uniformData.data(), m_uniformData.size());
-    data.append(reinterpret_cast<const char*>(code.data()), code.size());
+    data.append(reinterpret_cast<const char*>(m_code.compressedData()),
+                m_code.compressedDwords() * sizeof(uint32_t));
     return data;
   }
 
   namespace {
-    bool psoCapabilitySupported(const DxvkDeviceFeatures& f, uint32_t cap) {
+    bool psoCapabilitySupported(const DxvkDevice* device, uint32_t stage, uint32_t cap) {
+      if (device == nullptr)
+        return true;
+
+      const auto& f = device->features();
+      const auto& e = device->extensions();
+
       switch (cap) {
+        case spv::CapabilityShader:
+        case spv::CapabilityMatrix:
+        case spv::CapabilityAddresses:
+        case spv::CapabilityLinkage:
+        case spv::CapabilityImageQuery:
+        case spv::CapabilityDerivativeControl:
+        case spv::CapabilityInterpolationFunction:
+        case spv::CapabilityImage1D:
+        case spv::CapabilitySampled1D:
+        case spv::CapabilityImageBuffer:
+        case spv::CapabilitySampledBuffer:
+        case spv::CapabilityImageMSArray:
+          return true;
         case spv::CapabilityGeometry:
           return f.core.features.geometryShader;
         case spv::CapabilityTessellation:
@@ -182,12 +203,26 @@ namespace dxvk {
           return f.core.features.shaderFloat64;
         case spv::CapabilityInt64:
           return f.core.features.shaderInt64;
+        case spv::CapabilityInt16:
+          return f.core.features.shaderInt16;
+        case spv::CapabilityFloat16:
+        case spv::CapabilityInt8:
+          return false;
         case spv::CapabilitySampleRateShading:
           return f.core.features.sampleRateShading;
         case spv::CapabilityImageCubeArray:
+        case spv::CapabilitySampledCubeArray:
           return f.core.features.imageCubeArray;
         case spv::CapabilityStorageImageExtendedFormats:
           return f.core.features.shaderStorageImageExtendedFormats;
+        case spv::CapabilityStorageImageReadWithoutFormat:
+          return f.core.features.shaderStorageImageReadWithoutFormat;
+        case spv::CapabilityStorageImageWriteWithoutFormat:
+          return f.core.features.shaderStorageImageWriteWithoutFormat;
+        case spv::CapabilityStorageImageMultisample:
+          return f.core.features.shaderStorageImageMultisample;
+        case spv::CapabilityImageGatherExtended:
+          return f.core.features.shaderImageGatherExtended;
         case spv::CapabilityClipDistance:
           return f.core.features.shaderClipDistance;
         case spv::CapabilityCullDistance:
@@ -196,6 +231,40 @@ namespace dxvk {
           return f.core.features.multiViewport;
         case spv::CapabilityPhysicalStorageBufferAddressesEXT:
           return f.khrBufferDeviceAddress.bufferDeviceAddress;
+        case spv::CapabilityStencilExportEXT:
+          return e.extShaderStencilExport;
+        case spv::CapabilityShaderViewportIndexLayerEXT:
+          return e.extShaderViewportIndexLayer;
+        case spv::CapabilityGroupNonUniform:
+        case spv::CapabilityGroupNonUniformVote:
+        case spv::CapabilityGroupNonUniformArithmetic:
+        case spv::CapabilityGroupNonUniformBallot:
+        case spv::CapabilityGroupNonUniformShuffle:
+        case spv::CapabilityGroupNonUniformShuffleRelative:
+        case spv::CapabilityGroupNonUniformClustered:
+        case spv::CapabilityGroupNonUniformQuad: {
+          const auto& subgroup = device->adapter()->devicePropertiesExt().coreSubgroup;
+          return (subgroup.supportedStages & stage)
+              && (subgroup.supportedOperations & VK_SUBGROUP_FEATURE_BALLOT_BIT);
+        }
+        case spv::CapabilitySignedZeroInfNanPreserve: {
+          if (!e.khrShaderFloatControls)
+            return false;
+          const auto& fc = device->adapter()->devicePropertiesExt().khrShaderFloatControls;
+          return fc.shaderSignedZeroInfNanPreserveFloat32 || fc.shaderSignedZeroInfNanPreserveFloat64;
+        }
+        case spv::CapabilityDenormPreserve: {
+          if (!e.khrShaderFloatControls)
+            return false;
+          const auto& fc = device->adapter()->devicePropertiesExt().khrShaderFloatControls;
+          return fc.shaderDenormPreserveFloat32 || fc.shaderDenormPreserveFloat64;
+        }
+        case spv::CapabilityDenormFlushToZero: {
+          if (!e.khrShaderFloatControls)
+            return false;
+          const auto& fc = device->adapter()->devicePropertiesExt().khrShaderFloatControls;
+          return fc.shaderDenormFlushToZeroFloat32 || fc.shaderDenormFlushToZeroFloat64;
+        }
         default:
           return true;
       }
@@ -203,8 +272,8 @@ namespace dxvk {
   }
 
   Rc<DxvkShader> DxvkShader::fromCaptureData(
-    const std::string&        data,
-    const DxvkDeviceFeatures* features) {
+    const std::string&  data,
+    const DxvkDevice*   device) {
     if (data.size() < sizeof(CapturedShaderHeader))
       return nullptr;
     CapturedShaderHeader h;
@@ -212,44 +281,51 @@ namespace dxvk {
     const uint32_t validStages = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT
       | VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT | VK_SHADER_STAGE_GEOMETRY_BIT
       | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT;
-    if (h.version != 1 || !h.stage || (h.stage & (h.stage - 1)) || !(h.stage & validStages)
+    if (h.version != 2 || !h.stage || (h.stage & (h.stage - 1)) || !(h.stage & validStages)
      || !h.keyType || (h.keyType & (h.keyType - 1)) || !(h.keyType & validStages)
      || h.slotCount > MaxNumResourceSlots || h.uniformSize > 1024 * 1024
-     || h.codeWords < 5 || h.codeWords > 2 * 1024 * 1024)
+     || h.codeWords < 5 || h.codeWords > 2 * 1024 * 1024
+     || h.codeCompressedWords < 1 || h.codeCompressedWords > h.codeWords * 2 + 64)
       return nullptr;
-    if (features != nullptr) {
+    if (device != nullptr) {
+      const auto& features = device->features();
       if ((h.stage == VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT
         || h.stage == VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT)
-       && !features->core.features.tessellationShader)
+       && !features.core.features.tessellationShader)
         return nullptr;
       if (h.stage == VK_SHADER_STAGE_GEOMETRY_BIT
-       && !features->core.features.geometryShader)
+       && !features.core.features.geometryShader)
         return nullptr;
       bool usesXfb = h.xfbStream >= 0;
       for (uint32_t i = 0; i < MaxNumXfbBuffers && !usesXfb; i++)
         usesXfb = h.xfbStrides[i] != 0;
-      if (usesXfb && !features->extTransformFeedback.transformFeedback)
+      if (usesXfb && !features.extTransformFeedback.transformFeedback)
         return nullptr;
     }
     size_t slotBytes = size_t(h.slotCount) * sizeof(DxvkResourceSlot);
-    size_t expected = sizeof(h) + slotBytes + h.uniformSize + size_t(h.codeWords) * 4;
+    size_t codeBytes = size_t(h.codeCompressedWords) * 4;
+    if (slotBytes > data.size() - sizeof(h) || h.uniformSize > data.size() - sizeof(h) - slotBytes)
+      return nullptr;
+    size_t expected = sizeof(h) + slotBytes + h.uniformSize + codeBytes;
     if (data.size() != expected)
       return nullptr;
     std::vector<DxvkResourceSlot> slots(h.slotCount);
     if (slotBytes)
       std::memcpy(slots.data(), data.data() + sizeof(h), slotBytes);
-    std::vector<uint32_t> words(h.codeWords);
-    std::memcpy(words.data(), data.data() + sizeof(h) + slotBytes + h.uniformSize, words.size() * 4);
+    std::vector<uint32_t> compressed(h.codeCompressedWords);
+    std::memcpy(compressed.data(), data.data() + sizeof(h) + slotBytes + h.uniformSize, codeBytes);
+    std::vector<uint32_t> words;
+    if (!SpirvCompressedBuffer::decompressChecked(compressed.data(), compressed.size(), h.codeWords, words))
+      return nullptr;
     if (words[0] != spv::MagicNumber)
       return nullptr;
     for (size_t i = 5; i < words.size();) {
       uint32_t count = words[i] >> spv::WordCountShift;
       if (!count || count > words.size() - i)
         return nullptr;
-      if (features != nullptr
-       && (words[i] & spv::OpCodeMask) == spv::OpCapability
+      if ((words[i] & spv::OpCodeMask) == spv::OpCapability
        && count == 2
-       && !psoCapabilitySupported(*features, words[i + 1]))
+       && !psoCapabilitySupported(device, h.stage, words[i + 1]))
         return nullptr;
       i += count;
     }

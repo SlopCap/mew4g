@@ -84,7 +84,8 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 #include "config.h"
 
 #ifdef MEW4G_HAS_EMBEDDED_PSO
-#include "embedded_pso.h"
+extern "C" const unsigned char mew4g_embedded_pso[];
+extern "C" const unsigned char mew4g_embedded_pso_end[];
 #endif
 #ifndef MEW4G_DISABLE_DXVK
 extern "C" void mew4g_dxvk_pso_configure(const void*, size_t, const char*);
@@ -470,7 +471,7 @@ int main(int argc, char** argv) {
     size_t pso_size = 0;
 #ifdef MEW4G_HAS_EMBEDDED_PSO
     pso_data = mew4g_embedded_pso;
-    pso_size = mew4g_embedded_pso_len;
+    pso_size = size_t(mew4g_embedded_pso_end - mew4g_embedded_pso);
 #endif
     char pso_capture_path[PATH_MAX] = {};
 #if MEW4G_DXVK_PSO_CAPTURE

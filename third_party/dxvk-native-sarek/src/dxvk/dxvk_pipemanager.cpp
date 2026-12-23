@@ -1,9 +1,12 @@
+#include <algorithm>
+#include <atomic>
 #include <string>
 #include <fstream>
 #include <unordered_set>
 #include <vector>
 #include <cstring>
 
+#include "../util/thread.h"
 #include "dxvk_asynccompiler.h"
 #include "dxvk_device.h"
 #include "dxvk_pipecompiler.h"
@@ -27,11 +30,14 @@ namespace dxvk {
 
   namespace {
     constexpr uint32_t PsoMagic = 0x34575350; // PSW4
-    constexpr uint32_t PsoVersion = 2;
+    constexpr uint32_t PsoVersion = 3;
     constexpr uint32_t PsoMaxRecord = 16 * 1024 * 1024;
 
+    // Capture-device capability needed to remap formats for another GPU.
+    constexpr uint32_t PsoCaptureD24S8 = 1u << 0;
+
     struct PsoHeader {
-      uint32_t magic, version, type, size;
+      uint32_t magic, version, type, size, flags;
       Sha1Digest revision;
       Sha1Digest checksum;
     };
@@ -50,21 +56,100 @@ namespace dxvk {
       std::memcpy(result.data(), hash.digest(), result.size());
       return result;
     }
-    void remapRenderPassFormatForDevice(const DxvkDevice* device, DxvkRenderPassFormat& fmt) {
-      if (!fmt.depth.format)
+    bool imageFormatSupported(const DxvkDevice* device, VkFormat format, VkFormatFeatureFlags required) {
+      VkFormatProperties props = device->adapter()->formatProperties(format);
+      return (props.linearTilingFeatures & required) == required
+          || (props.optimalTilingFeatures & required) == required;
+    }
+    bool depthAttachmentSupported(const DxvkDevice* device, VkFormat format) {
+      return imageFormatSupported(device, format,
+        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT);
+    }
+    // Mirrors the DXVK D3D9/DXGI check that decides whether D24S8 is used
+    // or replaced by D32S8/D32.
+    bool d24s8Supported(const DxvkDevice* device) {
+      return imageFormatSupported(device, VK_FORMAT_D24_UNORM_S8_UINT,
+        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
+      | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+    }
+    // Mirrors the D3D9/DXGI choice between A4R4G4B4 and B4G4R4A4.
+    bool a4r4g4b4Supported(const DxvkDevice* device) {
+      return device->features().ext4444Formats.formatA4R4G4B4
+          || imageFormatSupported(device, VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT,
+               VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+    }
+    uint32_t psoCaptureFlags(const DxvkDevice* device) {
+      return d24s8Supported(device) ? PsoCaptureD24S8 : 0u;
+    }
+    void remapColorFormatForDevice(const DxvkDevice* device, DxvkAttachmentFormat& att) {
+      if (att.format == VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT && !a4r4g4b4Supported(device))
+        att.format = VK_FORMAT_B4G4R4A4_UNORM_PACK16;
+      else if (att.format == VK_FORMAT_B4G4R4A4_UNORM_PACK16 && a4r4g4b4Supported(device))
+        att.format = VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT;
+    }
+    void addDepthFormat(std::vector<VkFormat>& list, VkFormat format) {
+      if (format == VK_FORMAT_UNDEFINED)
         return;
-      auto adapter = device->adapter();
-      auto supported = [&](VkFormat f) {
-        VkFormatProperties props = adapter->formatProperties(f);
-        return ((props.linearTilingFeatures | props.optimalTilingFeatures)
-                & VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT) != 0;
-      };
-      if (supported(fmt.depth.format))
-        return;
-      if (fmt.depth.format == VK_FORMAT_D24_UNORM_S8_UINT && supported(VK_FORMAT_D32_SFLOAT_S8_UINT))
-        fmt.depth.format = VK_FORMAT_D32_SFLOAT_S8_UINT;
-      else if (fmt.depth.format == VK_FORMAT_X8_D24_UNORM_PACK32 && supported(VK_FORMAT_D32_SFLOAT))
-        fmt.depth.format = VK_FORMAT_D32_SFLOAT;
+      if (std::find(list.begin(), list.end(), format) == list.end())
+        list.push_back(format);
+    }
+    // Returns all render-pass depth formats the game may request on this
+    // device for the D3D format that was captured. A capture made without
+    // D24S8 stores the fallback format, so the original D24S8 variant is
+    // added when this device can use it.
+    std::vector<VkFormat> warmDepthFormats(const DxvkDevice* device,
+        VkFormat captured, uint32_t captureFlags) {
+      std::vector<VkFormat> result;
+      if (captured == VK_FORMAT_UNDEFINED)
+        return { captured };
+      const bool d24s8 = d24s8Supported(device);
+      const bool d32s8 = depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT_S8_UINT);
+      const bool d32   = depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT);
+      switch (captured) {
+        case VK_FORMAT_D24_UNORM_S8_UINT:
+          if (d24s8) {
+            addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          } else {
+            if (d32s8) addDepthFormat(result, VK_FORMAT_D32_SFLOAT_S8_UINT);
+            if (d32)   addDepthFormat(result, VK_FORMAT_D32_SFLOAT);
+          }
+          break;
+        case VK_FORMAT_X8_D24_UNORM_PACK32:
+          if (depthAttachmentSupported(device, VK_FORMAT_X8_D24_UNORM_PACK32))
+            addDepthFormat(result, VK_FORMAT_X8_D24_UNORM_PACK32);
+          else if (d32)
+            addDepthFormat(result, VK_FORMAT_D32_SFLOAT);
+          break;
+        case VK_FORMAT_D32_SFLOAT_S8_UINT:
+          if (d32s8)
+            addDepthFormat(result, VK_FORMAT_D32_SFLOAT_S8_UINT);
+          if (!(captureFlags & PsoCaptureD24S8) && d24s8)
+            addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          break;
+        case VK_FORMAT_D32_SFLOAT:
+          if (d32)
+            addDepthFormat(result, VK_FORMAT_D32_SFLOAT);
+          if (!(captureFlags & PsoCaptureD24S8) && d24s8)
+            addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          break;
+        case VK_FORMAT_D16_UNORM_S8_UINT: {
+          bool d16s8 = imageFormatSupported(device, VK_FORMAT_D16_UNORM_S8_UINT,
+            VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
+          | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+          if (d16s8)
+            addDepthFormat(result, VK_FORMAT_D16_UNORM_S8_UINT);
+          else if (d24s8)
+            addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          else if (d32s8)
+            addDepthFormat(result, VK_FORMAT_D32_SFLOAT_S8_UINT);
+          break;
+        }
+        default:
+          break;
+      }
+      if (result.empty())
+        addDepthFormat(result, captured);
+      return result;
     }
     Sha1Digest digest(const std::string& data) {
       Sha1Hash hash = Sha1Hash::compute(data.data(), data.size());
@@ -83,8 +168,9 @@ namespace dxvk {
 
   class Mew4gPsoCapture {
   public:
-    explicit Mew4gPsoCapture(const DxvkDevice* /*device*/)
-    : m_revision(psoRevision()), m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
+    explicit Mew4gPsoCapture(const DxvkDevice* device)
+    : m_revision(psoRevision()), m_flags(psoCaptureFlags(device)),
+      m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
       if (!m_file)
         Logger::err(str::format("PSO capture: cannot open ", g_psoCapturePath));
     }
@@ -130,6 +216,7 @@ namespace dxvk {
       if (!m_file) return false;
       PsoHeader h = { };
       h.magic = PsoMagic; h.version = PsoVersion; h.type = type; h.size = uint32_t(size);
+      h.flags = m_flags;
       h.revision = m_revision;
       Sha1Hash hash = Sha1Hash::compute(data, size);
       std::memcpy(h.checksum.data(), hash.digest(), h.checksum.size());
@@ -141,6 +228,7 @@ namespace dxvk {
       return bool(m_file);
     }
     Sha1Digest m_revision;
+    uint32_t m_flags = 0;
     std::ofstream m_file;
     dxvk::mutex m_mutex;
     std::unordered_set<std::string> m_shaders;
@@ -241,51 +329,77 @@ namespace dxvk {
     }
     if (!g_psoData || !g_psoSize) return;
 
-    struct Record { uint32_t type; const unsigned char* data; size_t size; Sha1Digest hash; };
+    struct Record { uint32_t type, flags; const unsigned char* data; size_t size; Sha1Digest hash; };
     std::vector<Record> records;
     Sha1Digest current = psoRevision();
     size_t offset = 0, skipped = 0;
     while (offset < g_psoSize) {
       if (g_psoSize - offset < sizeof(PsoHeader)) {
-        Logger::warn("PSO warmup: truncated record header"); return;
+        Logger::warn("PSO warmup: truncated record header; ignoring the rest of the capture");
+        break;
       }
       PsoHeader h;
       std::memcpy(&h, g_psoData + offset, sizeof(h));
       offset += sizeof(h);
       if (h.magic != PsoMagic || h.version != PsoVersion || h.size > PsoMaxRecord
        || h.size > g_psoSize - offset) {
-        Logger::warn("PSO warmup: incompatible or truncated capture"); return;
+        Logger::warn("PSO warmup: incompatible or truncated record; ignoring the rest of the capture");
+        break;
       }
       Sha1Hash actual = Sha1Hash::compute(g_psoData + offset, h.size);
       if (std::memcmp(h.checksum.data(), actual.digest(), h.checksum.size())) {
-        Logger::warn("PSO warmup: corrupt capture record"); return;
+        Logger::warn("PSO warmup: corrupt capture record; ignoring the rest of the capture");
+        break;
       }
       if (h.revision == current)
-        records.push_back({ h.type, g_psoData + offset, h.size, h.checksum });
+        records.push_back({ h.type, h.flags, g_psoData + offset, h.size, h.checksum });
       else
         skipped++;
       offset += h.size;
     }
     if (records.empty()) {
-      Logger::warn("PSO warmup: no records match this DXVK build"); return;
+      Logger::warn("PSO warmup: no usable records in the capture"); return;
     }
-    const auto& features = m_device->features();
     std::unordered_map<std::string, Rc<DxvkShader>> shaders;
     for (const auto& record : records) {
       if (record.type != 1) continue;
-      std::string data(reinterpret_cast<const char*>(record.data), record.size);
-      Rc<DxvkShader> shader = DxvkShader::fromCaptureData(data, &features);
-      if (shader == nullptr) { skipped++; continue; }
-      auto inserted = shaders.emplace(digestKey(record.hash), shader);
-      if (inserted.second)
-        m_warmShaders.emplace(shader->getShaderKey(), shader);
+      try {
+        std::string data(reinterpret_cast<const char*>(record.data), record.size);
+        Rc<DxvkShader> shader = DxvkShader::fromCaptureData(data, m_device);
+        if (shader == nullptr) { skipped++; continue; }
+        auto inserted = shaders.emplace(digestKey(record.hash), shader);
+        if (inserted.second)
+          m_warmShaders.emplace(shader->getShaderKey(), shader);
+      } catch (const std::exception& e) {
+        Logger::warn(str::format("PSO warmup: shader skipped: ", e.what()));
+        skipped++;
+      }
     }
     auto findShader = [&](const Sha1Digest& id) -> Rc<DxvkShader> {
       auto it = shaders.find(digestKey(id));
       return it == shaders.end() ? nullptr : it->second;
     };
-    size_t compiled = 0;
-    for (const auto& record : records) {
+    size_t pipelineRecords = 0;
+    for (const auto& record : records)
+      if (record.type == 2 || record.type == 3) pipelineRecords++;
+    if (pipelineRecords == 0) {
+      Logger::info(str::format("PSO warmup: compiled 0 entries; skipped ", skipped));
+      return;
+    }
+    std::atomic<size_t> nextRecord { 0 };
+    std::atomic<size_t> compiled { 0 };
+    std::atomic<size_t> skippedCount { skipped };
+    std::unordered_set<std::string> usedShaders;
+    dxvk::mutex usedShadersMutex;
+    auto markShadersUsed = [&](const Sha1Digest* digests, size_t count) {
+      std::lock_guard<dxvk::mutex> lock(usedShadersMutex);
+      for (size_t i = 0; i < count; i++)
+        if (!nullDigest(digests[i]))
+          usedShaders.insert(digestKey(digests[i]));
+    };
+    auto compileRecord = [&](const Record& record) {
+      if (record.type == 1)
+        return;
       try {
         if (record.type == 2 && record.size == sizeof(PsoGraphics)) {
           PsoGraphics e;
@@ -293,35 +407,95 @@ namespace dxvk {
           DxvkGraphicsPipelineShaders s;
           s.vs = findShader(e.shaders[0]); s.tcs = findShader(e.shaders[1]);
           s.tes = findShader(e.shaders[2]); s.gs = findShader(e.shaders[3]); s.fs = findShader(e.shaders[4]);
-          remapRenderPassFormatForDevice(m_device, e.format);
           if (s.vs == nullptr || (!nullDigest(e.shaders[1]) && s.tcs == nullptr)
            || (!nullDigest(e.shaders[2]) && s.tes == nullptr)
            || (!nullDigest(e.shaders[3]) && s.gs == nullptr)
-           || (!nullDigest(e.shaders[4]) && s.fs == nullptr) || !s.validate()
-           || !m_passManager->validateRenderPassFormat(e.format)) { skipped++; continue; }
-          auto rp = m_passManager->getRenderPass(e.format);
-          if (createGraphicsPipeline(s)->compilePipeline(e.state, rp)) compiled++;
-          else skipped++;
+           || (!nullDigest(e.shaders[4]) && s.fs == nullptr) || !s.validate()) {
+            skippedCount++; return;
+          }
+          for (auto& color : e.format.color)
+            remapColorFormatForDevice(m_device, color);
+          auto depthFormats = warmDepthFormats(m_device, e.format.depth.format, record.flags);
+          bool compiledAny = false;
+          for (VkFormat depth : depthFormats) {
+            DxvkRenderPassFormat fmt = e.format;
+            fmt.depth.format = depth;
+            if (!m_passManager->validateRenderPassFormat(fmt)) {
+              skippedCount++; continue;
+            }
+            auto rp = m_passManager->getRenderPass(fmt);
+            if (createGraphicsPipeline(s)->compilePipeline(e.state, rp)) {
+              compiled++; compiledAny = true;
+            } else {
+              skippedCount++;
+            }
+          }
+          if (compiledAny)
+            markShadersUsed(e.shaders, 5);
         } else if (record.type == 3 && record.size == sizeof(PsoCompute)) {
           PsoCompute e;
           std::memcpy(&e, record.data, sizeof(e));
           DxvkComputePipelineShaders s;
           s.cs = findShader(e.shader);
-          if (s.cs == nullptr || s.cs->info().stage != VK_SHADER_STAGE_COMPUTE_BIT) { skipped++; continue; }
-          if (createComputePipeline(s)->compilePipeline(e.state)) compiled++;
-          else skipped++;
-        } else if (record.type != 1) {
-          skipped++;
+          if (s.cs == nullptr || s.cs->info().stage != VK_SHADER_STAGE_COMPUTE_BIT) {
+            skippedCount++; return;
+          }
+          if (createComputePipeline(s)->compilePipeline(e.state)) {
+            compiled++;
+            markShadersUsed(&e.shader, 1);
+          } else {
+            skippedCount++;
+          }
+        } else {
+          skippedCount++;
         }
       } catch (const DxvkError& e) {
         Logger::warn(str::format("PSO warmup: pipeline skipped: ", e.message()));
-        skipped++;
+        skippedCount++;
       } catch (const std::exception& e) {
         Logger::warn(str::format("PSO warmup: pipeline skipped: ", e.what()));
-        skipped++;
+        skippedCount++;
+      }
+    };
+    auto worker = [&]() {
+      for (;;) {
+        size_t index = nextRecord.fetch_add(1, std::memory_order_relaxed);
+        if (index >= records.size())
+          break;
+        compileRecord(records[index]);
+      }
+    };
+    uint32_t numThreads = std::max(1u, dxvk::thread::hardware_concurrency());
+    numThreads = std::min<uint32_t>(numThreads, 8u);
+    numThreads = std::min<uint32_t>(numThreads, uint32_t(pipelineRecords));
+    std::vector<dxvk::thread> threads;
+    for (uint32_t i = 1; i < numThreads; i++) {
+      try {
+        threads.emplace_back(worker);
+      } catch (const std::exception& e) {
+        Logger::warn(str::format("PSO warmup: using fewer compile threads: ", e.what()));
+        break;
       }
     }
-    Logger::info(str::format("PSO warmup: compiled ", compiled, " entries; skipped ", skipped));
+    worker();
+    for (auto& thread : threads)
+      thread.join();
+    // Shaders of warmed pipelines stay reachable from the pipeline objects.
+    // Drop shaders that no warmed pipeline uses so they do not stay in memory.
+    std::unordered_set<const DxvkShader*> usedPointers;
+    for (const auto& id : usedShaders) {
+      auto it = shaders.find(id);
+      if (it != shaders.end())
+        usedPointers.insert(it->second.ptr());
+    }
+    for (auto it = m_warmShaders.begin(); it != m_warmShaders.end();) {
+      if (usedPointers.count(it->second.ptr()))
+        ++it;
+      else
+        it = m_warmShaders.erase(it);
+    }
+    Logger::info(str::format("PSO warmup: compiled ", compiled.load(),
+      " entries; skipped ", skippedCount.load()));
   }
 
 

@@ -14,7 +14,7 @@ namespace dxvk {
   
   class DxvkShader;
   class DxvkShaderModule;
-  struct DxvkDeviceFeatures;
+  class DxvkDevice;
   
   /**
    * \brief Built-in specialization constants
@@ -153,8 +153,8 @@ namespace dxvk {
     // Versioned, pointer-free capture payload used by mew4g's PSO warmup.
     std::string captureData() const;
     static Rc<DxvkShader> fromCaptureData(
-      const std::string&        data,
-      const DxvkDeviceFeatures* features = nullptr);
+      const std::string&  data,
+      const DxvkDevice*   device = nullptr);
     
     /**
      * \brief Sets the shader key

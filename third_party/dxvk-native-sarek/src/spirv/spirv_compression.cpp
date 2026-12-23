@@ -120,4 +120,51 @@ namespace dxvk {
     return code;
   }
 
+
+  bool SpirvCompressedBuffer::decompressChecked(
+    const uint32_t*         data,
+          size_t            size,
+          size_t            numDwords,
+          std::vector<uint32_t>& result) {
+    if (!data || !size || !numDwords)
+      return false;
+
+    result.resize(numDwords);
+    uint32_t* out = result.data();
+
+    constexpr uint32_t shiftAmounts = 0x0c101420;
+
+    size_t src = 0;
+    size_t dst = 0;
+
+    while (dst < numDwords) {
+      if (src >= size)
+        return false;
+
+      uint32_t blockMask = data[src++];
+
+      for (uint32_t i = 0; i < 16 && dst < numDwords; i++) {
+        if (src >= size)
+          return false;
+
+        uint32_t schema = (blockMask >> (i << 1)) & 0x3;
+        uint32_t shift  = (shiftAmounts >> (schema << 3)) & 0xff;
+        uint64_t mask   = ~(~0ull << shift);
+        uint64_t encode = data[src++];
+
+        out[dst] = uint32_t(encode & mask);
+
+        if (schema) {
+          if (dst + 1 >= numDwords)
+            return false;
+          out[dst + 1] = uint32_t(encode >> shift);
+        }
+
+        dst += schema ? 2 : 1;
+      }
+    }
+
+    return src == size;
+  }
+
 }

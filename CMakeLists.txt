@@ -972,13 +972,16 @@ if(MEW4G_DXVK_PSO_FILE)
     if(NOT EXISTS "${_mew4g_pso_file}" OR IS_DIRECTORY "${_mew4g_pso_file}")
         message(FATAL_ERROR "PSO capture file not found: ${_mew4g_pso_file}")
     endif()
-    set(_mew4g_pso_header "${CMAKE_BINARY_DIR}/generated/embedded_pso.h")
-    add_custom_command(OUTPUT "${_mew4g_pso_header}"
+    # Embed with .incbin so the capture does not become a huge C initializer.
+    set(_mew4g_pso_asm "${CMAKE_BINARY_DIR}/generated/embedded_pso.S")
+    add_custom_command(OUTPUT "${_mew4g_pso_asm}"
         COMMAND "${MEW4G_PYTHON3}" "${CMAKE_SOURCE_DIR}/tools/embed_binary.py"
-            "${_mew4g_pso_file}" "${_mew4g_pso_header}" mew4g_embedded_pso
+            "${_mew4g_pso_file}" "${_mew4g_pso_asm}" mew4g_embedded_pso asm
         DEPENDS "${_mew4g_pso_file}" "${CMAKE_SOURCE_DIR}/tools/embed_binary.py"
         COMMENT "Embedding DXVK PSO capture")
-    add_custom_target(mew4g_embedded_pso DEPENDS "${_mew4g_pso_header}")
+    set_source_files_properties("${_mew4g_pso_asm}" PROPERTIES LANGUAGE ASM)
+    target_sources(mew4g PRIVATE "${_mew4g_pso_asm}")
+    add_custom_target(mew4g_embedded_pso DEPENDS "${_mew4g_pso_asm}")
     add_dependencies(mew4g mew4g_embedded_pso)
     target_compile_definitions(mew4g PRIVATE MEW4G_HAS_EMBEDDED_PSO)
 endif()
