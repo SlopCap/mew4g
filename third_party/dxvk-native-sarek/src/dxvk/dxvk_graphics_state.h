@@ -264,6 +264,10 @@ namespace dxvk {
       return VkSampleCountFlags(m_sampleCount);
     }
 
+    void setSampleCount(VkSampleCountFlags sampleCount) {
+      m_sampleCount = uint32_t(sampleCount);
+    }
+
     VkConservativeRasterizationModeEXT conservativeMode() const {
       return VkConservativeRasterizationModeEXT(m_conservativeMode);
     }

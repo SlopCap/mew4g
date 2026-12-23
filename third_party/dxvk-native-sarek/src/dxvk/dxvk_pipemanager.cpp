@@ -2,6 +2,7 @@
 #include <atomic>
 #include <string>
 #include <fstream>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 #include <cstring>
@@ -33,8 +34,9 @@ namespace dxvk {
     constexpr uint32_t PsoVersion = 3;
     constexpr uint32_t PsoMaxRecord = 16 * 1024 * 1024;
 
-    // Capture-device capability needed to remap formats for another GPU.
+    // Capture-device capabilities needed to remap formats for another GPU.
     constexpr uint32_t PsoCaptureD24S8 = 1u << 0;
+    constexpr uint32_t PsoCaptureD16S8 = 1u << 1;
 
     struct PsoHeader {
       uint32_t magic, version, type, size, flags;
@@ -72,6 +74,13 @@ namespace dxvk {
         VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
       | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
     }
+    // Mirrors the D3D9 check that decides whether D16S8 is used or
+    // replaced by D24S8/D32S8.
+    bool d16s8Supported(const DxvkDevice* device) {
+      return imageFormatSupported(device, VK_FORMAT_D16_UNORM_S8_UINT,
+        VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
+      | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
+    }
     // Mirrors the D3D9/DXGI choice between A4R4G4B4 and B4G4R4A4.
     bool a4r4g4b4Supported(const DxvkDevice* device) {
       return device->features().ext4444Formats.formatA4R4G4B4
@@ -79,13 +88,27 @@ namespace dxvk {
                VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
     }
     uint32_t psoCaptureFlags(const DxvkDevice* device) {
-      return d24s8Supported(device) ? PsoCaptureD24S8 : 0u;
+      uint32_t flags = 0u;
+      if (d24s8Supported(device)) flags |= PsoCaptureD24S8;
+      if (d16s8Supported(device)) flags |= PsoCaptureD16S8;
+      return flags;
     }
-    void remapColorFormatForDevice(const DxvkDevice* device, DxvkAttachmentFormat& att) {
-      if (att.format == VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT && !a4r4g4b4Supported(device))
+    void remapColorFormatForDevice(const DxvkDevice* device,
+        DxvkAttachmentFormat& att, DxvkOmAttachmentSwizzle& swizzle) {
+      if (att.format == VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT && !a4r4g4b4Supported(device)) {
         att.format = VK_FORMAT_B4G4R4A4_UNORM_PACK16;
-      else if (att.format == VK_FORMAT_B4G4R4A4_UNORM_PACK16 && a4r4g4b4Supported(device))
+        // Match the component swizzle D3D9 and DXGI use for this fallback.
+        VkComponentMapping mapping = {
+          VK_COMPONENT_SWIZZLE_G, VK_COMPONENT_SWIZZLE_R,
+          VK_COMPONENT_SWIZZLE_A, VK_COMPONENT_SWIZZLE_B };
+        swizzle = DxvkOmAttachmentSwizzle(mapping);
+      } else if (att.format == VK_FORMAT_B4G4R4A4_UNORM_PACK16 && a4r4g4b4Supported(device)) {
         att.format = VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT;
+        VkComponentMapping mapping = {
+          VK_COMPONENT_SWIZZLE_R, VK_COMPONENT_SWIZZLE_G,
+          VK_COMPONENT_SWIZZLE_B, VK_COMPONENT_SWIZZLE_A };
+        swizzle = DxvkOmAttachmentSwizzle(mapping);
+      }
     }
     void addDepthFormat(std::vector<VkFormat>& list, VkFormat format) {
       if (format == VK_FORMAT_UNDEFINED)
@@ -94,17 +117,20 @@ namespace dxvk {
         list.push_back(format);
     }
     // Returns all render-pass depth formats the game may request on this
-    // device for the D3D format that was captured. A capture made without
-    // D24S8 stores the fallback format, so the original D24S8 variant is
-    // added when this device can use it.
+    // device for the D3D format that was captured. The capture flags tell
+    // which fallbacks were available on the capture device, so the original
+    // format variants can be added again when this device supports them.
     std::vector<VkFormat> warmDepthFormats(const DxvkDevice* device,
         VkFormat captured, uint32_t captureFlags) {
       std::vector<VkFormat> result;
       if (captured == VK_FORMAT_UNDEFINED)
         return { captured };
       const bool d24s8 = d24s8Supported(device);
+      const bool d16s8 = d16s8Supported(device);
       const bool d32s8 = depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT_S8_UINT);
       const bool d32   = depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT);
+      const bool captureD24S8 = (captureFlags & PsoCaptureD24S8) != 0;
+      const bool captureD16S8 = (captureFlags & PsoCaptureD16S8) != 0;
       switch (captured) {
         case VK_FORMAT_D24_UNORM_S8_UINT:
           if (d24s8) {
@@ -113,6 +139,8 @@ namespace dxvk {
             if (d32s8) addDepthFormat(result, VK_FORMAT_D32_SFLOAT_S8_UINT);
             if (d32)   addDepthFormat(result, VK_FORMAT_D32_SFLOAT);
           }
+          if (!captureD16S8 && d16s8)
+            addDepthFormat(result, VK_FORMAT_D16_UNORM_S8_UINT);
           break;
         case VK_FORMAT_X8_D24_UNORM_PACK32:
           if (depthAttachmentSupported(device, VK_FORMAT_X8_D24_UNORM_PACK32))
@@ -123,19 +151,20 @@ namespace dxvk {
         case VK_FORMAT_D32_SFLOAT_S8_UINT:
           if (d32s8)
             addDepthFormat(result, VK_FORMAT_D32_SFLOAT_S8_UINT);
-          if (!(captureFlags & PsoCaptureD24S8) && d24s8)
+          if (!captureD24S8 && d24s8)
             addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          if (!captureD16S8 && !captureD24S8 && d16s8)
+            addDepthFormat(result, VK_FORMAT_D16_UNORM_S8_UINT);
           break;
         case VK_FORMAT_D32_SFLOAT:
           if (d32)
             addDepthFormat(result, VK_FORMAT_D32_SFLOAT);
-          if (!(captureFlags & PsoCaptureD24S8) && d24s8)
+          if (!captureD24S8 && d24s8)
             addDepthFormat(result, VK_FORMAT_D24_UNORM_S8_UINT);
+          if (!captureD16S8 && !captureD24S8 && d16s8)
+            addDepthFormat(result, VK_FORMAT_D16_UNORM_S8_UINT);
           break;
         case VK_FORMAT_D16_UNORM_S8_UINT: {
-          bool d16s8 = imageFormatSupported(device, VK_FORMAT_D16_UNORM_S8_UINT,
-            VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT
-          | VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT);
           if (d16s8)
             addDepthFormat(result, VK_FORMAT_D16_UNORM_S8_UINT);
           else if (d24s8)
@@ -151,6 +180,54 @@ namespace dxvk {
         addDepthFormat(result, captured);
       return result;
     }
+    VkSampleCountFlags formatSampleCounts(const DxvkDevice* device,
+        VkFormat format, VkImageUsageFlags usage) {
+      if (format == VK_FORMAT_UNDEFINED)
+        return 0;
+      VkImageFormatProperties props = { };
+      if (device->adapter()->imageFormatProperties(format, VK_IMAGE_TYPE_2D,
+          VK_IMAGE_TILING_OPTIMAL, usage, 0, props) != VK_SUCCESS)
+        return 0;
+      return props.sampleCounts;
+    }
+    // Returns the sample counts that can render this render pass on the
+    // device. When the captured count is supported it is kept. Otherwise
+    // use the lower supported counts, which the game may fall back to.
+    std::vector<VkSampleCountFlagBits> warmSampleCounts(const DxvkDevice* device,
+        const DxvkRenderPassFormat& format) {
+      if (format.sampleCount == VK_SAMPLE_COUNT_1_BIT)
+        return { VK_SAMPLE_COUNT_1_BIT };
+      VkSampleCountFlags supported = VK_SAMPLE_COUNT_1_BIT | VK_SAMPLE_COUNT_2_BIT
+        | VK_SAMPLE_COUNT_4_BIT | VK_SAMPLE_COUNT_8_BIT | VK_SAMPLE_COUNT_16_BIT;
+      bool hasAttachment = false;
+      for (const auto& color : format.color) {
+        if (color.format == VK_FORMAT_UNDEFINED)
+          continue;
+        hasAttachment = true;
+        supported &= formatSampleCounts(device, color.format,
+          VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT);
+      }
+      if (format.depth.format != VK_FORMAT_UNDEFINED) {
+        hasAttachment = true;
+        supported &= formatSampleCounts(device, format.depth.format,
+          VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT);
+      }
+      std::vector<VkSampleCountFlagBits> result;
+      if (!hasAttachment || !supported)
+        return result;
+      VkSampleCountFlagBits captured = format.sampleCount;
+      if (captured && !(uint32_t(captured) & (uint32_t(captured) - 1))
+       && (supported & captured)) {
+        result.push_back(captured);
+        return result;
+      }
+      for (VkSampleCountFlagBits count : { VK_SAMPLE_COUNT_1_BIT, VK_SAMPLE_COUNT_2_BIT,
+          VK_SAMPLE_COUNT_4_BIT, VK_SAMPLE_COUNT_8_BIT, VK_SAMPLE_COUNT_16_BIT }) {
+        if (uint32_t(count) < uint32_t(captured) && (supported & count))
+          result.push_back(count);
+      }
+      return result;
+    }
     Sha1Digest digest(const std::string& data) {
       Sha1Hash hash = Sha1Hash::compute(data.data(), data.size());
       Sha1Digest result;
@@ -159,6 +236,16 @@ namespace dxvk {
     }
     std::string digestKey(const Sha1Digest& d) {
       return std::string(reinterpret_cast<const char*>(d.data()), d.size());
+    }
+    std::string recordKey(uint32_t type, const Sha1Digest& checksum) {
+      std::string key(reinterpret_cast<const char*>(&type), sizeof(type));
+      key.append(reinterpret_cast<const char*>(checksum.data()), checksum.size());
+      return key;
+    }
+    std::string pipelineKey(uint32_t type, uint32_t flags, const Sha1Digest& checksum) {
+      std::string key = recordKey(type, checksum);
+      key.append(reinterpret_cast<const char*>(&flags), sizeof(flags));
+      return key;
     }
     bool nullDigest(const Sha1Digest& d) {
       for (auto c : d) if (c) return false;
@@ -173,6 +260,8 @@ namespace dxvk {
       m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
       if (!m_file)
         Logger::err(str::format("PSO capture: cannot open ", g_psoCapturePath));
+      else
+        loadExisting();
     }
 
     void graphics(const DxvkGraphicsPipelineShaders& shaders,
@@ -196,11 +285,36 @@ namespace dxvk {
     }
 
   private:
+    // Preload records from earlier runs so appended captures do not repeat
+    // shaders or pipelines that are already in the file.
+    void loadExisting() {
+      std::ifstream file(g_psoCapturePath, std::ios::binary);
+      if (!file)
+        return;
+      std::vector<unsigned char> payload;
+      PsoHeader h;
+      while (file.read(reinterpret_cast<char*>(&h), sizeof(h))) {
+        if (h.magic != PsoMagic || h.version != PsoVersion || !h.size || h.size > PsoMaxRecord)
+          break;
+        payload.resize(h.size);
+        if (!file.read(reinterpret_cast<char*>(payload.data()), h.size))
+          break;
+        Sha1Hash actual = Sha1Hash::compute(payload.data(), h.size);
+        if (std::memcmp(h.checksum.data(), actual.digest(), h.checksum.size()))
+          break;
+        if (h.revision != m_revision)
+          continue;
+        if (h.type == 1)
+          m_shaders.insert(digestKey(h.checksum));
+        else if (h.type == 2 || h.type == 3)
+          m_pipelines.insert(pipelineKey(h.type, h.flags, h.checksum));
+      }
+    }
     void writePipeline(uint32_t type, const void* data, size_t size) {
       Sha1Hash hash = Sha1Hash::compute(data, size);
-      std::string key(reinterpret_cast<const char*>(&type), sizeof(type));
-      key.append(reinterpret_cast<const char*>(hash.digest()), hash.digestLength());
-      if (m_pipelines.insert(key).second)
+      Sha1Digest id;
+      std::memcpy(id.data(), hash.digest(), id.size());
+      if (m_pipelines.insert(pipelineKey(type, m_flags, id)).second)
         write(type, data, size);
     }
     bool writeShader(const Rc<DxvkShader>& shader, Sha1Digest& id) {
@@ -360,6 +474,29 @@ namespace dxvk {
     if (records.empty()) {
       Logger::warn("PSO warmup: no usable records in the capture"); return;
     }
+    // Drop repeated records from appended captures. Capability flags are
+    // merged conservatively so fallback variants are still generated.
+    std::vector<Record> uniqueRecords;
+    uniqueRecords.reserve(records.size());
+    std::unordered_set<std::string> seenShaders;
+    std::unordered_map<std::string, size_t> seenPipelines;
+    for (const auto& record : records) {
+      if (record.type == 1) {
+        if (!seenShaders.insert(digestKey(record.hash)).second)
+          continue;
+        uniqueRecords.push_back(record);
+      } else if (record.type == 2 || record.type == 3) {
+        std::string key = recordKey(record.type, record.hash);
+        auto inserted = seenPipelines.emplace(std::move(key), uniqueRecords.size());
+        if (inserted.second)
+          uniqueRecords.push_back(record);
+        else
+          uniqueRecords[inserted.first->second].flags &= record.flags;
+      } else {
+        uniqueRecords.push_back(record);
+      }
+    }
+    records.swap(uniqueRecords);
     std::unordered_map<std::string, Rc<DxvkShader>> shaders;
     for (const auto& record : records) {
       if (record.type != 1) continue;
@@ -413,8 +550,8 @@ namespace dxvk {
            || (!nullDigest(e.shaders[4]) && s.fs == nullptr) || !s.validate()) {
             skippedCount++; return;
           }
-          for (auto& color : e.format.color)
-            remapColorFormatForDevice(m_device, color);
+          for (uint32_t i = 0; i < MaxNumRenderTargets; i++)
+            remapColorFormatForDevice(m_device, e.format.color[i], e.state.omSwizzle[i]);
           auto depthFormats = warmDepthFormats(m_device, e.format.depth.format, record.flags);
           bool compiledAny = false;
           for (VkFormat depth : depthFormats) {
@@ -423,11 +560,28 @@ namespace dxvk {
             if (!m_passManager->validateRenderPassFormat(fmt)) {
               skippedCount++; continue;
             }
-            auto rp = m_passManager->getRenderPass(fmt);
-            if (createGraphicsPipeline(s)->compilePipeline(e.state, rp)) {
-              compiled++; compiledAny = true;
-            } else {
-              skippedCount++;
+            auto sampleCounts = warmSampleCounts(m_device, fmt);
+            if (sampleCounts.empty()) {
+              skippedCount++; continue;
+            }
+            for (VkSampleCountFlagBits sampleCount : sampleCounts) {
+              fmt.sampleCount = sampleCount;
+              DxvkGraphicsPipelineStateInfo state = e.state;
+              if (sampleCount != e.format.sampleCount) {
+                if (state.ms.sampleCount() == e.format.sampleCount)
+                  state.ms.setSampleCount(sampleCount);
+                else if (state.rs.sampleCount() == e.format.sampleCount)
+                  state.rs.setSampleCount(sampleCount);
+                else {
+                  skippedCount++; continue;
+                }
+              }
+              auto rp = m_passManager->getRenderPass(fmt);
+              if (createGraphicsPipeline(s)->compilePipeline(state, rp)) {
+                compiled++; compiledAny = true;
+              } else {
+                skippedCount++;
+              }
             }
           }
           if (compiledAny)
