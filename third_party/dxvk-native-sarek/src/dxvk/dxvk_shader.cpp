@@ -296,7 +296,10 @@ namespace dxvk {
       if (h.stage == VK_SHADER_STAGE_GEOMETRY_BIT
        && !features.core.features.geometryShader)
         return nullptr;
-      bool usesXfb = h.xfbStream >= 0;
+      // xfbRasterizedStream is 0 for shaders without stream output, so it
+      // cannot show whether a shader needs transform feedback. Nonzero
+      // strides and the Xfb execution mode below can.
+      bool usesXfb = false;
       for (uint32_t i = 0; i < MaxNumXfbBuffers && !usesXfb; i++)
         usesXfb = h.xfbStrides[i] != 0;
       if (usesXfb && !features.extTransformFeedback.transformFeedback)
@@ -323,9 +326,13 @@ namespace dxvk {
       uint32_t count = words[i] >> spv::WordCountShift;
       if (!count || count > words.size() - i)
         return nullptr;
-      if ((words[i] & spv::OpCodeMask) == spv::OpCapability
-       && count == 2
+      uint32_t opcode = words[i] & spv::OpCodeMask;
+      if (opcode == spv::OpCapability && count == 2
        && !psoCapabilitySupported(device, h.stage, words[i + 1]))
+        return nullptr;
+      if (opcode == spv::OpExecutionMode && count == 3
+       && words[i + 2] == spv::ExecutionModeXfb && device != nullptr
+       && !device->features().extTransformFeedback.transformFeedback)
         return nullptr;
       i += count;
     }
