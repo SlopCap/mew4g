@@ -1,3 +1,4 @@
+mew4g-pso.bin
 build/
 build-*/
 # Meson/Ninja output of the vendored DXVK (and any other in-tree build dir).

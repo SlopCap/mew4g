@@ -1032,6 +1032,16 @@ namespace dxvk {
   }
 
 
+  std::string DxvkStateCache::warmMarkerPath() const {
+    std::string dir = getCacheDir();
+    if (dir.empty())
+      return std::string();
+    if (*dir.rbegin() != '/')
+      dir += '/';
+    return dir + env::getExeBaseName() + ".mew4g-warm";
+  }
+
+
   std::string DxvkStateCache::getCacheDir() const {
     std::string cachePath = env::getEnvVar("DXVK_STATE_CACHE_PATH");
 

@@ -160,6 +160,8 @@ namespace dxvk {
     void destroyPipeline(
             VkPipeline                    pipeline);
 
+  public:
+
     void writePipelineStateToCache(
       const DxvkComputePipelineStateInfo& state) const;
     

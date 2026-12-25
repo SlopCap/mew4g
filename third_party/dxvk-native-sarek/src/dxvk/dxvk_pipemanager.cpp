@@ -446,6 +446,38 @@ namespace dxvk {
     }
     if (!g_psoData || !g_psoSize) return;
 
+    // Warm-up writes every pipeline it compiles to the DXVK state cache and
+    // then leaves a marker naming the capture. When the marker matches this
+    // capture and the cache still holds at least the entries written then,
+    // the state cache already compiles these pipelines as the game creates
+    // its shaders, so recompiling the whole capture up front is redundant.
+    std::string warmMarker;
+    std::string warmId;
+    if (m_stateCache != nullptr) {
+      warmMarker = m_stateCache->warmMarkerPath();
+      Sha1Hash blobHash = Sha1Hash::compute(g_psoData, g_psoSize);
+      Sha1Digest rev = psoRevision();
+      static const char hex[] = "0123456789abcdef";
+      for (size_t i = 0; i < 20; i++) {
+        uint8_t b = blobHash.digest()[i];
+        warmId += hex[b >> 4]; warmId += hex[b & 15];
+      }
+      warmId += '-';
+      for (uint8_t b : rev) { warmId += hex[b >> 4]; warmId += hex[b & 15]; }
+      if (!warmMarker.empty()) {
+        std::ifstream in(warmMarker);
+        std::string id;
+        size_t warmedEntries = 0;
+        size_t cached = m_stateCache->entryCount();
+        if (in >> id >> warmedEntries && id == warmId
+         && cached > 0 && cached >= warmedEntries) {
+          Logger::info(str::format("PSO warmup: skipped, state cache already holds this capture (",
+            cached, " entries, ", warmedEntries, " from warm-up)"));
+          return;
+        }
+      }
+    }
+
     struct Record { uint32_t type, flags; const unsigned char* data; size_t size; Sha1Digest hash; };
     std::vector<Record> records;
     Sha1Digest current = psoRevision();
@@ -580,7 +612,9 @@ namespace dxvk {
                 }
               }
               auto rp = m_passManager->getRenderPass(fmt);
-              if (createGraphicsPipeline(s)->compilePipeline(state, rp)) {
+              DxvkGraphicsPipeline* pipeline = createGraphicsPipeline(s);
+              if (pipeline->compilePipeline(state, rp)) {
+                pipeline->writePipelineStateToCache(state, rp->format());
                 compiled++; compiledAny = true;
               } else {
                 skippedCount++;
@@ -597,7 +631,9 @@ namespace dxvk {
           if (s.cs == nullptr || s.cs->info().stage != VK_SHADER_STAGE_COMPUTE_BIT) {
             skippedCount++; return;
           }
-          if (createComputePipeline(s)->compilePipeline(e.state)) {
+          DxvkComputePipeline* pipeline = createComputePipeline(s);
+          if (pipeline->compilePipeline(e.state)) {
+            pipeline->writePipelineStateToCache(e.state);
             compiled++;
             markShadersUsed(&e.shader, 1);
           } else {
@@ -662,6 +698,11 @@ namespace dxvk {
       " entries; skipped ", skippedCount.load()));
     // Release warmup temporaries (decoded records, shader tables) and give
     // free heap pages back so gameplay allocations can reuse the space.
+    if (!warmMarker.empty() && !warmId.empty()) {
+      std::ofstream out(warmMarker, std::ios_base::trunc);
+      if (out)
+        out << warmId << ' ' << compiled.load() << '\n';
+    }
     shaders.clear();
     records.clear();
     records.shrink_to_fit();

@@ -80,6 +80,16 @@ namespace dxvk {
      * \brief Checks whether compiler threads are busy
      * \returns \c true if we're compiling shaders
      */
+    // Number of pipeline entries loaded from the on-disk cache. Only
+    // meaningful once the constructor has finished reading the file.
+    size_t entryCount() const {
+      return m_entries.size();
+    }
+
+    // Path of mew4g's PSO warm-up marker, stored next to the cache file.
+    // Empty when the cache location cannot be resolved.
+    std::string warmMarkerPath() const;
+
     bool isCompilingShaders() {
       return m_workerBusy.load() > 0;
     }
