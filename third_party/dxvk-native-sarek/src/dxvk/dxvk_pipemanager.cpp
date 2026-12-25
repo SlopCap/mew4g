@@ -6,6 +6,9 @@
 #include <unordered_set>
 #include <vector>
 #include <cstring>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 #include "../util/thread.h"
 #include "dxvk_asynccompiler.h"
@@ -620,7 +623,14 @@ namespace dxvk {
       }
     };
     uint32_t numThreads = std::max(1u, dxvk::thread::hardware_concurrency());
-    numThreads = std::min<uint32_t>(numThreads, 8u);
+    // This is a 32-bit process: every extra compile thread brings its own
+    // glibc malloc arena and driver allocations, which scatter across the
+    // limited address space and fragment it for the rest of the session.
+    // Few workers keep the warmup's footprint compact.
+    numThreads = std::min<uint32_t>(numThreads, 2u);
+#ifdef __GLIBC__
+    mallopt(M_ARENA_MAX, 2);
+#endif
     numThreads = std::min<uint32_t>(numThreads, uint32_t(pipelineRecords));
     std::vector<dxvk::thread> threads;
     for (uint32_t i = 1; i < numThreads; i++) {
@@ -650,6 +660,14 @@ namespace dxvk {
     }
     Logger::info(str::format("PSO warmup: compiled ", compiled.load(),
       " entries; skipped ", skippedCount.load()));
+    // Release warmup temporaries (decoded records, shader tables) and give
+    // free heap pages back so gameplay allocations can reuse the space.
+    shaders.clear();
+    records.clear();
+    records.shrink_to_fit();
+#ifdef __GLIBC__
+    malloc_trim(0);
+#endif
   }
 
 
