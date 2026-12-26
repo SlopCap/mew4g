@@ -29,6 +29,7 @@ option(MEW4G_ENABLE_DSOAL "Build dsoal's DirectSound implementation" ON)
 option(MEW4G_ENABLE_FAUDIO "Build FAudio's XAudio2/3DAudio/FX implementation" ON)
 option(MEW4G_ENABLE_XWMA "Enable FFmpeg-backed xWMA decoding" OFF)
 option(MEW4G_ENABLE_STEAM "Build the steam_api.dll bridge to libsteam_api.so" OFF)
+option(MEW4G_ENABLE_GALAXY "Build the galaxy.dll (GOG Galaxy SDK) implementation" ON)
 option(MEW4G_ENABLE_REDBOOK "Enable CD audio (redbook) playback through SDL3_mixer" OFF)
 option(MEW4G_ENABLE_WMV "Build the FFmpeg-backed wmvcore.dll movie player" OFF)
 option(MEW4G_ENABLE_AVIFILE "Build the FFmpeg-backed avifil32 AVI writer" OFF)
@@ -368,6 +369,8 @@ set(SOURCES
     src/win32/mf.cpp
     src/win32/vfw.cpp
     src/win32/wmvcore.cpp
+    src/win32/galaxy_api.cpp
+    src/win32/ghost_storage.cpp
     src/win32/setupapi.cpp
     src/win32/powrprof.cpp
     src/win32/sensapi.cpp
@@ -671,6 +674,9 @@ if(NOT MEW4G_ENABLE_FAUDIO)
 endif()
 if(NOT MEW4G_ENABLE_STEAM)
     list(APPEND MEW4G_CONFIG_DEFS MEW4G_NO_STEAM)
+endif()
+if(NOT MEW4G_ENABLE_GALAXY)
+    list(APPEND MEW4G_CONFIG_DEFS MEW4G_NO_GALAXY)
 endif()
 if(NOT MEW4G_ENABLE_REDBOOK)
     list(APPEND MEW4G_CONFIG_DEFS MEW4G_NO_REDBOOK)

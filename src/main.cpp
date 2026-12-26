@@ -59,6 +59,7 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 #include "win32/mf.h"
 #include "win32/vfw.h"
 #include "win32/wmvcore.h"
+#include "win32/galaxy_api.h"
 #include "win32/steam_bridge.h"
 #include "win32/setupapi.h"
 #include "win32/powrprof.h"
@@ -564,6 +565,7 @@ int main(int argc, char** argv) {
     rpcrt4_init();
     vfw_init();
     wmvcore_init();
+    galaxy_api_init();
     mf_init();
     setupapi_init();
     powrprof_init();

@@ -8,6 +8,7 @@
 #include "core/teb.h"
 #include "loader/asi_loader.h"
 #include "win32/ntdll_compat.h"
+#include "win32/ghost_storage.h"
 #include "vfs/vfs.h"
 #include "win32/kernel32.h"
 
@@ -236,6 +237,19 @@ static void* resolve_forwarder(const char* fwd, int depth, Module* importer) {
     return result;
 }
 
+// GOG Galaxy's GHOST_API.DLL goes inert without a running Galaxy client, so
+// GhostRemoteStorage cannot see or write the game's savegames. Bind our
+// VFS-backed implementation at import time when the Galaxy shim is enabled.
+static void* resolve_import(Module* dll, const char* dll_name, const char* name,
+                            u16 ordinal, Module* importer) {
+    if (name && dll_name && strcasecmp(dll_name, "ghost_api.dll") == 0 &&
+        strcasecmp(name, "GhostRemoteStorage") == 0) {
+        if (void* shim = ghost_remote_storage_fn())
+            return shim;
+    }
+    return resolve_export(dll, name, ordinal, 0, importer);
+}
+
 static bool resolve_imports(u8* image, const PeImage* pe, Module* self) {
     if (pe->opt->NumberOfRvaAndSizes <= kDirImport)
         return true;
@@ -293,7 +307,7 @@ static bool resolve_imports(u8* image, const PeImage* pe, Module* self) {
             void* fn;
             if (thunk & 0x80000000u) {
                 u16 ord = (u16)(thunk & 0xffff);
-                fn = resolve_export(dll, nullptr, ord, 0, self);
+                fn = resolve_import(dll, dll_name, nullptr, ord, self);
             } else {
                 u32 nrva = thunk & 0x7fffffffu;
                 if (nrva + 2 >= pe->image_size) {
@@ -301,7 +315,7 @@ static bool resolve_imports(u8* image, const PeImage* pe, Module* self) {
                     return false;
                 }
                 const char* name = (const char*)(image + nrva + 2);
-                fn = resolve_export(dll, name, 0, 0, self);
+                fn = resolve_import(dll, dll_name, name, 0, self);
             }
             if (!fn) {
                 LOG_ERROR("loader: required import from %s is missing", dll_name);
@@ -898,7 +912,16 @@ static Module* load_image(const char* path, u8* raw, usize raw_size, bool as_dll
             }
             if (!ok) {
                 if (strcasecmp(m->name, "fmodex.dll") == 0 ||
-                    strcasecmp(m->name, "fmod_event.dll") == 0) {
+                    strcasecmp(m->name, "fmod_event.dll") == 0
+#ifndef MEW4G_NO_GALAXY
+                    // The optional GOG Galaxy overlay/social SDK expects a full
+                    // Crypt32/HTTP stack and fails DllMain under mew4g; the game
+                    // itself is DRM-free and continues without Galaxy, so keep
+                    // the module mapped for ghost_api.dll and its importers.
+                    || strcasecmp(m->name, "galaxy.dll") == 0 ||
+                    strcasecmp(m->name, "ghost_api.dll") == 0
+#endif
+                    ) {
                     LOG_WARN("loader: ignoring %s DllMain failure (optional component)", m->name);
                 } else {
                     LOG_ERROR("loader: DllMain failed for %s", path);

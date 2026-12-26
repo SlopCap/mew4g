@@ -131,6 +131,7 @@ Other:
 | Option | Default | Description |
 | --- | --- | --- |
 | `MEW4G_ENABLE_STEAM` | `OFF` | Built-in `steam_api.dll` bridge to `libsteam_api.so` |
+| `MEW4G_ENABLE_GALAXY` | `ON` | `galaxy.dll` (GOG Galaxy SDK) and `ghost_api.dll` implementations |
 | `MEW4G_ENABLE_LTO` | `OFF` | Link-time optimization for the runtime and dependencies |
 
 `MEW4G_DISABLE_DXVK` only overrides the layer options for the configured
