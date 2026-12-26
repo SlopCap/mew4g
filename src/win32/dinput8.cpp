@@ -842,8 +842,11 @@ static const GUID& product_guid_for(u32 kind) {
                                  {0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
     static const GUID mouse = {0x6F1D2B61, 0xDA0E, 0x11CF,
                               {0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
-    static const GUID gamepad = {0x6F1D2B62, 0xDA0E, 0x11CF,
-                                {0xBF, 0xC7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00}};
+    // Standard DirectInput USB PIDVID GUID for Xbox 360 Controller (045E:028E).
+    // Matches DIPROP_VIDPID and WMI Win32_PNPEntity so MSDN IsXInputDevice()
+    // identifies the controller as XInput.
+    static const GUID gamepad = {0x028E045E, 0x0000, 0x0000,
+                                {0x00, 0x00, 0x50, 0x49, 0x44, 0x56, 0x49, 0x44}};
     return kind == 1 ? keyboard : kind == 2 ? mouse : gamepad;
 }
 
@@ -1254,11 +1257,12 @@ static i32 MEW4GAPI dev_GetProperty(void* self, const GUID* guid, void* data) {
     case 12: { // DIPROP_GUIDANDPATH (DIPROPGUIDANDPATH: header + GUID + WCHAR[MAX_PATH])
         if (h->dwSize < sizeof(DIPROPHEADER) + sizeof(GUID) + 2)
             return DIERR_INVALIDPARAM_;
-        char path_buf[64];
+        char path_buf[96];
         const char* path = dev->kind == 1 ? "\\\\?\\mew4g-keyboard"
                          : dev->kind == 2 ? "\\\\?\\mew4g-mouse"
                                           : (snprintf(path_buf, sizeof(path_buf),
-                                                      "\\\\?\\mew4g-gamepad-%u", dev->joy_slot),
+                                                      "\\\\?\\HID#VID_045E&PID_028E&IG_%02u#{4d1e55b2-f16f-11cf-88cb-001111000030}",
+                                                      dev->joy_slot),
                                              path_buf);
         GUID g = device_guid_for(dev->kind, dev->joy_slot);
         u8* dst = (u8*)data;

@@ -6,6 +6,7 @@
 #include "core/sync.h"
 #include "module/module.h"
 #include "pe/loader.h"
+#include "bridge/gamepad.h"
 #include "win32/dinput8.h"
 #include "win32/mmdevice.h"
 #include "win32/xact.h"
@@ -39,6 +40,7 @@ extern "C" i32 MEW4GAPI RegCloseKey(u32);
 extern "C" void MEW4GAPI CoUninitialize(void);
 extern "C" i32 MEW4GAPI VariantCopy(void* dst, const void* src);
 extern "C" i32 MEW4GAPI VariantClear(void* var);
+extern "C" u16* MEW4GAPI SysAllocString(const u16* src);
 extern "C" void MEW4GAPI GetSystemTimeAsFileTime(FILETIME* ft);
 extern "C" BOOL MEW4GAPI FileTimeToDosDateTime(const FILETIME* ft, u16* date, u16* time);
 
@@ -819,6 +821,382 @@ static const GameExplorerVtbl g_game_explorer_vtbl = {
 };
 static GameExplorerObj g_game_explorer = {&g_game_explorer_vtbl};
 
+// Minimal WMI (wbemcli) provider supporting Win32_PNPEntity enumeration.
+// Games using the DirectX SDK IsXInputDevice() pattern query Win32_PNPEntity
+// for DeviceIDs containing "IG_" and match their VID/PID against DirectInput's
+// guidProduct.Data1 so XInput controllers take the XInput path instead of
+// DirectInput.
+static const GUID CLSID_WbemLocator = {0x4590F811, 0x1D3A, 0x11D0,
+                                       {0x89, 0x1F, 0x00, 0xAA, 0x00, 0x4B, 0x2E, 0x24}};
+static const GUID IID_IWbemLocator = {0xDC12A687, 0x737F, 0x11CF,
+                                      {0x88, 0x4D, 0x00, 0xAA, 0x00, 0x4B, 0x2E, 0x24}};
+static const GUID IID_IWbemServices = {0x9556DC99, 0x828C, 0x11CF,
+                                       {0xA3, 0x7E, 0x00, 0xAA, 0x00, 0x32, 0x40, 0xC7}};
+static const GUID IID_IEnumWbemClassObject = {0x027947E1, 0xD731, 0x11CE,
+                                              {0xA3, 0x57, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01}};
+static const GUID IID_IWbemClassObject = {0xDC12A681, 0x737F, 0x11CF,
+                                          {0x88, 0x4D, 0x00, 0xAA, 0x00, 0x4B, 0x2E, 0x24}};
+
+constexpr i32 WBEM_E_NOT_FOUND_ = (i32)0x80041002u;
+
+static bool wmi_wstr_ieq_ascii(const u16* w, const char* ascii) {
+    if (!w || !ascii)
+        return false;
+    while (*w && *ascii) {
+        u16 c = *w++;
+        u8 a = (u8)*ascii++;
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        if (a >= 'A' && a <= 'Z') a += 'a' - 'A';
+        if (c != a)
+            return false;
+    }
+    return *w == 0 && *ascii == 0;
+}
+
+static bool wmi_wstr_icontains_ascii(const u16* w, const char* needle) {
+    if (!w || !needle || !*needle)
+        return false;
+    for (const u16* p = w; *p; ++p) {
+        const u16* a = p;
+        const char* b = needle;
+        while (*a && *b) {
+            u16 ca = *a;
+            u8 cb = (u8)*b;
+            if (ca >= 'A' && ca <= 'Z') ca += 'a' - 'A';
+            if (cb >= 'A' && cb <= 'Z') cb += 'a' - 'A';
+            if (ca != cb)
+                break;
+            ++a;
+            ++b;
+        }
+        if (!*b)
+            return true;
+    }
+    return false;
+}
+
+static i32 MEW4GAPI wbem_notimpl_0(void*) { return E_NOTIMPL_; }
+
+// --- IWbemClassObject ---
+struct WbemClassObj {
+    void** vtbl;
+    u32 refs;
+    u32 slot;
+};
+
+static u32 MEW4GAPI wbem_obj_AddRef(void* self) {
+    return __atomic_add_fetch(&((WbemClassObj*)self)->refs, 1, __ATOMIC_RELAXED);
+}
+
+static u32 MEW4GAPI wbem_obj_Release(void* self) {
+    WbemClassObj* o = (WbemClassObj*)self;
+    u32 r = __atomic_sub_fetch(&o->refs, 1, __ATOMIC_ACQ_REL);
+    if (r == 0)
+        free(o);
+    return r;
+}
+
+static i32 MEW4GAPI wbem_obj_QueryInterface(void* self, const GUID* iid, void** out) {
+    if (!out) return E_INVALIDARG_;
+    if (iid && (memcmp(iid, &IID_IUnknown_, sizeof(GUID)) == 0 ||
+                memcmp(iid, &IID_IWbemClassObject, sizeof(GUID)) == 0)) {
+        *out = self;
+        wbem_obj_AddRef(self);
+        return S_OK_;
+    }
+    *out = nullptr;
+    return E_NOINTERFACE_;
+}
+
+static i32 MEW4GAPI wbem_obj_Get(void* self, const u16* name, i32 flags,
+                                 void* val, i32* type, i32* flavor) {
+    (void)flags;
+    if (!name || !val)
+        return E_INVALIDARG_;
+    WbemClassObj* o = (WbemClassObj*)self;
+    if (wmi_wstr_ieq_ascii(name, "DeviceID") || wmi_wstr_ieq_ascii(name, "PNPDeviceID")) {
+        char ascii[64];
+        snprintf(ascii, sizeof(ascii), "USB\\VID_045E&PID_028E&IG_%02u\\00000001", o->slot);
+        u16 wide[64];
+        utf8_to_utf16(ascii, -1, wide, (i32)ARRAY_SIZE(wide));
+        u16* bstr = SysAllocString(wide);
+        if (!bstr)
+            return E_OUTOFMEMORY_;
+        memset(val, 0, 16);
+        *(u16*)val = 8; // VT_BSTR
+        *(u16**)((u8*)val + 8) = bstr;
+        if (type) *type = 8; // CIM_STRING
+        if (flavor) *flavor = 0;
+        return S_OK_;
+    }
+    return WBEM_E_NOT_FOUND_;
+}
+
+static void* g_wbem_obj_vtbl[26] = {
+    (void*)&wbem_obj_QueryInterface,
+    (void*)&wbem_obj_AddRef,
+    (void*)&wbem_obj_Release,
+    (void*)&wbem_notimpl_0, // GetQualifierSet
+    (void*)&wbem_obj_Get,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+    (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0, (void*)&wbem_notimpl_0,
+};
+
+// --- IEnumWbemClassObject ---
+struct WbemEnumObj {
+    void** vtbl;
+    u32 refs;
+    u32 count;
+    u32 pos;
+    u32 slots[kGamepadMaxSlots];
+};
+
+static u32 MEW4GAPI wbem_enum_AddRef(void* self) {
+    return __atomic_add_fetch(&((WbemEnumObj*)self)->refs, 1, __ATOMIC_RELAXED);
+}
+
+static u32 MEW4GAPI wbem_enum_Release(void* self) {
+    WbemEnumObj* e = (WbemEnumObj*)self;
+    u32 r = __atomic_sub_fetch(&e->refs, 1, __ATOMIC_ACQ_REL);
+    if (r == 0)
+        free(e);
+    return r;
+}
+
+static i32 MEW4GAPI wbem_enum_QueryInterface(void* self, const GUID* iid, void** out) {
+    if (!out) return E_INVALIDARG_;
+    if (iid && (memcmp(iid, &IID_IUnknown_, sizeof(GUID)) == 0 ||
+                memcmp(iid, &IID_IEnumWbemClassObject, sizeof(GUID)) == 0)) {
+        *out = self;
+        wbem_enum_AddRef(self);
+        return S_OK_;
+    }
+    *out = nullptr;
+    return E_NOINTERFACE_;
+}
+
+static i32 MEW4GAPI wbem_enum_Reset(void* self) {
+    ((WbemEnumObj*)self)->pos = 0;
+    return S_OK_;
+}
+
+static i32 MEW4GAPI wbem_enum_Next(void* self, i32 timeout, u32 req,
+                                   void** out, u32* returned) {
+    (void)timeout;
+    if (!returned || (req > 0 && !out))
+        return E_INVALIDARG_;
+    WbemEnumObj* e = (WbemEnumObj*)self;
+    u32 n = 0;
+    while (n < req && e->pos < e->count) {
+        WbemClassObj* obj = (WbemClassObj*)calloc(1, sizeof(WbemClassObj));
+        if (!obj) {
+            for (u32 i = 0; i < n; ++i)
+                wbem_obj_Release(out[i]);
+            *returned = 0;
+            return E_OUTOFMEMORY_;
+        }
+        obj->vtbl = g_wbem_obj_vtbl;
+        obj->refs = 1;
+        obj->slot = e->slots[e->pos++];
+        out[n++] = obj;
+    }
+    *returned = n;
+    return n == req ? S_OK_ : S_FALSE_;
+}
+
+static i32 MEW4GAPI wbem_enum_Skip(void* self, i32 timeout, u32 n) {
+    (void)timeout;
+    WbemEnumObj* e = (WbemEnumObj*)self;
+    u32 rem = e->pos < e->count ? e->count - e->pos : 0;
+    if (n <= rem) {
+        e->pos += n;
+        return S_OK_;
+    }
+    e->pos = e->count;
+    return S_FALSE_;
+}
+
+static void* g_wbem_enum_vtbl[8] = {
+    (void*)&wbem_enum_QueryInterface,
+    (void*)&wbem_enum_AddRef,
+    (void*)&wbem_enum_Release,
+    (void*)&wbem_enum_Reset,
+    (void*)&wbem_enum_Next,
+    (void*)&wbem_notimpl_0, // NextAsync
+    (void*)&wbem_notimpl_0, // Clone
+    (void*)&wbem_enum_Skip,
+};
+
+static i32 wbem_create_pnp_enum(bool include_gamepads, void** out_enum) {
+    if (!out_enum)
+        return E_INVALIDARG_;
+    *out_enum = nullptr;
+    WbemEnumObj* e = (WbemEnumObj*)calloc(1, sizeof(WbemEnumObj));
+    if (!e)
+        return E_OUTOFMEMORY_;
+    e->vtbl = g_wbem_enum_vtbl;
+    e->refs = 1;
+    if (include_gamepads) {
+        for (u32 slot = 0; slot < kGamepadMaxSlots; ++slot) {
+            GamepadSnapshot gp;
+            if (gamepad_get_snapshot(slot, &gp))
+                e->slots[e->count++] = slot;
+        }
+    }
+    *out_enum = e;
+    return S_OK_;
+}
+
+// --- IWbemServices ---
+struct WbemServicesObj {
+    void** vtbl;
+    u32 refs;
+};
+
+static u32 MEW4GAPI wbem_svc_AddRef(void* self) {
+    return __atomic_add_fetch(&((WbemServicesObj*)self)->refs, 1, __ATOMIC_RELAXED);
+}
+
+static u32 MEW4GAPI wbem_svc_Release(void* self) {
+    WbemServicesObj* s = (WbemServicesObj*)self;
+    u32 r = __atomic_sub_fetch(&s->refs, 1, __ATOMIC_ACQ_REL);
+    if (r == 0)
+        free(s);
+    return r;
+}
+
+static i32 MEW4GAPI wbem_svc_QueryInterface(void* self, const GUID* iid, void** out) {
+    if (!out) return E_INVALIDARG_;
+    if (iid && (memcmp(iid, &IID_IUnknown_, sizeof(GUID)) == 0 ||
+                memcmp(iid, &IID_IWbemServices, sizeof(GUID)) == 0)) {
+        *out = self;
+        wbem_svc_AddRef(self);
+        return S_OK_;
+    }
+    *out = nullptr;
+    return E_NOINTERFACE_;
+}
+
+static i32 MEW4GAPI wbem_svc_CreateInstanceEnum(void* self, const u16* filter, i32 flags,
+                                                void* ctx, void** out_enum) {
+    (void)self; (void)flags; (void)ctx;
+    bool pnp = wmi_wstr_ieq_ascii(filter, "Win32_PNPEntity");
+    return wbem_create_pnp_enum(pnp, out_enum);
+}
+
+static i32 MEW4GAPI wbem_svc_ExecQuery(void* self, const u16* lang, const u16* query,
+                                       i32 flags, void* ctx, void** out_enum) {
+    (void)self; (void)lang; (void)flags; (void)ctx;
+    bool pnp = wmi_wstr_icontains_ascii(query, "Win32_PNPEntity");
+    return wbem_create_pnp_enum(pnp, out_enum);
+}
+
+static void* g_wbem_svc_vtbl[26] = {
+    (void*)&wbem_svc_QueryInterface,
+    (void*)&wbem_svc_AddRef,
+    (void*)&wbem_svc_Release,
+    (void*)&wbem_notimpl_0, // OpenNamespace
+    (void*)&wbem_notimpl_0, // CancelAsyncCall
+    (void*)&wbem_notimpl_0, // QueryObjectSink
+    (void*)&wbem_notimpl_0, // GetObject
+    (void*)&wbem_notimpl_0, // GetObjectAsync
+    (void*)&wbem_notimpl_0, // PutClass
+    (void*)&wbem_notimpl_0, // PutClassAsync
+    (void*)&wbem_notimpl_0, // DeleteClass
+    (void*)&wbem_notimpl_0, // DeleteClassAsync
+    (void*)&wbem_notimpl_0, // CreateClassEnum
+    (void*)&wbem_notimpl_0, // CreateClassEnumAsync
+    (void*)&wbem_notimpl_0, // PutInstance
+    (void*)&wbem_notimpl_0, // PutInstanceAsync
+    (void*)&wbem_notimpl_0, // DeleteInstance
+    (void*)&wbem_notimpl_0, // DeleteInstanceAsync
+    (void*)&wbem_svc_CreateInstanceEnum,
+    (void*)&wbem_notimpl_0, // CreateInstanceEnumAsync
+    (void*)&wbem_svc_ExecQuery,
+    (void*)&wbem_notimpl_0, // ExecQueryAsync
+    (void*)&wbem_notimpl_0, // ExecNotificationQuery
+    (void*)&wbem_notimpl_0, // ExecNotificationQueryAsync
+    (void*)&wbem_notimpl_0, // ExecMethod
+    (void*)&wbem_notimpl_0, // ExecMethodAsync
+};
+
+// --- IWbemLocator ---
+struct WbemLocatorObj {
+    void** vtbl;
+    u32 refs;
+};
+
+static u32 MEW4GAPI wbem_loc_AddRef(void* self) {
+    return __atomic_add_fetch(&((WbemLocatorObj*)self)->refs, 1, __ATOMIC_RELAXED);
+}
+
+static u32 MEW4GAPI wbem_loc_Release(void* self) {
+    WbemLocatorObj* l = (WbemLocatorObj*)self;
+    u32 r = __atomic_sub_fetch(&l->refs, 1, __ATOMIC_ACQ_REL);
+    if (r == 0)
+        free(l);
+    return r;
+}
+
+static i32 MEW4GAPI wbem_loc_QueryInterface(void* self, const GUID* iid, void** out) {
+    if (!out) return E_INVALIDARG_;
+    if (iid && (memcmp(iid, &IID_IUnknown_, sizeof(GUID)) == 0 ||
+                memcmp(iid, &IID_IWbemLocator, sizeof(GUID)) == 0)) {
+        *out = self;
+        wbem_loc_AddRef(self);
+        return S_OK_;
+    }
+    *out = nullptr;
+    return E_NOINTERFACE_;
+}
+
+static i32 MEW4GAPI wbem_loc_ConnectServer(void* self, const u16* resource,
+                                           const u16* user, const u16* pass,
+                                           const u16* locale, i32 flags,
+                                           const u16* authority, void* ctx,
+                                           void** out_svc) {
+    (void)self; (void)resource; (void)user; (void)pass;
+    (void)locale; (void)flags; (void)authority; (void)ctx;
+    if (!out_svc)
+        return E_INVALIDARG_;
+    WbemServicesObj* svc = (WbemServicesObj*)calloc(1, sizeof(WbemServicesObj));
+    if (!svc) {
+        *out_svc = nullptr;
+        return E_OUTOFMEMORY_;
+    }
+    svc->vtbl = g_wbem_svc_vtbl;
+    svc->refs = 1;
+    *out_svc = svc;
+    return S_OK_;
+}
+
+static void* g_wbem_loc_vtbl[4] = {
+    (void*)&wbem_loc_QueryInterface,
+    (void*)&wbem_loc_AddRef,
+    (void*)&wbem_loc_Release,
+    (void*)&wbem_loc_ConnectServer,
+};
+
+static i32 wbem_create_locator(const GUID* iid, void** out) {
+    if (!out)
+        return E_INVALIDARG_;
+    if (iid && memcmp(iid, &IID_IWbemLocator, sizeof(GUID)) != 0 &&
+        memcmp(iid, &IID_IUnknown_, sizeof(GUID)) != 0)
+        return E_NOINTERFACE_;
+    WbemLocatorObj* loc = (WbemLocatorObj*)calloc(1, sizeof(WbemLocatorObj));
+    if (!loc)
+        return E_OUTOFMEMORY_;
+    loc->vtbl = g_wbem_loc_vtbl;
+    loc->refs = 1;
+    *out = loc;
+    return S_OK_;
+}
+
 // Registry-backed in-process class factories use the guest PE loader. Keep a
 // successful server loaded: callers own factory/object references and can keep
 // their vtables after this function returns.
@@ -946,6 +1324,11 @@ i32 MEW4GAPI CoCreateInstance(const GUID* clsid, void* outer, u32 clsctx, const 
         *out = &g_game_explorer;
         return S_OK_;
     }
+    if (memcmp(clsid, &CLSID_WbemLocator, sizeof(GUID)) == 0) {
+        if (outer)
+            return CLASS_E_NOAGGREGATION_;
+        return wbem_create_locator(iid, out);
+    }
     if (!iid) return E_INVALIDARG_;
     void* factory = nullptr;
     i32 hr = registered_class_object(clsid, clsctx, &IID_ClassFactory, &factory);
@@ -980,6 +1363,8 @@ static bool co_is_builtin_clsid(const GUID* clsid) {
         xaudio_is_clsid(clsid))
         return true;
     if (memcmp(clsid, &CLSID_GameExplorer, sizeof(GUID)) == 0)
+        return true;
+    if (memcmp(clsid, &CLSID_WbemLocator, sizeof(GUID)) == 0)
         return true;
     return false;
 }
