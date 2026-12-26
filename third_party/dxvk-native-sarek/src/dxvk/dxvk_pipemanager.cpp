@@ -96,6 +96,14 @@ namespace dxvk {
       if (d16s8Supported(device)) flags |= PsoCaptureD16S8;
       return flags;
     }
+    uint32_t psoDeviceCaps(const DxvkDevice* device) {
+      uint32_t caps = psoCaptureFlags(device);
+      if (a4r4g4b4Supported(device))                                         caps |= 1u << 2;
+      if (depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT_S8_UINT))    caps |= 1u << 3;
+      if (depthAttachmentSupported(device, VK_FORMAT_D32_SFLOAT))            caps |= 1u << 4;
+      if (depthAttachmentSupported(device, VK_FORMAT_X8_D24_UNORM_PACK32))   caps |= 1u << 5;
+      return caps;
+    }
     void remapColorFormatForDevice(const DxvkDevice* device,
         DxvkAttachmentFormat& att, DxvkOmAttachmentSwizzle& swizzle) {
       if (att.format == VK_FORMAT_A4R4G4B4_UNORM_PACK16_EXT && !a4r4g4b4Supported(device)) {
@@ -270,7 +278,8 @@ namespace dxvk {
     void graphics(const DxvkGraphicsPipelineShaders& shaders,
         const DxvkGraphicsPipelineStateInfo& state, const DxvkRenderPassFormat& format) {
       std::lock_guard<dxvk::mutex> lock(m_mutex);
-      PsoGraphics entry = { };
+      PsoGraphics entry;
+      std::memset(&entry, 0, sizeof(entry));
       entry.state = state;
       entry.format = format;
       const Rc<DxvkShader> list[] = { shaders.vs, shaders.tcs, shaders.tes, shaders.gs, shaders.fs };
@@ -281,7 +290,8 @@ namespace dxvk {
 
     void compute(const DxvkComputePipelineShaders& shaders, const DxvkComputePipelineStateInfo& state) {
       std::lock_guard<dxvk::mutex> lock(m_mutex);
-      PsoCompute entry = { };
+      PsoCompute entry;
+      std::memset(&entry, 0, sizeof(entry));
       entry.state = state;
       if (shaders.cs != nullptr && writeShader(shaders.cs, entry.shader))
         writePipeline(3, &entry, sizeof(entry));
@@ -423,8 +433,8 @@ namespace dxvk {
 
   Rc<DxvkShader> DxvkPipelineManager::resolveShader(const Rc<DxvkShader>& shader) const {
     if (shader == nullptr) return nullptr;
-    auto it = m_shaderAliases.find(shader.ptr());
-    return it == m_shaderAliases.end() ? shader : it->second.second;
+    const Rc<DxvkShader>& alias = shader->warmAlias();
+    return alias != nullptr ? alias : shader;
   }
 
   void DxvkPipelineManager::captureGraphics(const DxvkGraphicsPipelineShaders& shaders,
@@ -457,6 +467,20 @@ namespace dxvk {
       warmMarker = m_stateCache->warmMarkerPath();
       Sha1Hash blobHash = Sha1Hash::compute(g_psoData, g_psoSize);
       Sha1Digest rev = psoRevision();
+      const auto& props = m_device->adapter()->deviceProperties();
+      struct WarmDeviceId {
+        uint32_t caps;
+        uint32_t vendorId;
+        uint32_t deviceId;
+        uint32_t driverVersion;
+        uint8_t  pipelineCacheUUID[VK_UUID_SIZE];
+      } devId = { };
+      devId.caps = psoDeviceCaps(m_device);
+      devId.vendorId = props.vendorID;
+      devId.deviceId = props.deviceID;
+      devId.driverVersion = props.driverVersion;
+      std::memcpy(devId.pipelineCacheUUID, props.pipelineCacheUUID, VK_UUID_SIZE);
+      Sha1Hash devHash = Sha1Hash::compute(&devId, sizeof(devId));
       static const char hex[] = "0123456789abcdef";
       for (size_t i = 0; i < 20; i++) {
         uint8_t b = blobHash.digest()[i];
@@ -464,6 +488,11 @@ namespace dxvk {
       }
       warmId += '-';
       for (uint8_t b : rev) { warmId += hex[b >> 4]; warmId += hex[b & 15]; }
+      warmId += '-';
+      for (size_t i = 0; i < 20; i++) {
+        uint8_t b = devHash.digest()[i];
+        warmId += hex[b >> 4]; warmId += hex[b & 15];
+      }
       if (!warmMarker.empty()) {
         std::ifstream in(warmMarker);
         std::string id;
@@ -698,7 +727,9 @@ namespace dxvk {
       " entries; skipped ", skippedCount.load()));
     // Release warmup temporaries (decoded records, shader tables) and give
     // free heap pages back so gameplay allocations can reuse the space.
-    if (!warmMarker.empty() && !warmId.empty()) {
+    if (!warmMarker.empty() && !warmId.empty() && compiled.load() > 0) {
+      if (m_stateCache != nullptr)
+        m_stateCache->flushWriter();
       std::ofstream out(warmMarker, std::ios_base::trunc);
       if (out)
         out << warmId << ' ' << compiled.load() << '\n';
@@ -763,7 +794,7 @@ namespace dxvk {
         for (auto it = range.first; it != range.second; ++it) {
           if (data == it->second->captureData()) {
             canonical = it->second;
-            m_shaderAliases[shader.ptr()] = { shader, canonical };
+            shader->setWarmAlias(canonical);
             break;
           }
         }

@@ -155,6 +155,17 @@ namespace dxvk {
     static Rc<DxvkShader> fromCaptureData(
       const std::string&  data,
       const DxvkDevice*   device = nullptr);
+
+    // Canonical warmed shader that this runtime shader aliases, if any.
+    // Stored on the runtime shader so the alias lives only as long as the
+    // runtime shader itself.
+    void setWarmAlias(const Rc<DxvkShader>& alias) {
+      m_warmAlias = alias;
+    }
+
+    const Rc<DxvkShader>& warmAlias() const {
+      return m_warmAlias;
+    }
     
     /**
      * \brief Sets the shader key
@@ -220,6 +231,7 @@ namespace dxvk {
     std::vector<DxvkResourceSlot> m_slots;
     std::vector<char>             m_uniformData;
     std::vector<size_t>           m_idOffsets;
+    Rc<DxvkShader>                m_warmAlias;
 
     static void eliminateInput(SpirvCodeBuffer& code, uint32_t location);
 

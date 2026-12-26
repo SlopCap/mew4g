@@ -296,6 +296,7 @@ namespace dxvk {
 
       m_workerCond.notify_all();
       m_writerCond.notify_all();
+      m_writerDoneCond.notify_all();
     }
 
     for (auto& worker : m_workerThreads)
@@ -940,15 +941,43 @@ namespace dxvk {
   }
 
 
+  void DxvkStateCache::flushWriter() {
+    std::unique_lock<dxvk::mutex> lock(m_writerLock);
+
+    if (!m_writerThread.joinable())
+      return;
+
+    m_writerDoneCond.wait(lock, [this] () {
+      return (m_writerQueue.empty() && !m_writerBusy)
+          || m_stopThreads.load();
+    });
+  }
+
+
   void DxvkStateCache::writerFunc() {
     env::setThreadName("mew4g.d3d-writer");
 
     std::ofstream file;
+    bool dirty = false;
 
     while (!m_stopThreads.load()) {
       DxvkStateCacheEntry entry;
 
       { std::unique_lock<dxvk::mutex> lock(m_writerLock);
+
+        if (m_writerQueue.empty()) {
+          if (dirty && file.is_open()) {
+            lock.unlock();
+            file.flush();
+            dirty = false;
+            lock.lock();
+          }
+
+          if (m_writerQueue.empty()) {
+            m_writerBusy = false;
+            m_writerDoneCond.notify_all();
+          }
+        }
 
         m_writerCond.wait(lock, [this] () {
           return m_writerQueue.size()
@@ -958,6 +987,7 @@ namespace dxvk {
         if (m_writerQueue.size() == 0)
           break;
 
+        m_writerBusy = true;
         entry = m_writerQueue.front();
         m_writerQueue.pop();
       }
@@ -969,7 +999,15 @@ namespace dxvk {
       }
 
       writeCacheEntry(file, entry);
+      dirty = true;
     }
+
+    if (dirty && file.is_open())
+      file.flush();
+
+    std::lock_guard<dxvk::mutex> lock(m_writerLock);
+    m_writerBusy = false;
+    m_writerDoneCond.notify_all();
   }
 
 

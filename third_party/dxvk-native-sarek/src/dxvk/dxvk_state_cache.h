@@ -90,6 +90,10 @@ namespace dxvk {
     // Empty when the cache location cannot be resolved.
     std::string warmMarkerPath() const;
 
+    // Blocks until all queued state-cache entries have been written and
+    // flushed to disk.
+    void flushWriter();
+
     bool isCompilingShaders() {
       return m_workerBusy.load() > 0;
     }
@@ -132,7 +136,9 @@ namespace dxvk {
 
     dxvk::mutex                       m_writerLock;
     dxvk::condition_variable          m_writerCond;
+    dxvk::condition_variable          m_writerDoneCond;
     std::queue<WriterItem>            m_writerQueue;
+    bool                              m_writerBusy = false;
     dxvk::thread                      m_writerThread;
 
     DxvkShaderKey getShaderKey(

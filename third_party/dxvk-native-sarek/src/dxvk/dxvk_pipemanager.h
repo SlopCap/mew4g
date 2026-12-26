@@ -139,8 +139,6 @@ namespace dxvk {
     DxvkDevice*               m_device = nullptr;
     DxvkRenderPassPool*        m_passManager = nullptr;
     std::unordered_multimap<DxvkShaderKey, Rc<DxvkShader>, DxvkHash, DxvkEq> m_warmShaders;
-    // Retain both objects: pointer keys must not be reused after shader deletion.
-    std::unordered_map<const DxvkShader*, std::pair<Rc<DxvkShader>, Rc<DxvkShader>>> m_shaderAliases;
     Rc<DxvkPipelineCache>     m_cache;
     Rc<DxvkStateCache>        m_stateCache;
     std::unique_ptr<Mew4gPsoCapture> m_psoCapture;
