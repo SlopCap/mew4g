@@ -29,10 +29,12 @@
 void* ghost_remote_storage_fn(void) {
     return nullptr;
 }
+void ghost_api_register_builtin(void) {}
 
 #else // !MEW4G_NO_GALAXY
 
 #include "core/common.h"
+#include "module/module.h"
 #include "vfs/vfs.h"
 
 #include <errno.h>
@@ -177,6 +179,17 @@ extern "C" void* MEW4GCDECL mew4g_ghost_remote_storage(void) {
 
 void* ghost_remote_storage_fn(void) {
     return (void*)&mew4g_ghost_remote_storage;
+}
+
+static const ModuleExport g_ghost_api_exports[] = {
+    {"GhostRemoteStorage", 0, (void*)&mew4g_ghost_remote_storage, nullptr},
+};
+
+void ghost_api_register_builtin(void) {
+    if (module_find("ghost_api.dll"))
+        return;
+    module_register_builtin("ghost_api.dll", g_ghost_api_exports,
+                            (u32)ARRAY_SIZE(g_ghost_api_exports), 0, nullptr);
 }
 
 #endif // MEW4G_NO_GALAXY

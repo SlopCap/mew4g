@@ -413,12 +413,12 @@ static bool resolve_delay_imports(u8* image, const PeImage* pe, Module* self) {
                 break;
             void* fn = nullptr;
             if (thunk & 0x80000000u) {
-                fn = resolve_export(dll, nullptr, (u16)(thunk & 0xffff), 0, self);
+                fn = resolve_import(dll, dll_name, nullptr, (u16)(thunk & 0xffff), self);
             } else {
                 u32 nrva = rva ? (thunk & 0x7fffffffu) : to_rva(thunk);
                 if (nrva >= pe->image_size || pe->image_size - nrva <= 2)
                     break;
-                fn = resolve_export(dll, (const char*)(image + nrva + 2), 0, 0, self);
+                fn = resolve_import(dll, dll_name, (const char*)(image + nrva + 2), 0, self);
             }
             if (fn) {
                 iat[i] = (u32)(uptr)fn;
@@ -1066,6 +1066,20 @@ static Module* load_library_internal(const char* name, bool data_only, bool exac
             }
         }
     }
+#ifndef MEW4G_NO_GALAXY
+    // The GOG Galaxy shim also provides ghost_api.dll itself. Use it when
+    // the game's own GHOST_API.DLL is absent or failed to load.
+    if (strcasecmp(norm, "ghost_api.dll") == 0) {
+        ghost_api_register_builtin();
+        Module* fb = module_find(norm);
+        if (fb) {
+            if (add_ref)
+                module_addref(fb);
+            LOG_INFO("loader: using builtin ghost_api.dll shim");
+            return fb;
+        }
+    }
+#endif
     LOG_DEBUG("loader: library '%s' not found", name);
     return nullptr;
 }
