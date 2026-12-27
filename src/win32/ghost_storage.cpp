@@ -34,6 +34,7 @@ void ghost_api_register_builtin(void) {}
 #else // !MEW4G_NO_GALAXY
 
 #include "core/common.h"
+#include "core/log.h"
 #include "module/module.h"
 #include "vfs/vfs.h"
 
@@ -126,6 +127,14 @@ static i32 MEW4GTHIS ghost_exists(void*, const char* name) {
     return stat(host, &st) == 0 ? 1 : 0;
 }
 
+// Same signature as SteamAPI_WriteMiniDump: the game's crash handler passes the
+// exception code, an EXCEPTION_POINTERS pointer and the build id. mew4g has no
+// crash-dump writer, so record the event and return.
+static void MEW4GCDECL ghost_write_minidump(u32 code, void* info, u32 build) {
+    LOG_WARN("ghost_api: WriteMiniDump code=0x%08x info=%p build=%u (no dump written)",
+             code, info, build);
+}
+
 static i32 MEW4GTHIS ghost_get_space(void*, u32* free_bytes, u32* total_bytes) {
     if (free_bytes)
         *free_bytes = 0x3fffffffu;
@@ -183,6 +192,7 @@ void* ghost_remote_storage_fn(void) {
 
 static const ModuleExport g_ghost_api_exports[] = {
     {"GhostRemoteStorage", 0, (void*)&mew4g_ghost_remote_storage, nullptr},
+    {"GhostAPI_WriteMiniDump", 0, (void*)&ghost_write_minidump, nullptr},
 };
 
 void ghost_api_register_builtin(void) {
