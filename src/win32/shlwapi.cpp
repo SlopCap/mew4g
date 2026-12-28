@@ -127,6 +127,43 @@ void MEW4GAPI PathRemoveExtensionW(u16* path) {
         path[last_dot] = 0;
 }
 
+BOOL MEW4GAPI PathRenameExtensionA(char* path, const char* ext) {
+    if (!path || !ext)
+        return FALSE_;
+    char* slash = strrchr(path, '\\');
+    char* fwd = strrchr(path, '/');
+    if (fwd && (!slash || fwd > slash))
+        slash = fwd;
+    const char* name = slash ? slash + 1 : path;
+    char* dot = strrchr((char*)name, '.');
+    char* dst = dot ? dot : path + strlen(path);
+    usize base_len = (usize)(dst - path);
+    usize ext_len = strlen(ext);
+    if (base_len + ext_len >= 260)
+        return FALSE_;
+    memmove(dst, ext, ext_len + 1);
+    return TRUE_;
+}
+
+BOOL MEW4GAPI PathRenameExtensionW(u16* path, const u16* ext) {
+    if (!path || !ext)
+        return FALSE_;
+    i32 n = string_len_w(path);
+    i32 last_slash = -1, last_dot = -1;
+    for (i32 i = 0; i < n; i++) {
+        if (path[i] == '\\' || path[i] == '/')
+            last_slash = i;
+        if (path[i] == '.')
+            last_dot = i;
+    }
+    usize base_len = (last_dot > last_slash) ? (usize)last_dot : (usize)n;
+    usize ext_len = (usize)string_len_w(ext);
+    if (base_len + ext_len >= 260)
+        return FALSE_;
+    memmove(path + base_len, ext, (ext_len + 1) * sizeof(u16));
+    return TRUE_;
+}
+
 void MEW4GAPI PathStripPathA(char* path) {
     if (!path)
         return;
@@ -1367,6 +1404,8 @@ static const ModuleExport g_shlwapi_exports[] = {
     {"PathRemoveBackslashA", 0, (void*)(uptr)&PathRemoveBackslashA, nullptr},
     {"PathRemoveExtensionA", 0, (void*)(uptr)&PathRemoveExtensionA, nullptr},
     {"PathRemoveExtensionW", 0, (void*)(uptr)&PathRemoveExtensionW, nullptr},
+    {"PathRenameExtensionA", 0, (void*)(uptr)&PathRenameExtensionA, nullptr},
+    {"PathRenameExtensionW", 0, (void*)(uptr)&PathRenameExtensionW, nullptr},
     {"PathStripPathA", 0, (void*)(uptr)&PathStripPathA, nullptr},
     {"PathStripPathW", 0, (void*)(uptr)&PathStripPathW, nullptr},
     {"PathFileExistsA", 0, (void*)(uptr)&PathFileExistsA, nullptr},
