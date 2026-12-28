@@ -8,6 +8,7 @@
 #include "config.h"
 #include "win32/steam_bridge.h"
 #include "generated/steam_bridge_generated.h"
+#include "generated/steam_legacy_generated.h"
 #include "core/fp_state.h"
 #include "core/log.h"
 #include "core/symtab.h"
@@ -268,6 +269,8 @@ extern "C" unsigned long long steam_missing() {
 
 extern "C" void* steam_iface_get(u32 index);
 
+static void install_interface_hooks(void);
+
 static void try_load(const char* path) {
     if (g_host || !path || !*path)
         return;
@@ -408,6 +411,7 @@ static void load_host() {
         void* fn = sym(g_steam_method_syms[i].name);
         *g_steam_method_syms[i].slot = fn ? fn : (void*)&steam_missing;
     }
+    install_interface_hooks();
 
     for (u32 i = 0; i < g_steam_iface_count; i++) {
         const SteamIfaceDesc& iface = g_steam_ifaces[i];
@@ -471,6 +475,60 @@ static void* wrap_host_interface(u32 index, void* host_iface) {
     return g_iface_objects[index];
 }
 
+static u32 iface_by_name(const char* name);
+
+// Legacy interfaces: older Steamworks SDK versions expose different vtable
+// layouts than the latest flat header.  The host library creates an
+// exact-version implementation object when asked for e.g. "SteamUser019";
+// wrap it with the version-exact Windows vtable so guest thiscall dispatch
+// reaches the right host method.  One wrapper object is kept per descriptor.
+static void* g_legacy_iface_objects[256] = {};
+static void* wrap_legacy_desc(const SteamLegacyIfaceDesc* desc, void* host_iface) {
+    if (!desc || !host_iface)
+        return nullptr;
+    usize index = (usize)(desc - g_steam_legacy_ifaces);
+    if (index >= ARRAY_SIZE(g_legacy_iface_objects))
+        return nullptr;
+    if (!g_legacy_iface_objects[index]) {
+        void** obj = (void**)calloc(1, 8);
+        if (!obj)
+            return nullptr;
+        obj[0] = desc->vtable;
+        g_legacy_iface_objects[index] = obj;
+    }
+    ((void**)g_legacy_iface_objects[index])[1] = host_iface;
+    LOG_DEBUG("steam: legacy iface %s (%s) host=%p obj=%p vtbl=%p",
+              desc->name, desc->version, host_iface,
+              g_legacy_iface_objects[index], desc->vtable);
+    return g_legacy_iface_objects[index];
+}
+
+static void* wrap_legacy_client017(void* raw_host);
+
+static void* wrap_versioned_interface(const char* version, void* raw_host) {
+    if (!raw_host)
+        return nullptr;
+    if (version && strcasecmp(version, "SteamClient017") == 0)
+        return wrap_legacy_client017(raw_host);
+    const SteamLegacyIfaceDesc* legacy = steam_legacy_find(version);
+    if (legacy)
+        return wrap_legacy_desc(legacy, raw_host);
+    u32 index = iface_index_for_version(version);
+    if (index >= g_steam_iface_count)
+        return nullptr;
+    return wrap_host_interface(index, raw_host);
+}
+
+static void* wrap_versioned_or_family(const char* family, const char* version,
+                                      void* raw_host) {
+    if (!raw_host)
+        return nullptr;
+    void* wrapped = wrap_versioned_interface(version, raw_host);
+    if (wrapped)
+        return wrapped;
+    return wrap_host_interface(iface_by_name(family), raw_host);
+}
+
 extern "C" void* steam_iface_get(u32 index) {
     if (index >= g_steam_iface_count)
         return nullptr;
@@ -520,6 +578,160 @@ static u32 iface_by_name(const char* name) {
                                     name, &index))
         return (u32)-1;
     return index;
+}
+
+// ISteamClient methods that return another interface hand back a raw host
+// ISteam* pointer.  Generated thunks must wrap it in the guest-callable
+// wrapper object before returning it to Win32 code; otherwise the next virtual
+// call lands on a host vtable (or a null slot).  Hook those flat methods after
+// symbol resolution and wrap their results by interface index.
+using SteamGetIface4Fn = void* (*)(void*, int, int, const char*);
+using SteamGetIface3Fn = void* (*)(void*, int, const char*);
+using SteamGetIface2Fn = void* (*)(void*, int);
+
+static void* steam_call_iface4(void** orig, const char* iface, void* self,
+                               int user, int pipe, const char* version) {
+    SteamGuestCallbackGuard guest;
+    void* raw = nullptr;
+    if (*orig) {
+        SteamHostGuard host;
+        raw = ((SteamGetIface4Fn)*orig)(self, user, pipe, version);
+    }
+    return wrap_versioned_or_family(iface, version, raw);
+}
+
+static void* steam_call_iface3(void** orig, const char* iface, void* self,
+                               int pipe, const char* version) {
+    SteamGuestCallbackGuard guest;
+    void* raw = nullptr;
+    if (*orig) {
+        SteamHostGuard host;
+        raw = ((SteamGetIface3Fn)*orig)(self, pipe, version);
+    }
+    return wrap_versioned_or_family(iface, version, raw);
+}
+
+static void* steam_call_iface_generic(void** orig, void* self, int user,
+                                      int pipe, const char* version) {
+    SteamGuestCallbackGuard guest;
+    void* raw = nullptr;
+    if (*orig) {
+        SteamHostGuard host;
+        raw = ((SteamGetIface4Fn)*orig)(self, user, pipe, version);
+    }
+    return wrap_versioned_interface(version, raw);
+}
+
+static void* steam_call_iface2(void** orig, const char* iface, void* self,
+                               int arg) {
+    SteamGuestCallbackGuard guest;
+    void* raw = nullptr;
+    if (*orig) {
+        SteamHostGuard host;
+        raw = ((SteamGetIface2Fn)*orig)(self, arg);
+    }
+    return wrap_host_interface(iface_by_name(iface), raw);
+}
+
+#define STEAM_IFACE_HOOK4(name, iface)                                      \
+    static void* g_orig_##name = nullptr;                                   \
+    static void* __attribute__((force_align_arg_pointer))                   \
+    steam_hook_##name(void* self, int user, int pipe, const char* version) {\
+        return steam_call_iface4(&g_orig_##name, iface, self, user, pipe,   \
+                                 version);                                  \
+    }
+#define STEAM_IFACE_HOOK3(name, iface)                                      \
+    static void* g_orig_##name = nullptr;                                   \
+    static void* __attribute__((force_align_arg_pointer))                   \
+    steam_hook_##name(void* self, int pipe, const char* version) {          \
+        return steam_call_iface3(&g_orig_##name, iface, self, pipe,         \
+                                 version);                                  \
+    }
+
+STEAM_IFACE_HOOK4(get_user, "User")
+STEAM_IFACE_HOOK4(get_game_server, "GameServer")
+STEAM_IFACE_HOOK4(get_friends, "Friends")
+STEAM_IFACE_HOOK3(get_utils, "Utils")
+STEAM_IFACE_HOOK4(get_matchmaking, "Matchmaking")
+STEAM_IFACE_HOOK4(get_matchmaking_servers, "MatchmakingServers")
+STEAM_IFACE_HOOK4(get_user_stats, "UserStats")
+STEAM_IFACE_HOOK4(get_game_server_stats, "GameServerStats")
+STEAM_IFACE_HOOK4(get_apps, "Apps")
+STEAM_IFACE_HOOK4(get_networking, "Networking")
+STEAM_IFACE_HOOK4(get_remote_storage, "RemoteStorage")
+STEAM_IFACE_HOOK4(get_screenshots, "Screenshots")
+STEAM_IFACE_HOOK4(get_http, "HTTP")
+STEAM_IFACE_HOOK4(get_controller, "Controller")
+STEAM_IFACE_HOOK4(get_ugc, "UGC")
+STEAM_IFACE_HOOK4(get_music, "Music")
+STEAM_IFACE_HOOK4(get_html_surface, "HTMLSurface")
+STEAM_IFACE_HOOK4(get_inventory, "Inventory")
+STEAM_IFACE_HOOK4(get_video, "Video")
+STEAM_IFACE_HOOK4(get_parental_settings, "ParentalSettings")
+STEAM_IFACE_HOOK4(get_input, "Input")
+STEAM_IFACE_HOOK4(get_parties, "Parties")
+STEAM_IFACE_HOOK4(get_remote_play, "RemotePlay")
+
+static void* g_orig_get_generic = nullptr;
+static void* __attribute__((force_align_arg_pointer))
+steam_hook_get_generic(void* self, int user, int pipe, const char* version) {
+    return steam_call_iface_generic(&g_orig_get_generic, self, user, pipe,
+                                    version);
+}
+
+static void* g_orig_create_fake_udp_port = nullptr;
+static void* __attribute__((force_align_arg_pointer))
+steam_hook_create_fake_udp_port(void* self, int idx) {
+    return steam_call_iface2(&g_orig_create_fake_udp_port,
+                             "NetworkingFakeUDPPort", self, idx);
+}
+#undef STEAM_IFACE_HOOK4
+#undef STEAM_IFACE_HOOK3
+
+static void hook_steam_method(const char* method, void* wrapper, void** orig) {
+    for (u32 i = 0; i < g_steam_method_sym_count; i++) {
+        if (strcmp(g_steam_method_syms[i].name, method) != 0)
+            continue;
+        *orig = *g_steam_method_syms[i].slot;
+        *g_steam_method_syms[i].slot = wrapper;
+        return;
+    }
+    LOG_WARN("steam: method %s missing from bridge table", method);
+}
+
+static void install_interface_hooks(void) {
+#define HOOK(name, method)                                                   \
+    hook_steam_method("SteamAPI_ISteamClient_" method,                       \
+                      (void*)&steam_hook_##name, &g_orig_##name)
+    HOOK(get_user, "GetISteamUser");
+    HOOK(get_game_server, "GetISteamGameServer");
+    HOOK(get_friends, "GetISteamFriends");
+    HOOK(get_utils, "GetISteamUtils");
+    HOOK(get_matchmaking, "GetISteamMatchmaking");
+    HOOK(get_matchmaking_servers, "GetISteamMatchmakingServers");
+    hook_steam_method("SteamAPI_ISteamClient_GetISteamGenericInterface",
+                      (void*)&steam_hook_get_generic, &g_orig_get_generic);
+    HOOK(get_user_stats, "GetISteamUserStats");
+    HOOK(get_game_server_stats, "GetISteamGameServerStats");
+    HOOK(get_apps, "GetISteamApps");
+    HOOK(get_networking, "GetISteamNetworking");
+    HOOK(get_remote_storage, "GetISteamRemoteStorage");
+    HOOK(get_screenshots, "GetISteamScreenshots");
+    HOOK(get_http, "GetISteamHTTP");
+    HOOK(get_controller, "GetISteamController");
+    HOOK(get_ugc, "GetISteamUGC");
+    HOOK(get_music, "GetISteamMusic");
+    HOOK(get_html_surface, "GetISteamHTMLSurface");
+    HOOK(get_inventory, "GetISteamInventory");
+    HOOK(get_video, "GetISteamVideo");
+    HOOK(get_parental_settings, "GetISteamParentalSettings");
+    HOOK(get_input, "GetISteamInput");
+    HOOK(get_parties, "GetISteamParties");
+    HOOK(get_remote_play, "GetISteamRemotePlay");
+    hook_steam_method("SteamAPI_ISteamNetworkingSockets_CreateFakeUDPPort",
+                      (void*)&steam_hook_create_fake_udp_port,
+                      &g_orig_create_fake_udp_port);
+#undef HOOK
 }
 
 // Version-exact ISteamRemoteStorage012 (pre-v013) thiscall -> SysV wrapper.
@@ -645,38 +857,77 @@ client_set_warning_hook_noop(void* self, void* fn) {
     (void)fn;
 }
 
-static void* g_client015_vtbl[] = {
+template <int Slot>
+static void* __attribute__((thiscall, force_align_arg_pointer))
+client_get_iface4(void* self, i32 user, i32 pipe, const char* version) {
+    void* host = ((void**)self)[1];
+    using Fn = void* (*)(void*, i32, i32, const char*);
+    Fn fn = (*(Fn**)host)[Slot];
+    void* raw = nullptr;
+    {
+        SteamHostGuard guard;
+        raw = fn(host, user, pipe, version);
+    }
+    return wrap_versioned_interface(version, raw);
+}
+
+template <int Slot>
+static void* __attribute__((thiscall, force_align_arg_pointer))
+client_get_iface3(void* self, i32 pipe, const char* version) {
+    void* host = ((void**)self)[1];
+    using Fn = void* (*)(void*, i32, const char*);
+    Fn fn = (*(Fn**)host)[Slot];
+    void* raw = nullptr;
+    {
+        SteamHostGuard guard;
+        raw = fn(host, pipe, version);
+    }
+    return wrap_versioned_interface(version, raw);
+}
+
+static void __attribute__((thiscall, force_align_arg_pointer))
+client_noop0(void* self) {
+    (void)self;
+}
+
+static void* g_client017_vtbl[] = {
     (void*)&call_slot<i32, 0>,                                              // CreateSteamPipe
     (void*)&call_slot<bool, 1, i32>,                                        // BReleaseSteamPipe
     (void*)&call_slot<i32, 2, i32>,                                         // ConnectToGlobalUser
     (void*)&call_slot<i32, 3, i32*, u32>,                                   // CreateLocalUser
     (void*)&call_slot<void, 4, i32, i32>,                                   // ReleaseUser
-    (void*)&call_slot<void*, 5, i32, i32, const char*>,                     // GetISteamUser
-    (void*)&call_slot<void*, 6, i32, i32, const char*>,                     // GetISteamGameServer
+    (void*)&client_get_iface4<5>,                                           // GetISteamUser
+    (void*)&client_get_iface4<6>,                                           // GetISteamGameServer
     (void*)&call_slot<void, 7, u32, u16>,                                   // SetLocalIPBinding
-    (void*)&call_slot<void*, 8, i32, i32, const char*>,                     // GetISteamFriends
-    (void*)&call_slot<void*, 9, i32, const char*>,                          // GetISteamUtils
-    (void*)&call_slot<void*, 10, i32, i32, const char*>,                    // GetISteamMatchmaking
-    (void*)&call_slot<void*, 11, i32, i32, const char*>,                    // GetISteamMatchmakingServers
-    (void*)&call_slot<void*, 12, i32, i32, const char*>,                    // GetISteamGenericInterface
-    (void*)&call_slot<void*, 13, i32, i32, const char*>,                    // GetISteamUserStats
-    (void*)&call_slot<void*, 14, i32, i32, const char*>,                    // GetISteamGameServerStats
-    (void*)&call_slot<void*, 15, i32, i32, const char*>,                    // GetISteamApps
-    (void*)&call_slot<void*, 16, i32, i32, const char*>,                    // GetISteamNetworking
-    (void*)&call_slot<void*, 17, i32, i32, const char*>,                    // GetISteamRemoteStorage
-    (void*)&call_slot<void*, 18, i32, i32, const char*>,                    // GetISteamScreenshots
-    (void*)&call_slot<void, 19>,                                            // RunFrame
+    (void*)&client_get_iface4<8>,                                           // GetISteamFriends
+    (void*)&client_get_iface3<9>,                                           // GetISteamUtils
+    (void*)&client_get_iface4<10>,                                          // GetISteamMatchmaking
+    (void*)&client_get_iface4<11>,                                          // GetISteamMatchmakingServers
+    (void*)&client_get_iface4<12>,                                          // GetISteamGenericInterface
+    (void*)&client_get_iface4<13>,                                          // GetISteamUserStats
+    (void*)&client_get_iface4<14>,                                          // GetISteamGameServerStats
+    (void*)&client_get_iface4<15>,                                          // GetISteamApps
+    (void*)&client_get_iface4<16>,                                          // GetISteamNetworking
+    (void*)&client_get_iface4<17>,                                          // GetISteamRemoteStorage
+    (void*)&client_get_iface4<18>,                                          // GetISteamScreenshots
+    (void*)&client_noop0,                                                   // RunFrame
     (void*)&call_slot<u32, 20>,                                             // GetIPCCallCount
     (void*)&client_set_warning_hook_noop,                                   // SetWarningMessageHook
     (void*)&call_slot<bool, 22>,                                            // BShutdownIfAllPipesClosed
-    (void*)&call_slot<void*, 23, i32, i32, const char*>,                    // GetISteamHTTP
-    (void*)&call_slot<void*, 24, i32, i32, const char*>,                    // GetISteamUnifiedMessages
-    (void*)&call_slot<void*, 25, i32, i32, const char*>,                    // GetISteamController
-    (void*)&call_slot<void*, 26, i32, i32, const char*>,                    // GetISteamUGC
-    (void*)&call_slot<void*, 27, i32, i32, const char*>,                    // GetISteamAppList
-    (void*)&call_slot<void*, 28, i32, i32, const char*>,                    // GetISteamMusic
-    (void*)&call_slot<void*, 29, i32, i32, const char*>,                    // GetISteamMusicRemote
-    (void*)&call_slot<void*, 30, i32, i32, const char*>,                    // GetISteamHTMLSurface
+    (void*)&client_get_iface4<23>,                                          // GetISteamHTTP
+    (void*)&client_get_iface4<24>,                                          // GetISteamUnifiedMessages
+    (void*)&client_get_iface4<25>,                                          // GetISteamController
+    (void*)&client_get_iface4<26>,                                          // GetISteamUGC
+    (void*)&client_get_iface4<27>,                                          // GetISteamAppList
+    (void*)&client_get_iface4<28>,                                          // GetISteamMusic
+    (void*)&client_get_iface4<29>,                                          // GetISteamMusicRemote
+    (void*)&client_get_iface4<30>,                                          // GetISteamHTMLSurface
+    (void*)&client_set_warning_hook_noop,                                   // deprecated callback hook
+    (void*)&client_set_warning_hook_noop,                                   // deprecated callback hook
+    (void*)&client_set_warning_hook_noop,                                   // deprecated callback hook
+    (void*)&client_get_iface4<34>,                                          // GetISteamInventory
+    (void*)&client_get_iface4<35>,                                          // GetISteamVideo
+    (void*)&client_get_iface4<36>,                                          // GetISteamParentalSettings
 };
 
 static void* g_user015_vtbl[] = {
@@ -976,6 +1227,16 @@ static void* g_matchmaking008_vtbl[] = {
 
 } // namespace legacy_steam
 
+static void* wrap_legacy_client017(void* raw_host) {
+    if (!raw_host)
+        return nullptr;
+    g_client015_obj[0] = legacy_steam::g_client017_vtbl;
+    g_client015_obj[1] = raw_host;
+    LOG_DEBUG("steam: legacy Client SteamClient017 host=%p obj=%p",
+              raw_host, g_client015_obj);
+    return g_client015_obj;
+}
+
 #define IFACE(name) steam_iface_get(iface_by_name(name))
 
 extern "C" {
@@ -1108,7 +1369,7 @@ STEAM_CALL void* SteamInternal_CreateInterface(const char* version) {
         SteamHostGuard guard;
         raw = p_CreateInterface(version);
     }
-    return wrap_host_interface(iface_index_for_version(version), raw);
+    return wrap_versioned_interface(version, raw);
 }
 STEAM_CALL void* SteamInternal_FindOrCreateUserInterface(int user, const char* version) {
     load_host();
@@ -1119,7 +1380,7 @@ STEAM_CALL void* SteamInternal_FindOrCreateUserInterface(int user, const char* v
         SteamHostGuard guard;
         raw = p_FindUserInterface(user, version);
     }
-    return wrap_host_interface(iface_index_for_version(version), raw);
+    return wrap_versioned_interface(version, raw);
 }
 STEAM_CALL void* SteamInternal_FindOrCreateGameServerInterface(int user, const char* version) {
     load_host();
@@ -1130,7 +1391,7 @@ STEAM_CALL void* SteamInternal_FindOrCreateGameServerInterface(int user, const c
         SteamHostGuard guard;
         raw = p_FindGameServerInterface(user, version);
     }
-    return wrap_host_interface(iface_index_for_version(version), raw);
+    return wrap_versioned_interface(version, raw);
 }
 STEAM_CALL bool SteamInternal_GameServer_Init(u32 ip, u16 steam_port, u16 game_port,
                                    u16 query_port, u32 mode, const char* version) {
@@ -1289,17 +1550,15 @@ STEAM_CALL void* SteamUserStats() {
 }
 STEAM_CALL void* SteamClient() {
     load_host();
-    if (g_host && g_client_iface_version > 0 && g_client_iface_version <= 17) {
+    if (g_host && (g_client_iface_version <= 0 || g_client_iface_version <= 17) &&
+        p_CreateInterface) {
         void* host_iface = nullptr;
-        if (p_HostSteamClient) {
+        {
             SteamHostGuard guard;
-            host_iface = p_HostSteamClient();
+            host_iface = p_CreateInterface("SteamClient017");
         }
-        if (host_iface) {
-            g_client015_obj[0] = legacy_steam::g_client015_vtbl;
-            g_client015_obj[1] = host_iface;
-            return g_client015_obj;
-        }
+        if (host_iface)
+            return wrap_legacy_client017(host_iface);
     }
     return IFACE("Client");
 }

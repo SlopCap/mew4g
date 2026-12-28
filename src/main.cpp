@@ -47,6 +47,8 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 #include "win32/netapi32.h"
 #include "win32/wininet.h"
 #include "win32/winhttp.h"
+#include "win32/wldap32.h"
+#include "win32/normaliz.h"
 #include "win32/iphlpapi.h"
 #include "win32/bcrypt.h"
 #include "win32/mswsock.h"
@@ -553,6 +555,8 @@ int main(int argc, char** argv) {
     netapi32_init();
     wininet_init();
     winhttp_init();
+    wldap32_init();
+    normaliz_init();
     iphlpapi_init();
     bcrypt_init();
     mswsock_init();

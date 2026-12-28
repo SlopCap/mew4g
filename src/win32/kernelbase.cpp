@@ -1,4 +1,5 @@
 #include "win32/kernelbase.h"
+#include "win32/idn.h"
 #include "win32/win32.h"
 #include "core/log.h"
 #include "core/strings.h"
@@ -477,78 +478,81 @@ i32 MEW4GAPI GetLocaleInfoW(u32 locale, u32 type, u16* data, i32 cap) {
     return wneed;
 }
 
-// Only ASCII labels are supported; never return unconverted internationalized
-// input as a successful IDN conversion.
-static i32 idn_ascii(u32 flags, const u16* input, i32 input_len, u16* output,
-                     i32 output_cap, bool decode) {
-    if (!input || input_len == 0 || input_len < -1 || output_cap < 0 ||
-        (output_cap && !output) || (flags & ~3u)) {
+enum class IdnMode : u32 { Ascii, Unicode, Nameprep };
+
+static i32 idn_convert(u32 flags, const u16* input, i32 input_len, u16* output,
+                       i32 output_cap, IdnMode mode) {
+    if (!input || input_len == 0 || input_len < -1 || output_cap < 0) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
-    if (input_len == -1)
-        input_len = string_len_w(input) + 1;
-    i32 label_start = 0;
-    for (i32 i = 0; i < input_len; ++i) {
-        u16 c = input[i];
-        if (c > 0x7e) {
-            teb_set_last_error(50); // ERROR_NOT_SUPPORTED
-            return 0;
-        }
-        if ((c == 0 && i != input_len - 1) || (c != 0 && c <= 0x20)) {
-            teb_set_last_error(ERROR_INVALID_PARAMETER);
-            return 0;
-        }
-        if ((flags & 2) && c && c != '.' &&
-            !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-              (c >= '0' && c <= '9') || c == '-')) {
-            teb_set_last_error(ERROR_INVALID_PARAMETER);
-            return 0;
-        }
-        if (c == '.' || c == 0 || i == input_len - 1) {
-            i32 end = (c == '.' || c == 0) ? i : i + 1;
-            if (end == label_start && !(c == 0 && i > 0 && input[i - 1] == '.')) {
-                teb_set_last_error(ERROR_INVALID_PARAMETER);
-                return 0;
-            }
-            if ((flags & 2) && end > label_start &&
-                (input[label_start] == '-' || input[end - 1] == '-')) {
-                teb_set_last_error(ERROR_INVALID_PARAMETER);
-                return 0;
-            }
-            if (decode && end - label_start >= 4 &&
-                (input[label_start] == 'x' || input[label_start] == 'X') &&
-                (input[label_start + 1] == 'n' || input[label_start + 1] == 'N') &&
-                input[label_start + 2] == '-' && input[label_start + 3] == '-') {
-                teb_set_last_error(50); // Punycode decoding is not implemented.
-                return 0;
-            }
-            label_start = i + 1;
-        }
+    if (flags & ~3u) {
+        teb_set_last_error(1004); // ERROR_INVALID_FLAGS
+        return 0;
     }
-    if (!output_cap) return input_len;
-    if (output_cap < input_len) {
+    if (!output && output_cap != 0) {
         teb_set_last_error(ERROR_INSUFFICIENT_BUFFER);
         return 0;
     }
-    for (i32 i = 0; i < input_len; ++i) {
-        u16 c = input[i];
-        output[i] = c >= 'A' && c <= 'Z' ? (u16)(c + ('a' - 'A')) : c;
+
+    bool nul_terminated = input_len < 0;
+    i32 src_len = nul_terminated ? string_len_w(input) : input_len;
+    if (!nul_terminated && src_len > 0 && input[src_len - 1] == 0) {
+        nul_terminated = true;
+        src_len--;
     }
-    return input_len;
+
+    u16* converted = nullptr;
+    i32 converted_len = 0;
+    idn::Status st = idn::kInvalidName;
+    if (mode == IdnMode::Ascii)
+        st = idn::to_ascii(flags, input, src_len, &converted, &converted_len);
+    else if (mode == IdnMode::Unicode)
+        st = idn::to_unicode(flags, input, src_len, &converted, &converted_len);
+    else
+        st = idn::nameprep(flags, input, src_len, &converted, &converted_len);
+    if (st != idn::kOk) {
+        free(converted);
+        u32 error = ERROR_INVALID_NAME;
+        switch (st) {
+        case idn::kInvalidFlags: error = 1004; break; // ERROR_INVALID_FLAGS
+        case idn::kNoUnicodeTranslation: error = 1113; break; // ERROR_NO_UNICODE_TRANSLATION
+        case idn::kOutOfMemory: error = ERROR_NOT_ENOUGH_MEMORY; break;
+        default: break;
+        }
+        teb_set_last_error(error);
+        return 0;
+    }
+
+    i32 total = converted_len + (nul_terminated ? 1 : 0);
+    if (output_cap == 0) {
+        free(converted);
+        return total;
+    }
+    if (output_cap < total) {
+        free(converted);
+        teb_set_last_error(ERROR_INSUFFICIENT_BUFFER);
+        return 0;
+    }
+    if (converted_len > 0)
+        memcpy(output, converted, (usize)converted_len * sizeof(u16));
+    if (nul_terminated)
+        output[converted_len] = 0;
+    free(converted);
+    return total;
 }
 
 i32 MEW4GAPI IdnToAscii(u32 flags, const u16* input, i32 input_len, u16* output, i32 output_cap) {
-    return idn_ascii(flags, input, input_len, output, output_cap, false);
+    return idn_convert(flags, input, input_len, output, output_cap, IdnMode::Ascii);
 }
 
 i32 MEW4GAPI IdnToUnicode(u32 flags, const u16* input, i32 input_len, u16* output, i32 output_cap) {
-    return idn_ascii(flags, input, input_len, output, output_cap, true);
+    return idn_convert(flags, input, input_len, output, output_cap, IdnMode::Unicode);
 }
 
 i32 MEW4GAPI IdnToNameprepUnicode(u32 flags, const u16* input, i32 input_len,
                                 u16* output, i32 output_cap) {
-    return idn_ascii(flags, input, input_len, output, output_cap, false);
+    return idn_convert(flags, input, input_len, output, output_cap, IdnMode::Nameprep);
 }
 
 // Normalization forms accepted by NormalizeString: 1 NFC, 2 NFD, 5 NFKC,

@@ -13,6 +13,7 @@
 
 #include <ctype.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <math.h>
 #include <sched.h>
 #include <stdarg.h>
@@ -485,6 +486,42 @@ static void* MEW4GCDECL ucrt_tmpfile(void) {
     return f;
 }
 
+static i64 MEW4GCDECL ucrt_lseeki64(void* stream, i64 offset, i32 origin) {
+    FILE* fp = ucrt_fp(stream);
+    if (!fp)
+        return -1;
+    if (fseeko(fp, (off_t)offset, origin) != 0)
+        return -1;
+    off_t pos = ftello(fp);
+    return pos < 0 ? -1 : (i64)pos;
+}
+
+static void* MEW4GCDECL ucrt_freopen(const char* path, const char* mode, void* stream) {
+    if (!stream || !path || !mode)
+        return nullptr;
+    UcrtFile* f = (UcrtFile*)stream;
+    if (!f->fp)
+        return nullptr;
+    bool for_write = strchr(mode, 'w') || strchr(mode, 'a') || strchr(mode, '+');
+    char host[1024];
+    if (!vfs_resolve(path, host, sizeof(host), for_write))
+        return nullptr;
+    char posix_mode[8];
+    usize n = 0;
+    for (const char* p = mode; *p && n + 1 < sizeof(posix_mode); p++) {
+        if (*p == 'r' || *p == 'w' || *p == 'a' || *p == '+')
+            posix_mode[n++] = *p;
+    }
+    posix_mode[n] = 0;
+    if (!posix_mode[0])
+        strcpy(posix_mode, "r");
+    FILE* reopened = freopen(host, posix_mode, f->fp);
+    if (!reopened)
+        return nullptr;
+    f->fp = reopened;
+    return stream;
+}
+
 static i32 MEW4GCDECL ucrt_fclose(void* stream) {
     if (!stream)
         return -1;
@@ -684,6 +721,30 @@ static i32 MEW4GCDECL ucrt_memicmp(const void* a, const void* b, u32 n) {
     return 0;
 }
 static i32 MEW4GCDECL ucrt_toupper(i32 c) { return toupper(c & 0xff); }
+static i32 MEW4GCDECL ucrt_tolower(i32 c) { return tolower(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isgraph(i32 c) { return isgraph(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isspace(i32 c) { return isspace(c & 0xff); }
+static i32 MEW4GCDECL ucrt_islower(i32 c) { return islower(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isupper(i32 c) { return isupper(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isalpha(i32 c) { return isalpha(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isalnum(i32 c) { return isalnum(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isdigit(i32 c) { return isdigit(c & 0xff); }
+static i32 MEW4GCDECL ucrt_isxdigit(i32 c) { return isxdigit(c & 0xff); }
+static i32 MEW4GCDECL ucrt_strcpy_s(char* dst, u32 size, const char* src) {
+    if (!dst || !src)
+        return 22; // EINVAL
+    if (size == 0) {
+        dst[0] = 0;
+        return 22;
+    }
+    usize len = strlen(src);
+    if (len + 1 > size) {
+        dst[0] = 0;
+        return 34; // ERANGE
+    }
+    memcpy(dst, src, len + 1);
+    return 0;
+}
 static const char* MEW4GCDECL ucrt_strpbrk(const char* s, const char* acc) {
     return (s && acc) ? strpbrk(s, acc) : nullptr;
 }
@@ -697,6 +758,21 @@ static i32 MEW4GCDECL ucrt_isprint(i32 c) { return isprint(c & 0xff); }
 
 static i32 MEW4GCDECL ucrt_atoi(const char* s) { return s ? atoi(s) : 0; }
 static i32 MEW4GCDECL ucrt_atol(const char* s) { return s ? (i32)atol(s) : 0; }
+static i32 MEW4GCDECL ucrt_strtol(const char* s, char** endp, i32 base) {
+    if (!s)
+        return 0;
+    return (i32)strtol(s, endp, base);
+}
+static i64 MEW4GCDECL ucrt_strtoll(const char* s, char** endp, i32 base) {
+    if (!s)
+        return 0;
+    return (i64)strtoll(s, endp, base);
+}
+static u32 MEW4GCDECL ucrt_strtoul(const char* s, char** endp, i32 base) {
+    if (!s)
+        return 0;
+    return (u32)strtoul(s, endp, base);
+}
 static double MEW4GCDECL ucrt_atof(const char* s) { return s ? atof(s) : 0.0; }
 static u32 MEW4GCDECL ucrt_wcstombs(char* dst, const u16* src, u32 n) {
     if (!src)
@@ -959,6 +1035,49 @@ static i32 MEW4GCDECL ucrt_fileno(void* stream) {
     FILE* fp = ucrt_fp(stream);
     return fp ? fileno(fp) : -1;
 }
+static i32 MEW4GCDECL ucrt_read(i32 fd, void* buf, u32 count) {
+    if (fd < 0 || !buf)
+        return -1;
+    ssize_t n = read(fd, buf, count);
+    return n < 0 ? -1 : (i32)n;
+}
+static i32 MEW4GCDECL ucrt_write(i32 fd, const void* buf, u32 count) {
+    if (fd < 0 || (!buf && count))
+        return -1;
+    ssize_t n = write(fd, buf, count);
+    return n < 0 ? -1 : (i32)n;
+}
+static i32 MEW4GCDECL ucrt_close(i32 fd) {
+    return fd < 0 ? -1 : close(fd);
+}
+static i32 MEW4GCDECL ucrt_open(const char* path, i32 flags, ...) {
+    if (!path)
+        return -1;
+    // _O_RDONLY=0, _O_WRONLY=1, _O_RDWR=2, _O_APPEND=8,
+    // _O_CREAT=0x100, _O_TRUNC=0x200, _O_EXCL=0x400
+    bool for_write = (flags & 3) != 0 || (flags & 0x700) != 0;
+    char host[1024];
+    if (!vfs_resolve(path, host, sizeof(host), for_write))
+        return -1;
+    int host_flags = 0;
+    switch (flags & 3) {
+    case 1: host_flags = O_WRONLY; break;
+    case 2: host_flags = O_RDWR; break;
+    default: host_flags = O_RDONLY; break;
+    }
+    if (flags & 0x100) host_flags |= O_CREAT;
+    if (flags & 0x200) host_flags |= O_TRUNC;
+    if (flags & 0x8) host_flags |= O_APPEND;
+    if (flags & 0x400) host_flags |= O_EXCL;
+    int mode = 0666;
+    if (flags & 0x100) {
+        va_list ap;
+        va_start(ap, flags);
+        mode = va_arg(ap, int);
+        va_end(ap);
+    }
+    return open(host, host_flags, mode);
+}
 static i32 MEW4GCDECL ucrt_fseeki64(void* stream, i64 off, i32 origin) {
     FILE* fp = ucrt_fp(stream);
     return fp ? fseeko(fp, (off_t)off, origin) : -1;
@@ -1017,6 +1136,8 @@ struct WinStat64 {
     i64 st_ctime_;
 };
 
+static void ucrt_fill_stat64(WinStat64* out, const struct stat* st);
+
 static i32 MEW4GCDECL ucrt_wstat64(const u16* wpath, WinStat64* out) {
     if (!wpath || !out)
         return -1;
@@ -1028,13 +1149,7 @@ static i32 MEW4GCDECL ucrt_wstat64(const u16* wpath, WinStat64* out) {
     struct stat st;
     if (stat(host, &st) != 0)
         return -1;
-    memset(out, 0, sizeof(*out));
-    out->st_mode = (u16)(S_ISDIR(st.st_mode) ? 0040777 : 0100666);
-    out->st_nlink = (i16)st.st_nlink;
-    out->st_size = (i64)st.st_size;
-    out->st_atime_ = (i64)st.st_atime;
-    out->st_mtime_ = (i64)st.st_mtime;
-    out->st_ctime_ = (i64)st.st_ctime;
+    ucrt_fill_stat64(out, &st);
     return 0;
 }
 
@@ -1060,10 +1175,29 @@ static i64 MEW4GCDECL ucrt_time64(i64* out) {
 }
 
 static struct tm g_ucrt_tm64 = {};
+static __thread struct tm g_ucrt_gmtime64_tm = {};
 static struct tm* MEW4GCDECL ucrt_localtime64(const i64* t) {
     time_t tt = t ? (time_t)*t : time(nullptr);
     localtime_r(&tt, &g_ucrt_tm64);
     return &g_ucrt_tm64;
+}
+static struct tm* MEW4GCDECL ucrt_gmtime64(const i64* t) {
+    time_t tt = t ? (time_t)*t : time(nullptr);
+    gmtime_r(&tt, &g_ucrt_gmtime64_tm);
+    return &g_ucrt_gmtime64_tm;
+}
+static i32 MEW4GCDECL ucrt_gmtime64_s(struct tm* out, const i64* t) {
+    if (!out || !t)
+        return 22; // EINVAL
+    time_t tt = (time_t)*t;
+    if (!gmtime_r(&tt, out))
+        return 22;
+    return 0;
+}
+static i64 MEW4GCDECL ucrt_mktime64(struct tm* t) {
+    if (!t)
+        return -1;
+    return (i64)mktime(t);
 }
 
 static u32 MEW4GCDECL ucrt_strftime(char* dst, u32 maxsize, const char* fmt,
@@ -1075,6 +1209,62 @@ static u32 MEW4GCDECL ucrt_strftime(char* dst, u32 maxsize, const char* fmt,
 
 static const char* MEW4GCDECL ucrt_getenv(const char* name) {
     return name ? getenv(name) : nullptr;
+}
+
+static char* MEW4GCDECL ucrt_strerror(i32 err) {
+    const char* s = strerror(err);
+    return (char*)(s ? s : "Unknown error");
+}
+static i32 g_ucrt_sys_nerr = 140;
+static i32* MEW4GCDECL ucrt_sys_nerr(void) {
+    return &g_ucrt_sys_nerr;
+}
+
+static void ucrt_fill_stat64(WinStat64* out, const struct stat* st) {
+    memset(out, 0, sizeof(*out));
+    out->st_dev = (u32)st->st_dev;
+    out->st_ino = (u16)st->st_ino;
+    out->st_mode = (u16)(S_ISDIR(st->st_mode) ? 0040777 : 0100666);
+    out->st_nlink = (i16)st->st_nlink;
+    out->st_uid = (i16)st->st_uid;
+    out->st_gid = (i16)st->st_gid;
+    out->st_rdev = (u32)st->st_rdev;
+    out->st_size = (i64)st->st_size;
+    out->st_atime_ = (i64)st->st_atime;
+    out->st_mtime_ = (i64)st->st_mtime;
+    out->st_ctime_ = (i64)st->st_ctime;
+}
+
+static i32 MEW4GCDECL ucrt_stat64(const char* path, WinStat64* out) {
+    if (!path || !out)
+        return -1;
+    char host[1024];
+    if (!vfs_resolve(path, host, sizeof(host), false))
+        return -1;
+    struct stat st;
+    if (stat(host, &st) != 0)
+        return -1;
+    ucrt_fill_stat64(out, &st);
+    return 0;
+}
+
+static i32 MEW4GCDECL ucrt_fstat64(i32 fd, WinStat64* out) {
+    if (fd < 0 || !out)
+        return -1;
+    struct stat st;
+    if (fstat(fd, &st) != 0)
+        return -1;
+    ucrt_fill_stat64(out, &st);
+    return 0;
+}
+
+static i32 MEW4GCDECL ucrt_remove(const char* path) {
+    if (!path)
+        return -1;
+    char host[1024];
+    if (!vfs_resolve(path, host, sizeof(host), true))
+        return -1;
+    return remove(host);
 }
 
 static i16 MEW4GCDECL ucrt_fdclass(float x) {
@@ -1105,10 +1295,17 @@ static float MEW4GCDECL ucrt_strtof(const char* s, char** endp) {
 
 // --- MSVCP140 minimal builtin ----------------------------------------------
 
-static i32 g_msvcp_id_cnt = 1;
+static i32 g_msvcp_id_cnt = 3;
 static u32 g_msvcp_codecvt_id = 1;
+static u32 g_msvcp_codecvt_wchar_id = 2;
+static u32 g_msvcp_ctype_id = 3;
+static i64 g_msvcp_badoff = -1;
 static u32 g_msvcp_dummy_locimp[16] = {};
+static u32 g_msvcp_static_locale[2] = {};
+static u32 g_msvcp_cout_obj[0x40] = {};
+static u32 g_msvcp_cout_vbtable[2] = {0, 0x50};
 static u32 g_msvcp_dummy_facet[8] = {};
+static bool g_msvcp_globals_ready = false;
 
 static void MEW4GCDECL msvcp_xlength_error(const char* msg) {
     LOG_ERROR("msvcp140: length_error: %s", msg ? msg : "");
@@ -1184,42 +1381,96 @@ static void* MEW4GCDECL msvcp_fiopen(const char* path, i32 mode, i32 prot) {
     else if (out) m = "wb";
     return ucrt_fopen(path, m);
 }
-static void* MEW4GCDECL msvcp_getgloballocale(void) { return g_msvcp_dummy_locimp; }
+static void msvcp_ensure_globals(void);
+static void msvcp_init_ios_base_fields(u8* base);
+
+static void* MEW4GCDECL msvcp_getgloballocale(void) {
+    msvcp_ensure_globals();
+    return g_msvcp_dummy_locimp;
+}
 static u32 MEW4GCDECL msvcp_codecvt_getcat(void** pfacet, void* ploc) {
     (void)ploc;
+    msvcp_ensure_globals();
     if (pfacet)
         *pfacet = g_msvcp_dummy_facet;
     return 2;
 }
 static void* __attribute__((thiscall, force_align_arg_pointer))
-msvcp_ios_base_ctor(void* self) { return self; }
+msvcp_ios_base_ctor(void* self) {
+    return self;
+}
 static void __attribute__((thiscall, force_align_arg_pointer))
 msvcp_ios_base_dtor(void* self) { (void)self; }
 static void __attribute__((thiscall, force_align_arg_pointer))
 msvcp_basic_ios_init(void* self, void* sb, u8 isstd) {
-    (void)self; (void)sb; (void)isstd;
+    (void)isstd;
+    if (!self)
+        return;
+    msvcp_ensure_globals();
+    u8* base = (u8*)self;
+    msvcp_init_ios_base_fields(base);
+    *(u32*)(base + 0x38) = (u32)(uptr)sb;
+    *(u32*)(base + 0x3c) = 0;
+    *(u16*)(base + 0x40) = 0x20;
 }
 static void __attribute__((thiscall, force_align_arg_pointer))
 msvcp_basic_ios_clear(void* self, i32 state, u8 reraise) {
-    (void)self; (void)state; (void)reraise;
+    (void)reraise;
+    if (!self)
+        return;
+    *(u32*)((u8*)self + 0x0c) = (u32)state;
 }
 static void* __attribute__((thiscall, force_align_arg_pointer))
 msvcp_streambuf_ctor(void* self) { return self; }
 static void __attribute__((thiscall, force_align_arg_pointer))
 msvcp_streambuf_dtor(void* self) { (void)self; }
 static void* __attribute__((thiscall, force_align_arg_pointer))
-msvcp_streambuf_getloc(void* self, void** out_locale) {
+msvcp_streambuf_getloc(void* self, void* out_locale) {
     (void)self;
-    if (out_locale)
-        *out_locale = g_msvcp_dummy_locimp;
+    msvcp_ensure_globals();
+    if (out_locale) {
+        ((u32*)out_locale)[0] = 0;
+        ((u32*)out_locale)[1] = (u32)(uptr)g_msvcp_dummy_locimp;
+        __atomic_add_fetch(&g_msvcp_dummy_locimp[1], 1, __ATOMIC_RELAXED);
+    }
     return out_locale;
 }
 static i64 __attribute__((thiscall, force_align_arg_pointer))
 msvcp_streambuf_showmanyc(void* self) { (void)self; return 0; }
+typedef i64 (__attribute__((thiscall, force_align_arg_pointer)) *MsvcpXsputnFn)(
+    void*, const void*, i64);
+typedef i32 (__attribute__((thiscall, force_align_arg_pointer)) *MsvcpOverflowCharFn)(
+    void*, i32);
+typedef u16 (__attribute__((thiscall, force_align_arg_pointer)) *MsvcpOverflowWcharFn)(
+    void*, u16);
+
 static i64 __attribute__((thiscall, force_align_arg_pointer))
 msvcp_streambuf_xsputn(void* self, const char* s, i64 n) {
-    (void)self; (void)s;
-    return n;
+    if (!self || !s || n <= 0)
+        return 0;
+    u8* b = (u8*)self;
+    void* const* vt = *(void* const**)self;
+    i64 copied = 0;
+    while (copied < n) {
+        u32* pwpos = *(u32**)(b + 0x20);
+        i32* pwsize = *(i32**)(b + 0x30);
+        i64 chunk = (pwpos && *pwpos) ? (i64)*pwsize : 0;
+        if (chunk > n - copied)
+            chunk = n - copied;
+        if (chunk > 0) {
+            u8* dst = (u8*)(uptr)*pwpos;
+            memcpy(dst, s + copied, (usize)chunk);
+            *pwpos = (u32)(uptr)(dst + chunk);
+            *pwsize -= (i32)chunk;
+            copied += chunk;
+        } else if (vt && vt[3] && ((MsvcpOverflowCharFn)(uptr)vt[3])(
+                                      self, (u8)s[copied]) != -1) {
+            copied++;
+        } else {
+            break;
+        }
+    }
+    return copied;
 }
 static i64 __attribute__((thiscall, force_align_arg_pointer))
 msvcp_streambuf_xsgetn(void* self, char* s, i64 n) {
@@ -1230,6 +1481,536 @@ static void* __attribute__((thiscall, force_align_arg_pointer))
 msvcp_ostream_write(void* self, const char* s, i64 n) {
     (void)s; (void)n;
     return self;
+}
+
+// --- MSVCP140 locale / iostream helpers ------------------------------------
+
+static char* msvcp_dup_str(const char* s) {
+    if (!s)
+        return nullptr;
+    usize n = strlen(s) + 1;
+    char* p = (char*)malloc(n);
+    if (p)
+        memcpy(p, s, n);
+    return p;
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_noop_dtor(void* self, u32 flags) {
+    (void)flags;
+    return self;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_facet_dtor(void* self, u32 flags) {
+    if (self && (flags & 1))
+        free(self);
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_facet_incref(void* self) {
+    if (self)
+        __atomic_add_fetch((u32*)((u8*)self + 4), 1, __ATOMIC_RELAXED);
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_facet_decref(void* self) {
+    if (!self)
+        return nullptr;
+    u32* refs = (u32*)((u8*)self + 4);
+    u32 old = __atomic_load_n(refs, __ATOMIC_RELAXED);
+    if (old == 0)
+        return self;
+    u32 prev = __atomic_fetch_sub(refs, 1, __ATOMIC_ACQ_REL);
+    return prev == 1 ? self : nullptr;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_locimp_dtor(void* self, u32 flags) {
+    if (!self)
+        return self;
+    if (self == (void*)g_msvcp_dummy_locimp)
+        return self;
+    u32* d = (u32*)self;
+    void** vec = (void**)(uptr)d[2];
+    if (vec)
+        free(vec);
+    char* name = (char*)(uptr)d[6];
+    if (name)
+        free(name);
+    if (flags & 1)
+        free(self);
+    return self;
+}
+
+static void* const g_msvcp_facet_vtable[3] = {
+    (void*)(uptr)&msvcp_facet_dtor,
+    (void*)(uptr)&msvcp_facet_incref,
+    (void*)(uptr)&msvcp_facet_decref,
+};
+static void* const g_msvcp_locimp_vtable[3] = {
+    (void*)(uptr)&msvcp_locimp_dtor,
+    (void*)(uptr)&msvcp_facet_incref,
+    (void*)(uptr)&msvcp_facet_decref,
+};
+static void* const g_msvcp_iosbase_vtable[3] = {
+    (void*)(uptr)&msvcp_noop_dtor,
+    (void*)(uptr)&msvcp_noop_dtor,
+    (void*)(uptr)&msvcp_noop_dtor,
+};
+
+static void msvcp_init_ios_base_fields(u8* base) {
+    if (!base)
+        return;
+    memset(base + 4, 0, 0x38 - 4);
+    *(u32*)(base + 0x0c) = 0;      // state = goodbit
+    *(u32*)(base + 0x10) = 0;      // except
+    *(u32*)(base + 0x14) = 0x201;  // skipws | dec
+    *(i64*)(base + 0x18) = 6;      // precision
+    *(i64*)(base + 0x20) = 0;      // width
+    *(u32*)(base + 0x28) = 0;      // iarray
+    *(u32*)(base + 0x2c) = 0;      // fnarray
+    *(u32*)(base + 0x30) = (u32)(uptr)g_msvcp_static_locale;
+}
+
+static void msvcp_ensure_globals(void) {
+    if (g_msvcp_globals_ready)
+        return;
+    g_msvcp_globals_ready = true;
+    memset(g_msvcp_dummy_locimp, 0, sizeof(g_msvcp_dummy_locimp));
+    g_msvcp_dummy_locimp[0] = (u32)(uptr)g_msvcp_locimp_vtable;
+    g_msvcp_dummy_locimp[1] = 1;
+    g_msvcp_dummy_locimp[4] = 0x7fff;
+    g_msvcp_dummy_locimp[6] = (u32)(uptr)msvcp_dup_str("*");
+    g_msvcp_static_locale[0] = 0;
+    g_msvcp_static_locale[1] = (u32)(uptr)g_msvcp_dummy_locimp;
+    memset(g_msvcp_cout_obj, 0, sizeof(g_msvcp_cout_obj));
+    g_msvcp_cout_obj[0] = (u32)(uptr)g_msvcp_cout_vbtable;
+    u8* base = (u8*)g_msvcp_cout_obj + 0x50;
+    *(u32*)base = (u32)(uptr)g_msvcp_iosbase_vtable;
+    msvcp_init_ios_base_fields(base);
+    *(u16*)(base + 0x40) = 0x20;
+}
+
+static u32 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_locale_id_op(u32* self) {
+    if (!self)
+        return 0;
+    if (*self == 0)
+        *self = (u32)__atomic_add_fetch(&g_msvcp_id_cnt, 1, __ATOMIC_RELAXED);
+    return *self;
+}
+
+static void* MEW4GCDECL msvcp_locale_init(i32 inc_ref) {
+    msvcp_ensure_globals();
+    if (inc_ref)
+        __atomic_add_fetch(&g_msvcp_dummy_locimp[1], 1, __ATOMIC_RELAXED);
+    return g_msvcp_dummy_locimp;
+}
+
+static void* MEW4GCDECL msvcp_new_locimp(const void* copy) {
+    msvcp_ensure_globals();
+    u32* d = (u32*)calloc(1, 0x20);
+    if (!d)
+        return nullptr;
+    d[0] = (u32)(uptr)g_msvcp_locimp_vtable;
+    d[1] = 1;
+    if (copy) {
+        const u32* c = (const u32*)copy;
+        d[4] = c[4];
+        ((u8*)d)[0x14] = ((const u8*)c)[0x14];
+        u32 cnt = c[3];
+        void** src = (void**)(uptr)c[2];
+        if (src && cnt && cnt < 0x10000) {
+            void** vec = (void**)calloc(cnt, sizeof(void*));
+            if (!vec) {
+                free(d);
+                return nullptr;
+            }
+            for (u32 i = 0; i < cnt; i++) {
+                vec[i] = src[i];
+                if (vec[i])
+                    msvcp_facet_incref(vec[i]);
+            }
+            d[2] = (u32)(uptr)vec;
+            d[3] = cnt;
+        }
+        const char* name = (const char*)(uptr)c[6];
+        if (name)
+            d[6] = (u32)(uptr)msvcp_dup_str(name);
+        ((u8*)d)[0x1c] = ((const u8*)c)[0x1c];
+    }
+    return d;
+}
+
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_locimp_addfac(void* self, void* facet, u32 id) {
+    if (!self || id >= 0x10000)
+        return;
+    msvcp_ensure_globals();
+    u32* d = (u32*)self;
+    u32 cnt = d[3];
+    void** vec = (void**)(uptr)d[2];
+    if (id >= cnt) {
+        u32 new_cnt = id + 1;
+        if (new_cnt < 40)
+            new_cnt = 40;
+        void** nv = (void**)calloc(new_cnt, sizeof(void*));
+        if (!nv)
+            return;
+        if (vec && cnt)
+            memcpy(nv, vec, (usize)cnt * sizeof(void*));
+        free(vec);
+        d[2] = (u32)(uptr)nv;
+        d[3] = new_cnt;
+        vec = nv;
+    }
+    if (vec[id] && vec[id] != facet)
+        msvcp_facet_decref(vec[id]);
+    vec[id] = facet;
+    if (facet)
+        msvcp_facet_incref(facet);
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_yarn_assign(void* self, const char* str) {
+    if (!self)
+        return nullptr;
+    char* copy = nullptr;
+    if (str) {
+        copy = msvcp_dup_str(str);
+        if (!copy)
+            return self;
+    }
+    char* old = *(char**)self;
+    if (old)
+        free(old);
+    *(char**)self = copy;
+    *((u8*)self + 4) = 0;
+    return self;
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ios_base_getloc(void* self, void* ret) {
+    (void)self;
+    msvcp_ensure_globals();
+    if (ret) {
+        ((u32*)ret)[0] = 0;
+        ((u32*)ret)[1] = (u32)(uptr)g_msvcp_dummy_locimp;
+        __atomic_add_fetch(&g_msvcp_dummy_locimp[1], 1, __ATOMIC_RELAXED);
+    }
+    return ret;
+}
+
+static u32 MEW4GCDECL msvcp_ctype_getcat(void** facet_slot, void* loc) {
+    (void)loc;
+    msvcp_ensure_globals();
+    if (facet_slot && !*facet_slot) {
+        u8* obj = (u8*)calloc(1, 96);
+        if (!obj)
+            return 2;
+        *(u32*)obj = (u32)(uptr)g_msvcp_facet_vtable;
+        *(u32*)(obj + 8) = 1252; // code page
+        *facet_slot = obj;
+    }
+    return 2; // LC_CTYPE
+}
+
+static u16 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ctype_wchar_widen(const void* self, i32 ch) {
+    (void)self;
+    u8 b = (u8)ch;
+    if (b < 0x80)
+        return b;
+    // Windows-1252 high range roughly matches Unicode for the common cases;
+    // keep the byte value fallback for unmapped slots.
+    return (u16)b;
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_codecvt_wchar_ctor(void* self, u32 refs) {
+    if (!self)
+        return nullptr;
+    *(u32*)self = (u32)(uptr)g_msvcp_facet_vtable;
+    *(u32*)((u8*)self + 4) = refs;
+    memset((u8*)self + 8, 0, 0x34 - 8);
+    return self;
+}
+
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_codecvt_wchar_dtor(void* self) { (void)self; }
+
+static i32 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_codecvt_wchar_in(const void* self, void* state, const char* from,
+                       const char* from_end, const char** from_next,
+                       u16* to, u16* to_end, u16** to_next) {
+    (void)self; (void)state;
+    const char* f = from;
+    u16* t = to;
+    if (!from_next || !to_next)
+        return 2;
+    while (f && from_end && f < from_end && t && to_end && t < to_end) {
+        u8 b = (u8)*f++;
+        *t++ = b < 0x80 ? (u16)b : (u16)b;
+    }
+    *from_next = f;
+    *to_next = t;
+    if (f != from_end)
+        return 1; // partial
+    return 0;     // ok
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ios_wchar_ctor(void* self) {
+    if (!self)
+        return nullptr;
+    msvcp_ensure_globals();
+    *(u32*)self = (u32)(uptr)g_msvcp_iosbase_vtable;
+    msvcp_init_ios_base_fields((u8*)self);
+    *(u16*)((u8*)self + 0x40) = 0x20;
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ios_wchar_dtor(void* self) { (void)self; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ios_setstate(void* self, i32 state, u8 reraise) {
+    (void)reraise;
+    if (self)
+        *(u32*)((u8*)self + 0x0c) |= (u32)state;
+}
+
+static u8* msvcp_ostream_basic_ios(void* self) {
+    if (!self)
+        return nullptr;
+    u32* vbt = *(u32**)self;
+    if (!vbt)
+        return nullptr;
+    i32 off = (i32)vbt[1];
+    if (off < 0 || off > 0x4000)
+        return nullptr;
+    return (u8*)self + off;
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ostream_wchar_ctor(void* self, void* strbuf, u8 isstd, u8 virt_init) {
+    (void)isstd; (void)virt_init;
+    if (!self)
+        return nullptr;
+    msvcp_ensure_globals();
+    u8* base = msvcp_ostream_basic_ios(self);
+    if (!base)
+        base = (u8*)self + 0x50;
+    msvcp_init_ios_base_fields(base);
+    *(u32*)(base + 0x38) = (u32)(uptr)strbuf;
+    *(u32*)(base + 0x3c) = 0;
+    *(u16*)(base + 0x40) = 0x20;
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_ostream_wchar_dtor(void* self) { (void)self; }
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_streambuf_wchar_ctor(void* self) {
+    if (!self)
+        return nullptr;
+    msvcp_ensure_globals();
+    u8* b = (u8*)self;
+    memset(b, 0, 0x38);
+    *(u32*)(b + 0x0c) = (u32)(uptr)(b + 0x04); // prbuf -> &rbuf
+    *(u32*)(b + 0x10) = (u32)(uptr)(b + 0x08); // pwbuf -> &wbuf
+    *(u32*)(b + 0x1c) = (u32)(uptr)(b + 0x14); // prpos -> &rpos
+    *(u32*)(b + 0x20) = (u32)(uptr)(b + 0x18); // pwpos -> &wpos
+    *(u32*)(b + 0x2c) = (u32)(uptr)(b + 0x24); // prsize -> &rsize
+    *(u32*)(b + 0x30) = (u32)(uptr)(b + 0x28); // pwsize -> &wsize
+    *(u32*)(b + 0x34) = (u32)(uptr)g_msvcp_static_locale;
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_basic_streambuf_wchar_dtor(void* self) { (void)self; }
+static u16 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_sputc(void* self, u16 ch) {
+    if (!self)
+        return 0xffff;
+    u8* b = (u8*)self;
+    u32* pwpos = *(u32**)(b + 0x20);
+    i32* pwsize = *(i32**)(b + 0x30);
+    if (pwpos && pwsize && *pwpos && *pwsize > 0) {
+        u16* p = (u16*)(uptr)*pwpos;
+        *p = ch;
+        *pwpos = (u32)(uptr)(p + 1);
+        (*pwsize)--;
+        return ch;
+    }
+    void* const* vt = *(void* const**)self;
+    if (vt && vt[3])
+        return ((MsvcpOverflowWcharFn)(uptr)vt[3])(self, ch);
+    return 0xffff;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_xsputn(void* self, const u16* s, i64 n) {
+    if (!self || !s || n <= 0)
+        return 0;
+    i64 copied = 0;
+    while (copied < n) {
+        u8* b = (u8*)self;
+        u32* pwpos = *(u32**)(b + 0x20);
+        i32* pwsize = *(i32**)(b + 0x30);
+        i64 chunk = (pwpos && *pwpos) ? (i64)*pwsize : 0;
+        if (chunk > n - copied)
+            chunk = n - copied;
+        if (chunk > 0) {
+            u16* dst = (u16*)(uptr)*pwpos;
+            memcpy(dst, s + copied, (usize)chunk * sizeof(u16));
+            *pwpos = (u32)(uptr)(dst + chunk);
+            *pwsize -= (i32)chunk;
+            copied += chunk;
+        } else {
+            u16 r = msvcp_streambuf_wchar_sputc(self, s[copied]);
+            if (r == 0xffff)
+                break;
+            copied++;
+        }
+    }
+    return copied;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_sputn(void* self, const u16* s, i64 n) {
+    return msvcp_streambuf_wchar_xsputn(self, s, n);
+}
+static u16 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_uflow(void* self) {
+    if (!self)
+        return 0xffff;
+    void* const* vt = *(void* const**)self;
+    if (!vt || !vt[6])
+        return 0xffff;
+    typedef u16 (__attribute__((thiscall, force_align_arg_pointer)) *UnderflowFn)(void*);
+    u16 c = ((UnderflowFn)(uptr)vt[6])(self);
+    if (c == 0xffff)
+        return 0xffff;
+    u8* b = (u8*)self;
+    u32* prpos = *(u32**)(b + 0x1c);
+    i32* prsize = *(i32**)(b + 0x2c);
+    if (prpos && prsize && *prpos && *prsize > 0) {
+        *prpos = (u32)(uptr)((u16*)(uptr)*prpos + 1);
+        (*prsize)--;
+    }
+    return c;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_xsgetn(void* self, u16* s, i64 n) {
+    if (!self || !s || n <= 0)
+        return 0;
+    i64 copied = 0;
+    while (copied < n) {
+        u8* b = (u8*)self;
+        u32* prpos = *(u32**)(b + 0x1c);
+        i32* prsize = *(i32**)(b + 0x2c);
+        i64 chunk = (prpos && *prpos) ? (i64)*prsize : 0;
+        if (chunk > n - copied)
+            chunk = n - copied;
+        if (chunk > 0) {
+            memcpy(s + copied, (void*)(uptr)*prpos, (usize)chunk * sizeof(u16));
+            *prpos = (u32)(uptr)((u16*)(uptr)*prpos + chunk);
+            *prsize -= (i32)chunk;
+            copied += chunk;
+        } else {
+            u16 c = msvcp_streambuf_wchar_uflow(self);
+            if (c == 0xffff)
+                break;
+            s[copied++] = c;
+        }
+    }
+    return copied;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_noop(void* self, const void* arg) { (void)self; (void)arg; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_lock(void* self) { (void)self; }
+static i32 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_sync(void* self) { (void)self; return 0; }
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_setbuf(void* self, u16* buf, i64 n) {
+    (void)buf; (void)n;
+    return self;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_wchar_showmanyc(void* self) { (void)self; return 0; }
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_wchar_print_int(void* self, i32 val) {
+    if (!self)
+        return self;
+    u8* base = msvcp_ostream_basic_ios(self);
+    if (!base)
+        return self;
+    void* sb = (void*)(uptr)*(u32*)(base + 0x38);
+    if (!sb)
+        return self;
+    char tmp[32];
+    int n = snprintf(tmp, sizeof(tmp), "%d", val);
+    if (n <= 0)
+        return self;
+    u16 wbuf[32];
+    if (n > 31)
+        n = 31;
+    for (int i = 0; i < n; i++)
+        wbuf[i] = (u8)tmp[i];
+    msvcp_streambuf_wchar_xsputn(sb, wbuf, n);
+    return self;
+}
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_wchar_print_ptr(void* self, const void* val) {
+    if (!self)
+        return self;
+    u8* base = msvcp_ostream_basic_ios(self);
+    if (!base)
+        return self;
+    void* sb = (void*)(uptr)*(u32*)(base + 0x38);
+    if (!sb)
+        return self;
+    char tmp[32];
+    int n = snprintf(tmp, sizeof(tmp), "%08X", (u32)(uptr)val);
+    if (n <= 0)
+        return self;
+    u16 wbuf[32];
+    if (n > 31)
+        n = 31;
+    for (int i = 0; i < n; i++)
+        wbuf[i] = (u8)tmp[i];
+    msvcp_streambuf_wchar_xsputn(sb, wbuf, n);
+    return self;
+}
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_wchar_osfx(void* self) { (void)self; }
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_wchar_flush(void* self) { return self; }
+static void __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_char_osfx(void* self) { (void)self; }
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_ostream_char_flush(void* self) { return self; }
+static i32 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_char_sputc(void* self, i32 ch) {
+    if (!self)
+        return -1;
+    u8* b = (u8*)self;
+    u32* pwpos = *(u32**)(b + 0x20);
+    i32* pwsize = *(i32**)(b + 0x30);
+    if (pwpos && pwsize && *pwpos && *pwsize > 0) {
+        u8* p = (u8*)(uptr)*pwpos;
+        *p = (u8)ch;
+        *pwpos = (u32)(uptr)(p + 1);
+        (*pwsize)--;
+        return (u8)ch;
+    }
+    void* const* vt = *(void* const**)self;
+    if (vt && vt[3])
+        return ((MsvcpOverflowCharFn)(uptr)vt[3])(self, (u8)ch);
+    return -1;
+}
+static i64 __attribute__((thiscall, force_align_arg_pointer))
+msvcp_streambuf_char_sputn(void* self, const char* s, i64 n) {
+    return msvcp_streambuf_xsputn(self, s, n);
+}
+static bool MEW4GCDECL msvcp_uncaught_exception(void) {
+    return false;
 }
 
 // --- D3D12 / DComp minimal failure stubs (for overlay/hook DLLs) -----------
@@ -1316,6 +2097,8 @@ static const ModuleExport g_ucrt_runtime_exports[] = {
     {"_invalid_parameter_noinfo_noreturn", 0, (void*)(uptr)&ucrt_invalid_param_noreturn, nullptr},
     {"_set_abort_behavior", 0, (void*)(uptr)&ucrt_set_abort_behavior, nullptr},
     {"signal", 0, (void*)(uptr)&ucrt_signal, nullptr},
+    {"strerror", 0, (void*)(uptr)&ucrt_strerror, nullptr},
+    {"__sys_nerr", 0, (void*)(uptr)&ucrt_sys_nerr, nullptr},
 };
 
 static const ModuleExport g_ucrt_stdio_exports[] = {
@@ -1353,6 +2136,12 @@ static const ModuleExport g_ucrt_stdio_exports[] = {
     {"rewind", 0, (void*)(uptr)&ucrt_rewind, nullptr},
     {"feof", 0, (void*)(uptr)&ucrt_feof, nullptr},
     {"tmpfile", 0, (void*)(uptr)&ucrt_tmpfile, nullptr},
+    {"_lseeki64", 0, (void*)(uptr)&ucrt_lseeki64, nullptr},
+    {"freopen", 0, (void*)(uptr)&ucrt_freopen, nullptr},
+    {"_read", 0, (void*)(uptr)&ucrt_read, nullptr},
+    {"_write", 0, (void*)(uptr)&ucrt_write, nullptr},
+    {"_close", 0, (void*)(uptr)&ucrt_close, nullptr},
+    {"_open", 0, (void*)(uptr)&ucrt_open, nullptr},
 };
 
 static const ModuleExport g_ucrt_heap_exports[] = {
@@ -1381,6 +2170,16 @@ static const ModuleExport g_ucrt_string_exports[] = {
     {"strncmp", 0, (void*)(uptr)&ucrt_strncmp, nullptr},
     {"strtok", 0, (void*)(uptr)&ucrt_strtok, nullptr},
     {"isprint", 0, (void*)(uptr)&ucrt_isprint, nullptr},
+    {"strcpy_s", 0, (void*)(uptr)&ucrt_strcpy_s, nullptr},
+    {"isgraph", 0, (void*)(uptr)&ucrt_isgraph, nullptr},
+    {"isspace", 0, (void*)(uptr)&ucrt_isspace, nullptr},
+    {"tolower", 0, (void*)(uptr)&ucrt_tolower, nullptr},
+    {"islower", 0, (void*)(uptr)&ucrt_islower, nullptr},
+    {"isupper", 0, (void*)(uptr)&ucrt_isupper, nullptr},
+    {"isalpha", 0, (void*)(uptr)&ucrt_isalpha, nullptr},
+    {"isalnum", 0, (void*)(uptr)&ucrt_isalnum, nullptr},
+    {"isdigit", 0, (void*)(uptr)&ucrt_isdigit, nullptr},
+    {"isxdigit", 0, (void*)(uptr)&ucrt_isxdigit, nullptr},
 };
 
 static const ModuleExport g_ucrt_convert_exports[] = {
@@ -1391,6 +2190,9 @@ static const ModuleExport g_ucrt_convert_exports[] = {
     {"atof", 0, (void*)(uptr)&ucrt_atof, nullptr},
     {"strtod", 0, (void*)(uptr)&ucrt_strtod, nullptr},
     {"strtof", 0, (void*)(uptr)&ucrt_strtof, nullptr},
+    {"strtol", 0, (void*)(uptr)&ucrt_strtol, nullptr},
+    {"strtoll", 0, (void*)(uptr)&ucrt_strtoll, nullptr},
+    {"strtoul", 0, (void*)(uptr)&ucrt_strtoul, nullptr},
 };
 
 static const ModuleExport g_ucrt_time_exports[] = {
@@ -1401,6 +2203,9 @@ static const ModuleExport g_ucrt_time_exports[] = {
     {"_localtime32", 0, (void*)(uptr)&ucrt_localtime32, nullptr},
     {"_localtime64", 0, (void*)(uptr)&ucrt_localtime64, nullptr},
     {"strftime", 0, (void*)(uptr)&ucrt_strftime, nullptr},
+    {"_gmtime64_s", 0, (void*)(uptr)&ucrt_gmtime64_s, nullptr},
+    {"_mktime64", 0, (void*)(uptr)&ucrt_mktime64, nullptr},
+    {"_gmtime64", 0, (void*)(uptr)&ucrt_gmtime64, nullptr},
 };
 
 static const ModuleExport g_ucrt_math_exports[] = {
@@ -1451,6 +2256,9 @@ static const ModuleExport g_ucrt_filesystem_exports[] = {
     {"_wmkdir", 0, (void*)(uptr)&ucrt_wmkdir, nullptr},
     {"_lock_file", 0, (void*)(uptr)&ucrt_lock_file, nullptr},
     {"_unlock_file", 0, (void*)(uptr)&ucrt_unlock_file, nullptr},
+    {"remove", 0, (void*)(uptr)&ucrt_remove, nullptr},
+    {"_stat64", 0, (void*)(uptr)&ucrt_stat64, nullptr},
+    {"_fstat64", 0, (void*)(uptr)&ucrt_fstat64, nullptr},
 };
 
 static const ModuleExport g_ucrt_environment_exports[] = {
@@ -1486,6 +2294,51 @@ static const ModuleExport g_msvcp140_exports[] = {
     {"?xsputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPBD_J@Z", 0, (void*)(uptr)&msvcp_streambuf_xsputn, nullptr},
     {"?xsgetn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@MAE_JPAD_J@Z", 0, (void*)(uptr)&msvcp_streambuf_xsgetn, nullptr},
     {"?write@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@PBD_J@Z", 0, (void*)(uptr)&msvcp_ostream_write, nullptr},
+    {"??Bid@locale@std@@QAEIXZ", 0, (void*)(uptr)&msvcp_locale_id_op, nullptr},
+    {"?_Incref@facet@locale@std@@UAEXXZ", 0, (void*)(uptr)&msvcp_facet_incref, nullptr},
+    {"?_Decref@facet@locale@std@@UAEPAV_Facet_base@3@XZ", 0, (void*)(uptr)&msvcp_facet_decref, nullptr},
+    {"?in@?$codecvt@_WDU_Mbstatet@@@std@@QBEHAAU_Mbstatet@@PBD1AAPBDPA_W3AAPA_W@Z", 0, (void*)(uptr)&msvcp_codecvt_wchar_in, nullptr},
+    {"??0?$codecvt@_WDU_Mbstatet@@@std@@QAE@I@Z", 0, (void*)(uptr)&msvcp_codecvt_wchar_ctor, nullptr},
+    {"??1?$codecvt@_WDU_Mbstatet@@@std@@MAE@XZ", 0, (void*)(uptr)&msvcp_codecvt_wchar_dtor, nullptr},
+    {"?widen@?$ctype@_W@std@@QBE_WD@Z", 0, (void*)(uptr)&msvcp_ctype_wchar_widen, nullptr},
+    {"?_Getcat@?$ctype@_W@std@@SAIPAPBVfacet@locale@2@PBV42@@Z", 0, (void*)(uptr)&msvcp_ctype_getcat, nullptr},
+    {"?getloc@ios_base@std@@QBE?AVlocale@2@XZ", 0, (void*)(uptr)&msvcp_ios_base_getloc, nullptr},
+    {"??4?$_Yarn@D@std@@QAEAAV01@PBD@Z", 0, (void*)(uptr)&msvcp_yarn_assign, nullptr},
+    {"??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAEAAV01@H@Z", 0, (void*)(uptr)&msvcp_ostream_wchar_print_int, nullptr},
+    {"??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_basic_ostream_wchar_dtor, nullptr},
+    {"?imbue@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAEXABVlocale@2@@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_noop, nullptr},
+    {"?sync@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAEHXZ", 0, (void*)(uptr)&msvcp_streambuf_wchar_sync, nullptr},
+    {"?setbuf@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAEPAV12@PA_W_J@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_setbuf, nullptr},
+    {"?xsputn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAE_JPB_W_J@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_xsputn, nullptr},
+    {"?xsgetn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAE_JPA_W_J@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_xsgetn, nullptr},
+    {"?uflow@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAEGXZ", 0, (void*)(uptr)&msvcp_streambuf_wchar_uflow, nullptr},
+    {"?showmanyc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAE_JXZ", 0, (void*)(uptr)&msvcp_streambuf_wchar_showmanyc, nullptr},
+    {"?_Unlock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UAEXXZ", 0, (void*)(uptr)&msvcp_streambuf_wchar_lock, nullptr},
+    {"?_Lock@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UAEXXZ", 0, (void*)(uptr)&msvcp_streambuf_wchar_lock, nullptr},
+    {"??1?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_basic_streambuf_wchar_dtor, nullptr},
+    {"??1?$basic_ios@_WU?$char_traits@_W@std@@@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_basic_ios_wchar_dtor, nullptr},
+    {"??0?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAE@PAV?$basic_streambuf@_WU?$char_traits@_W@std@@@1@_N@Z", 0, (void*)(uptr)&msvcp_basic_ostream_wchar_ctor, nullptr},
+    {"?cout@std@@3V?$basic_ostream@DU?$char_traits@D@std@@@1@A", 0, (void*)&g_msvcp_cout_obj[0], nullptr},
+    {"?_Osfx@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEXXZ", 0, (void*)(uptr)&msvcp_ostream_char_osfx, nullptr},
+    {"?flush@?$basic_ostream@DU?$char_traits@D@std@@@std@@QAEAAV12@XZ", 0, (void*)(uptr)&msvcp_ostream_char_flush, nullptr},
+    {"?setstate@?$basic_ios@DU?$char_traits@D@std@@@std@@QAEXH_N@Z", 0, (void*)(uptr)&msvcp_basic_ios_setstate, nullptr},
+    {"?sputn@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAE_JPBD_J@Z", 0, (void*)(uptr)&msvcp_streambuf_char_sputn, nullptr},
+    {"??0?$basic_ios@_WU?$char_traits@_W@std@@@std@@IAE@XZ", 0, (void*)(uptr)&msvcp_basic_ios_wchar_ctor, nullptr},
+    {"?setstate@?$basic_ios@_WU?$char_traits@_W@std@@@std@@QAEXH_N@Z", 0, (void*)(uptr)&msvcp_basic_ios_setstate, nullptr},
+    {"?flush@?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAEAAV12@XZ", 0, (void*)(uptr)&msvcp_ostream_wchar_flush, nullptr},
+    {"?_Osfx@?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAEXXZ", 0, (void*)(uptr)&msvcp_ostream_wchar_osfx, nullptr},
+    {"??0?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@IAE@XZ", 0, (void*)(uptr)&msvcp_basic_streambuf_wchar_ctor, nullptr},
+    {"?sputc@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@QAEG_W@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_sputc, nullptr},
+    {"?sputn@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@QAE_JPB_W_J@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_sputn, nullptr},
+    {"?id@?$codecvt@_WDU_Mbstatet@@@std@@2V0locale@2@A", 0, (void*)&g_msvcp_codecvt_wchar_id, nullptr},
+    {"?_BADOFF@std@@3_JB", 0, (void*)&g_msvcp_badoff, nullptr},
+    {"?id@?$ctype@_W@std@@2V0locale@2@A", 0, (void*)&g_msvcp_ctype_id, nullptr},
+    {"?uncaught_exception@std@@YA_NXZ", 0, (void*)(uptr)&msvcp_uncaught_exception, nullptr},
+    {"?_Init@locale@std@@CAPAV_Locimp@12@_N@Z", 0, (void*)(uptr)&msvcp_locale_init, nullptr},
+    {"?_New_Locimp@_Locimp@locale@std@@CAPAV123@ABV123@@Z", 0, (void*)(uptr)&msvcp_new_locimp, nullptr},
+    {"?sputc@?$basic_streambuf@DU?$char_traits@D@std@@@std@@QAEHD@Z", 0, (void*)(uptr)&msvcp_streambuf_char_sputc, nullptr},
+    {"??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAEAAV01@PBX@Z", 0, (void*)(uptr)&msvcp_ostream_wchar_print_ptr, nullptr},
+    {"?_Addfac@_Locimp@locale@std@@AAEXPAVfacet@23@I@Z", 0, (void*)(uptr)&msvcp_locimp_addfac, nullptr},
 };
 
 static const ModuleExport g_d3d12_exports[] = {
@@ -1499,6 +2352,7 @@ static const ModuleExport g_dcomp_exports[] = {
 };
 
 void ucrt_init(void) {
+    msvcp_ensure_globals();
     module_register_builtin("vcruntime140.dll", g_vcruntime140_exports,
                             (u32)ARRAY_SIZE(g_vcruntime140_exports), 0, nullptr);
     module_register_builtin("msvcp140.dll", g_msvcp140_exports,

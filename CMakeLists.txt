@@ -357,6 +357,9 @@ set(SOURCES
     src/win32/netapi32.cpp
     src/win32/wininet.cpp
     src/win32/winhttp.cpp
+    src/win32/wldap32.cpp
+    src/win32/idn.cpp
+    src/win32/normaliz.cpp
     src/win32/iphlpapi.cpp
     src/win32/bcrypt.cpp
     src/win32/mswsock.cpp
@@ -659,7 +662,9 @@ if(MEW4G_ENABLE_STEAM)
     list(APPEND SOURCES
         src/win32/steam_bridge.cpp
         src/generated/steam_bridge_generated.cpp
-        src/generated/steam_bridge_generated.S)
+        src/generated/steam_bridge_generated.S
+        src/generated/steam_legacy_generated.cpp
+        src/generated/steam_legacy_generated.S)
 endif()
 
 set(MEW4G_CONFIG_DEFS)

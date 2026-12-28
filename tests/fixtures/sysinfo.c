@@ -592,23 +592,44 @@ void entry(void) {
     {
         typedef int (WINAPI *IdnFn)(DWORD, LPCWSTR, int, LPWSTR, int);
         HMODULE kernel = GetModuleHandleA("kernel32.dll");
+        HMODULE normaliz = LoadLibraryA("normaliz.dll");
         IdnFn to_ascii = (IdnFn)GetProcAddress(kernel, "IdnToAscii");
         IdnFn to_unicode = (IdnFn)GetProcAddress(kernel, "IdnToUnicode");
         IdnFn nameprep = (IdnFn)GetProcAddress(kernel, "IdnToNameprepUnicode");
+        IdnFn norm_ascii = normaliz ? (IdnFn)GetProcAddress(normaliz, "IdnToAscii") : 0;
+        IdnFn norm_ord = normaliz ? (IdnFn)GetProcAddress(normaliz, (LPCSTR)1) : 0;
         WCHAR result[16];
         for (int i = 0; i < 16; ++i) result[i] = 0x5a5a;
-        if (!to_ascii || !to_unicode || !nameprep ||
+        if (!to_ascii || !to_unicode || !nameprep || !normaliz ||
+            !norm_ascii || !norm_ord || norm_ascii != norm_ord ||
             to_ascii(0, L"Example.com", -1, 0, 0) != 12 ||
             to_ascii(0, L"Example.com", -1, result, 12) != 12 ||
             lstrcmpW(result, L"example.com") || result[12] != 0x5a5a ||
-            to_unicode(0, L"test.com", 8, result, 8) != 8 ||
-            result[8] != L'c' || result[0] != L't' || result[7] != L'm' ||
             nameprep(0, L"EXAMPLE", -1, 0, 0) != 8 ||
             to_ascii(0, L"example.com", -1, result, 4) || GetLastError() != ERROR_INSUFFICIENT_BUFFER ||
-            to_ascii(0, L"t\u00e4st.de", -1, result, 16) ||
-            to_unicode(0, L"xn--tst-qla.de", -1, result, 16) ||
-            to_ascii(2, L"bad_name", -1, result, 16)) {
+            to_ascii(2, L"bad_name", -1, result, 16) || GetLastError() != ERROR_INVALID_NAME) {
             out("sysinfo idn conversion failed\n"); ExitProcess(30);
+        }
+        for (int i = 0; i < 16; ++i) result[i] = 0x5a5a;
+        if (to_unicode(0, L"test.com", 8, result, 8) != 8 ||
+            result[0] != L't' || result[7] != L'm' || result[8] != 0x5a5a) {
+            out("sysinfo idn explicit length failed\n"); ExitProcess(30);
+        }
+        for (int i = 0; i < 16; ++i) result[i] = 0x5a5a;
+        if (to_ascii(0, L"t\u00e4st.de", -1, result, 16) != 15 ||
+            lstrcmpW(result, L"xn--tst-qla.de") || result[15] != 0x5a5a ||
+            norm_ascii(0, L"t\u00e4st.de", -1, 0, 0) != 15) {
+            out("sysinfo idn punycode encode failed\n"); ExitProcess(30);
+        }
+        for (int i = 0; i < 16; ++i) result[i] = 0x5a5a;
+        if (to_unicode(0, L"xn--tst-qla.de", -1, result, 16) != 8 ||
+            lstrcmpW(result, L"t\u00e4st.de") || result[8] != 0x5a5a) {
+            out("sysinfo idn punycode decode failed\n"); ExitProcess(30);
+        }
+        for (int i = 0; i < 16; ++i) result[i] = 0x5a5a;
+        if (nameprep(0, L"EXAMPLE.com", -1, result, 16) != 12 ||
+            lstrcmpW(result, L"example.com") || result[12] != 0x5a5a) {
+            out("sysinfo idn nameprep failed\n"); ExitProcess(30);
         }
     }
     {
