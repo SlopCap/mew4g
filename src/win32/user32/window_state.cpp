@@ -1207,6 +1207,22 @@ extern "C" void user32_set_dxvk_fullscreen(void* sdl, bool fullscreen) {
     mew4g_mutex_unlock(&g_window_lock);
 }
 
+// Explicit guest style change back to a framed window: clear fullscreen
+// tracking even if the hidden window already reported focus loss.
+extern "C" void user32_force_clear_dxvk_fullscreen(void* sdl) {
+    if (!sdl)
+        return;
+    mew4g_mutex_lock(&g_window_lock);
+    for (u32 i = 0; i < g_window_count; i++) {
+        if (g_windows[i] && g_windows[i]->sdl == sdl) {
+            g_windows[i]->guest_fullscreen = false;
+            g_windows[i]->fullscreen_sized = false;
+            break;
+        }
+    }
+    mew4g_mutex_unlock(&g_window_lock);
+}
+
 // DXVK's WSI supplies the requested guest mode without changing the host
 // display. Keep cursor and Win32 client coordinates in that resolution.
 extern "C" void mew4g_dxvk_window_mode(void* sdl, i32 width, i32 height) {

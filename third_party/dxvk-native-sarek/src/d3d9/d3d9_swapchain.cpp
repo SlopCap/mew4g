@@ -235,7 +235,16 @@ namespace dxvk {
     m_presentParams = *pPresentParams;
     m_window = m_presentParams.hDeviceWindow;
 
+    // Apply initial window mode and fullscreen state before creating the
+    // Vulkan surface/presenter. The SDL3 Wayland WSI has to map and configure
+    // the window in its requested mode before the surface size is queried;
+    // creating the swap chain while the window is still hidden/windowed left
+    // the first fullscreen swap chain at the previous windowed size.
+    if (!m_presentParams.Windowed && FAILED(EnterFullscreenMode(pPresentParams, pFullscreenDisplayMode)))
+      throw DxvkError("D3D9: Failed to set initial fullscreen state");
+
     UpdatePresentRegion(nullptr, nullptr);
+
     if (m_window && !pDevice->GetOptions()->deferSurfaceCreation)
       CreatePresenter();
 
@@ -244,10 +253,6 @@ namespace dxvk {
     CreateHud();
 
     InitRamp();
-
-    // Apply initial window mode and fullscreen state
-    if (!m_presentParams.Windowed && FAILED(EnterFullscreenMode(pPresentParams, pFullscreenDisplayMode)))
-      throw DxvkError("D3D9: Failed to set initial fullscreen state");
   }
 
 
@@ -1050,6 +1055,13 @@ namespace dxvk {
     // Ensure that we can safely destroy the swap chain
     m_device->waitForSubmission(&m_presentStatus);
     m_device->waitForIdle();
+
+    // Reveal/configure the window in its final mode before sampling its
+    // client size for the swap chain. The guest may have changed window
+    // styles or requested a fullscreen mode while the SDL window was hidden.
+    if (mew4g_window_before_present)
+      mew4g_window_before_present(uint32_t(uintptr_t(m_window)));
+    UpdatePresentRegion(nullptr, nullptr);
 
     m_presentStatus.result = VK_SUCCESS;
 

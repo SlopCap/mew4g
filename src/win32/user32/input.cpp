@@ -1764,7 +1764,10 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
         bool was_visible = w->visible;
         bool visible = (flags & 0x0080) == 0;
         w->visible = visible;
+        bool defer_hide = !visible && !w->software && w->sdl;
         if (visible) {
+            w->hide_pending = false;
+            w->hide_deadline_ms = 0;
             w->style |= WS_VISIBLE;
             if (!was_visible) {
                 w->has_update = true;
@@ -1772,11 +1775,18 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
             }
         } else {
             w->style &= ~WS_VISIBLE;
+            if (defer_hide) {
+                w->hide_pending = true;
+                w->hide_deadline_ms = time_get_tick_count64() + 500;
+            } else {
+                w->hide_pending = false;
+            }
         }
-        ui_bridge_show_window(w->sdl, visible);
+        if (visible || !defer_hide)
+            ui_bridge_show_window(w->sdl, visible);
         if (visible && !was_visible && w->software)
             post_message(hwnd, WM_PAINT, 0, 0);
-        if (!visible) w->sdl_shown = false;
+        if (!visible && !defer_hide) w->sdl_shown = false;
         if (visible && g_mouse_relative && w->sdl)
             ui_bridge_set_relative_mouse(w->sdl, true);
     }
@@ -2186,6 +2196,30 @@ BOOL MEW4GAPI KillTimer(u32 hwnd, u32 id) {
 
 void user32_pump_timers(void) {
     u64 now = time_get_tick_count64();
+    // Flush deferred 3D-window hides (see ShowWindow / struct Window).
+    {
+        u32 handles[128];
+        void* sdls[128];
+        u32 count = 0;
+        mew4g_mutex_lock(&g_window_lock);
+        for (u32 i = 0; i < g_window_count && count < ARRAY_SIZE(handles); i++) {
+            Window* w = g_windows[i];
+            if (!w || !w->hide_pending || w->visible || w->destroying ||
+                now < w->hide_deadline_ms)
+                continue;
+            w->hide_pending = false;
+            w->sdl_shown = false;
+            handles[count] = w->handle;
+            sdls[count] = w->sdl;
+            count++;
+        }
+        mew4g_mutex_unlock(&g_window_lock);
+        for (u32 i = 0; i < count; i++) {
+            Window* w = window_from_handle(handles[i]);
+            if (w && w->sdl == sdls[i] && !w->visible)
+                ui_bridge_show_window(sdls[i], false);
+        }
+    }
     mew4g_mutex_lock(&g_timer_lock);
     for (u32 i = 0; i < ARRAY_SIZE(g_timers); i++) {
         WinTimer* t = &g_timers[i];

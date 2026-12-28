@@ -854,6 +854,11 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
     }
     bool visible = !(cmd == SW_HIDE);
     bool was_visible = w->visible;
+    bool defer_hide = !visible && !w->software && w->sdl;
+    if (visible) {
+        w->hide_pending = false;
+        w->hide_deadline_ms = 0;
+    }
     LOG_DEBUG("user32: ShowWindow(%08x, %d) -> visible=%d", hwnd, cmd, visible ? 1 : 0);
     // Track the minimized state separately: WM_SIZE(SIZE_MINIMIZED) and
     // IsIconic are observable even though the surface stays mapped here.
@@ -959,6 +964,12 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
         }
     } else {
         w->style &= ~WS_VISIBLE;
+        if (defer_hide) {
+            w->hide_pending = true;
+            w->hide_deadline_ms = time_get_tick_count64() + 500;
+        } else {
+            w->hide_pending = false;
+        }
     }
     bool is_software = w->software;
     u32 cur_style = w->style;
@@ -981,10 +992,11 @@ BOOL MEW4GAPI ShowWindow(u32 hwnd, i32 cmd) {
         SendMessageA(hwnd, WM_SIZE, size_type,
                      (u32)(((u32)size_h << 16) | ((u32)size_w & 0xffff)));
     }
-    ui_bridge_show_window(w->sdl, visible);
+    if (visible || !defer_hide)
+        ui_bridge_show_window(w->sdl, visible);
     if (visible && !was_visible && is_software)
         post_message(hwnd, WM_PAINT, 0, 0);
-    if (!visible)
+    if (!visible && !defer_hide)
         w->sdl_shown = false;
     if (visible && !is_iconic && g_mouse_relative && w->sdl)
         ui_bridge_set_relative_mouse(w->sdl, true);
@@ -1831,9 +1843,22 @@ i32 MEW4GAPI SetWindowLongA(u32 hwnd, i32 index, i32 value) {
         w->userdata = (u32)value;
     } else if (index == -16) {
         old = (i32)w->style;
+        u32 old_style = w->style;
         w->style = (u32)value;
         // Fullscreen is tracked separately from style; DXVK owns it on Vulkan.
         window_sync_border(w->sdl, w->style);
+        // Games that toggle fullscreen by destroying and recreating their D3D
+        // device (Sonic Mania) return to a framed window without sending the
+        // WSI leave-fullscreen event. Detect the borderless -> framed style
+        // transition so SDL exits desktop fullscreen and applies the pending
+        // windowed geometry instead of remaining stuck fullscreen.
+        bool was_borderless = (old_style & WS_POPUP_) &&
+                              !(old_style & (WS_CAPTION_ | WS_THICKFRAME_));
+        bool now_framed = (w->style & (WS_CAPTION_ | WS_THICKFRAME_)) != 0;
+        if (w->sdl && was_borderless && now_framed) {
+            user32_force_clear_dxvk_fullscreen(w->sdl);
+            ui_bridge_set_window_fullscreen(w->sdl, false, 0, 0, 0);
+        }
     } else if (index == -20) {
         old = (i32)w->exstyle;
         w->exstyle = (u32)value;

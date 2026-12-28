@@ -194,6 +194,11 @@ static bool window_reconcile_windowed(UiWindowState* st) {
     if (!st || window_is_fullscreen(st))
         return false;
     SDL_Window* win = st->window;
+    // Geometry/decorations requested while a window is hidden can be ignored
+    // by Wayland until the surface is mapped. Keep them pending and apply
+    // them in window_show_now() once the window is visible.
+    if (SDL_GetWindowFlags(win) & SDL_WINDOW_HIDDEN)
+        return false;
     bool changed = false;
     if (st->border_pending) {
         if (SDL_SetWindowBordered(win, st->bordered) &&
@@ -268,6 +273,17 @@ static bool window_show_now(SDL_Window* window) {
     if (st && !st->software && st->fullscreen_requested) {
         st->fullscreen_retries = 0;
         window_apply_fullscreen(st);
+    } else if (st && !st->software &&
+               (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN)) {
+        // A leave-fullscreen request made while the window was hidden may not
+        // have taken effect yet on Wayland; finish it before re-applying the
+        // pending windowed geometry.
+        if (SDL_SetWindowFullscreen(window, false)) {
+            st->sync_pending = true;
+            st->fullscreen_confirmed = false;
+        } else {
+            LOG_WARN("bridge: leaving fullscreen failed: %s", SDL_GetError());
+        }
     }
     // Map + configure the window before the caller returns. The first D3D
     // present creates its Vulkan surface/swap chain right after this; if the
@@ -1375,7 +1391,7 @@ static void* ui_set_window_fullscreen_main(void* p) {
     // fullscreen on Alt-Tab / focus loss. Explicit in-game switches to
     // windowed mode happen while the window has input focus.
     if (!call->fullscreen && st->fullscreen_requested &&
-        !(SDL_GetWindowFlags(win) & SDL_WINDOW_INPUT_FOCUS)) {
+        !(SDL_GetWindowFlags(win) & (SDL_WINDOW_INPUT_FOCUS | SDL_WINDOW_HIDDEN))) {
         call->result = true;
         return (void*)1;
     }
@@ -2172,7 +2188,6 @@ void ui_bridge_pump(void) {
     // to date before queued presents run, and bound the call drain so steady
     // guest traffic cannot starve compositor event delivery.
     ui_bridge_poll_sdl_events();
-
     mew4g_mutex_lock(&g_queue_lock);
     u32 budget = g_count;
     mew4g_mutex_unlock(&g_queue_lock);

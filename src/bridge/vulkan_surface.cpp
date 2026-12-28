@@ -15,15 +15,16 @@ struct SurfaceArgs {
 
 static void* create_surface_main(void* p) {
     SurfaceArgs* a = (SurfaceArgs*)p;
+    // Give the window a Wayland surface role and apply its requested mode
+    // before creating the Vulkan surface. The swap chain is sized from the
+    // surface's current extent right after this call; creating it while the
+    // window is still hidden/windowed left D3D9 fullscreen swap chains at the
+    // old windowed size.
+    ui_bridge_reveal_swapchain_window(a->window);
     a->result = SDL_Vulkan_CreateSurface((SDL_Window*)a->window,
                                          (VkInstance)a->instance,
                                          nullptr,
                                          (VkSurfaceKHR*)a->surface) ? 1 : 0;
-    if (a->result) {
-        // The swap chain will attach buffers to this Wayland surface as soon
-        // as it presents; give it a role first (see the header comment).
-        ui_bridge_reveal_swapchain_window(a->window);
-    }
     return (void*)(uptr)a->result;
 }
 

@@ -88,6 +88,12 @@ struct Window {
     bool visible;    // guest intent (ShowWindow)
     bool iconic;     // guest intent (ShowWindow(SW_MINIMIZE))
     bool sdl_shown;  // first-frame reveal request accepted, not compositor focus
+    // Briefly defer SDL_HideWindow for 3D windows: fullscreen toggles commonly
+    // hide and immediately re-show the same window, and destroying the
+    // Wayland toplevel drops keyboard focus/activation so the re-shown window
+    // can remain invisible behind other windows.
+    bool hide_pending;
+    u64 hide_deadline_ms;
     bool software; // painted with GDI rather than a 3D swap chain
     u32* backbuffer;
     i32 back_w;
@@ -1367,6 +1373,7 @@ Window* window_from_handle(u32 hwnd);
 bool window_fullscreen_active(const Window* w);
 u32 window_owner_thread(u32 hwnd);
 void window_set_wined3d_fullscreen(Window* w, bool fullscreen);
+extern "C" void user32_force_clear_dxvk_fullscreen(void* sdl);
 void window_sync_border(void* sdl, u32 style);
 void window_sync_window(Window* w);
 i32 MEW4GCDECL wsprintfA(char* buf, const char* fmt, ...);
