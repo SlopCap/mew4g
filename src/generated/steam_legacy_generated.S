@@ -9844,7 +9844,7 @@ steam_legacy_stub_191:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 12(%edx), %ebx
+	movl 8(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -9895,7 +9895,7 @@ steam_legacy_stub_192:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 8(%edx), %ebx
+	movl 4(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -9946,7 +9946,7 @@ steam_legacy_stub_193:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 28(%edx), %ebx
+	movl 16(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -9997,7 +9997,7 @@ steam_legacy_stub_194:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 24(%edx), %ebx
+	movl 12(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -10652,7 +10652,7 @@ steam_legacy_stub_207:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 140(%edx), %ebx
+	movl 72(%edx), %ebx
 	movl %esp, %ecx
 	subl $35, %ecx
 	andl $-16, %ecx
@@ -10707,7 +10707,7 @@ steam_legacy_stub_208:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 136(%edx), %ebx
+	movl 68(%edx), %ebx
 	movl %esp, %ecx
 	subl $35, %ecx
 	andl $-16, %ecx
@@ -11820,7 +11820,7 @@ steam_legacy_stub_229:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 316(%edx), %ebx
+	movl 160(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -11871,7 +11871,7 @@ steam_legacy_stub_230:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 312(%edx), %ebx
+	movl 156(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -11922,7 +11922,7 @@ steam_legacy_stub_231:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 332(%edx), %ebx
+	movl 168(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -11975,7 +11975,7 @@ steam_legacy_stub_232:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 328(%edx), %ebx
+	movl 164(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -27307,10 +27307,12 @@ steam_legacy_stub_528:
 	movl (%eax), %edx
 	movl 0(%edx), %ebx
 	movl %esp, %ecx
-	subl $19, %ecx
+	subl $23, %ecx
 	andl $-16, %ecx
 	movl %ecx, %esp
 	movl %eax, 0(%esp)
+	movl 4(%ebp), %ecx
+	movl %ecx, 4(%esp)
 #ifdef MEW4G_STATIC_MUSL
 	movw %fs, %ax
 	testw %ax, %ax
@@ -27337,7 +27339,7 @@ steam_legacy_stub_528:
 	popl %ebx
 	popl %esi
 	popl %ebp
-	addl $4, %esp
+	addl $8, %esp
 	pushl %ecx
 	ret
 	.size steam_legacy_stub_528, .-steam_legacy_stub_528
@@ -27352,7 +27354,7 @@ steam_legacy_stub_529:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 4(%edx), %ebx
+	movl 8(%edx), %ebx
 	movl %esp, %ecx
 	subl $19, %ecx
 	andl $-16, %ecx
@@ -27399,7 +27401,7 @@ steam_legacy_stub_530:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 8(%edx), %ebx
+	movl 12(%edx), %ebx
 	movl %esp, %ecx
 	subl $19, %ecx
 	andl $-16, %ecx
@@ -27446,7 +27448,7 @@ steam_legacy_stub_531:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 12(%edx), %ebx
+	movl 16(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -27497,7 +27499,7 @@ steam_legacy_stub_532:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 16(%edx), %ebx
+	movl 20(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -27546,7 +27548,7 @@ steam_legacy_stub_533:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 20(%edx), %ebx
+	movl 24(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -27599,7 +27601,7 @@ steam_legacy_stub_534:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 24(%edx), %ebx
+	movl 28(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -27652,7 +27654,7 @@ steam_legacy_stub_535:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 28(%edx), %ebx
+	movl 32(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -27701,7 +27703,7 @@ steam_legacy_stub_536:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 32(%edx), %ebx
+	movl 36(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -27750,7 +27752,7 @@ steam_legacy_stub_537:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 36(%edx), %ebx
+	movl 40(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -27799,7 +27801,7 @@ steam_legacy_stub_538:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 40(%edx), %ebx
+	movl 44(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -27848,7 +27850,7 @@ steam_legacy_stub_539:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 44(%edx), %ebx
+	movl 48(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -27901,7 +27903,7 @@ steam_legacy_stub_540:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 48(%edx), %ebx
+	movl 52(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -27952,7 +27954,7 @@ steam_legacy_stub_541:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 52(%edx), %ebx
+	movl 56(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28003,7 +28005,7 @@ steam_legacy_stub_542:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 56(%edx), %ebx
+	movl 60(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28054,7 +28056,7 @@ steam_legacy_stub_543:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 60(%edx), %ebx
+	movl 64(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28105,7 +28107,7 @@ steam_legacy_stub_544:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 64(%edx), %ebx
+	movl 68(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -28158,7 +28160,7 @@ steam_legacy_stub_545:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 68(%edx), %ebx
+	movl 72(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28209,7 +28211,7 @@ steam_legacy_stub_546:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 72(%edx), %ebx
+	movl 76(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -28262,7 +28264,7 @@ steam_legacy_stub_547:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 76(%edx), %ebx
+	movl 80(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -28315,7 +28317,7 @@ steam_legacy_stub_548:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 80(%edx), %ebx
+	movl 84(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -28368,7 +28370,7 @@ steam_legacy_stub_549:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 84(%edx), %ebx
+	movl 88(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28419,7 +28421,7 @@ steam_legacy_stub_550:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 88(%edx), %ebx
+	movl 92(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28470,7 +28472,7 @@ steam_legacy_stub_551:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 92(%edx), %ebx
+	movl 96(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28521,7 +28523,7 @@ steam_legacy_stub_552:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 96(%edx), %ebx
+	movl 100(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -28570,7 +28572,7 @@ steam_legacy_stub_553:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 100(%edx), %ebx
+	movl 104(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -28619,7 +28621,7 @@ steam_legacy_stub_554:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 104(%edx), %ebx
+	movl 108(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -28668,7 +28670,7 @@ steam_legacy_stub_555:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 108(%edx), %ebx
+	movl 112(%edx), %ebx
 	movl %esp, %ecx
 	subl $35, %ecx
 	andl $-16, %ecx
@@ -28723,7 +28725,7 @@ steam_legacy_stub_556:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 112(%edx), %ebx
+	movl 116(%edx), %ebx
 	movl %esp, %ecx
 	subl $23, %ecx
 	andl $-16, %ecx
@@ -28772,7 +28774,7 @@ steam_legacy_stub_557:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 116(%edx), %ebx
+	movl 120(%edx), %ebx
 	movl %esp, %ecx
 	subl $31, %ecx
 	andl $-16, %ecx
@@ -28825,7 +28827,7 @@ steam_legacy_stub_558:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 120(%edx), %ebx
+	movl 124(%edx), %ebx
 	movl %esp, %ecx
 	subl $47, %ecx
 	andl $-16, %ecx
@@ -28886,7 +28888,7 @@ steam_legacy_stub_559:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 124(%edx), %ebx
+	movl 128(%edx), %ebx
 	movl %esp, %ecx
 	subl $35, %ecx
 	andl $-16, %ecx
@@ -28941,7 +28943,7 @@ steam_legacy_stub_560:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 128(%edx), %ebx
+	movl 132(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -28992,7 +28994,7 @@ steam_legacy_stub_561:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 132(%edx), %ebx
+	movl 136(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -29043,7 +29045,7 @@ steam_legacy_stub_562:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 136(%edx), %ebx
+	movl 140(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -29094,7 +29096,7 @@ steam_legacy_stub_563:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 140(%edx), %ebx
+	movl 144(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -29145,7 +29147,7 @@ steam_legacy_stub_564:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 144(%edx), %ebx
+	movl 148(%edx), %ebx
 	movl %esp, %ecx
 	subl $27, %ecx
 	andl $-16, %ecx
@@ -30876,7 +30878,7 @@ steam_legacy_stub_597:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 268(%edx), %ebx
+	movl 140(%edx), %ebx
 	movl %esp, %ecx
 	subl $43, %ecx
 	andl $-16, %ecx
@@ -30935,7 +30937,7 @@ steam_legacy_stub_598:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 264(%edx), %ebx
+	movl 136(%edx), %ebx
 	movl %esp, %ecx
 	subl $47, %ecx
 	andl $-16, %ecx
@@ -30996,7 +30998,7 @@ steam_legacy_stub_599:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 260(%edx), %ebx
+	movl 132(%edx), %ebx
 	movl %esp, %ecx
 	subl $43, %ecx
 	andl $-16, %ecx
@@ -31055,7 +31057,7 @@ steam_legacy_stub_600:
 	movl %ecx, %eax
 	movl 4(%eax), %eax
 	movl (%eax), %edx
-	movl 256(%edx), %ebx
+	movl 128(%edx), %ebx
 	movl %esp, %ecx
 	subl $43, %ecx
 	andl $-16, %ecx

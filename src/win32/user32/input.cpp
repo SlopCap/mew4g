@@ -1761,10 +1761,13 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
     if (move || resize)
         apply_cursor_clip(w); // SDL's mouse rect is window-relative
     if (flags & (0x0040 | 0x0080)) { // SWP_SHOWWINDOW / SWP_HIDEWINDOW
+        mew4g_mutex_lock(&g_window_lock);
         bool was_visible = w->visible;
         bool visible = (flags & 0x0080) == 0;
         w->visible = visible;
         bool defer_hide = !visible && !w->software && w->sdl;
+        bool is_software = w->software;
+        void* sdl = w->sdl;
         if (visible) {
             w->hide_pending = false;
             w->hide_deadline_ms = 0;
@@ -1780,15 +1783,16 @@ BOOL MEW4GAPI SetWindowPos(u32 hwnd, u32 after, i32 x, i32 y, i32 cx, i32 cy, u3
                 w->hide_deadline_ms = time_get_tick_count64() + 500;
             } else {
                 w->hide_pending = false;
+                w->sdl_shown = false;
             }
         }
+        mew4g_mutex_unlock(&g_window_lock);
         if (visible || !defer_hide)
-            ui_bridge_show_window(w->sdl, visible);
-        if (visible && !was_visible && w->software)
+            ui_bridge_show_window(sdl, visible);
+        if (visible && !was_visible && is_software)
             post_message(hwnd, WM_PAINT, 0, 0);
-        if (!visible && !defer_hide) w->sdl_shown = false;
-        if (visible && g_mouse_relative && w->sdl)
-            ui_bridge_set_relative_mouse(w->sdl, true);
+        if (visible && g_mouse_relative && sdl)
+            ui_bridge_set_relative_mouse(sdl, true);
     }
     // Windows applies the position/size and then lets the window procedure see
     // WM_SIZE/WM_MOVE (through WM_WINDOWPOSCHANGED). The SDL resize event is
@@ -2208,15 +2212,26 @@ void user32_pump_timers(void) {
                 now < w->hide_deadline_ms)
                 continue;
             w->hide_pending = false;
-            w->sdl_shown = false;
             handles[count] = w->handle;
             sdls[count] = w->sdl;
             count++;
         }
         mew4g_mutex_unlock(&g_window_lock);
         for (u32 i = 0; i < count; i++) {
-            Window* w = window_from_handle(handles[i]);
-            if (w && w->sdl == sdls[i] && !w->visible)
+            bool do_hide = false;
+            mew4g_mutex_lock(&g_window_lock);
+            for (u32 j = 0; j < g_window_count; j++) {
+                Window* w = g_windows[j];
+                if (w && w->handle == handles[i]) {
+                    if (w->sdl == sdls[i] && !w->visible && !w->hide_pending) {
+                        w->sdl_shown = false;
+                        do_hide = true;
+                    }
+                    break;
+                }
+            }
+            mew4g_mutex_unlock(&g_window_lock);
+            if (do_hide)
                 ui_bridge_show_window(sdls[i], false);
         }
     }

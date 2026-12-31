@@ -629,7 +629,7 @@ Status to_unicode_impl(u32 flags, const u16* input, i32 input_len, u16** out, i3
     if (flags & ~kKnownFlags)
         return kInvalidFlags;
     CpVec raw;
-    Status st = decode_utf16(input, input_len, false, &raw);
+    Status st = decode_utf16(input, input_len, true, &raw);
     if (st != kOk) {
         cp_free(&raw);
         return st;
@@ -637,12 +637,6 @@ Status to_unicode_impl(u32 flags, const u16* input, i32 input_len, u16** out, i3
     if (raw.len == 0) {
         cp_free(&raw);
         return kInvalidName;
-    }
-    for (u32 i = 0; i < raw.len; i++) {
-        if (raw.d[i] >= 0x80) {
-            cp_free(&raw);
-            return kInvalidName;
-        }
     }
 
     CpVec unicode;
@@ -652,56 +646,23 @@ Status to_unicode_impl(u32 flags, const u16* input, i32 input_len, u16** out, i3
         while (i < raw.len && raw.d[i] != '.')
             i++;
         u32 seg_len = i - start;
-        if (seg_len == 0 || seg_len > 63) {
+        if (seg_len == 0) {
             st = kInvalidName;
             break;
         }
-        u8 label[64];
+        bool ascii_only = true;
         for (u32 j = 0; j < seg_len; j++) {
-            u32 cp = raw.d[start + j];
-            if (cp >= 'A' && cp <= 'Z')
-                cp += 'a' - 'A';
-            label[j] = (u8)cp;
-        }
-        if (flags & kFlagUseStd3AsciiRules) {
-            for (u32 j = 0; j < seg_len; j++) {
-                if (!is_ldh(label[j])) {
-                    st = kInvalidName;
-                    break;
-                }
-            }
-            if (st == kOk && (label[0] == '-' || label[seg_len - 1] == '-'))
-                st = kInvalidName;
-            if (st != kOk)
+            if (raw.d[start + j] >= 0x80) {
+                ascii_only = false;
                 break;
+            }
         }
-        if (seg_len >= 4 && label[0] == 'x' && label[1] == 'n' &&
-            label[2] == '-' && label[3] == '-') {
-            CpVec decoded;
-            st = punycode_decode(label + 4, seg_len - 4, &decoded);
+        if (!ascii_only) {
             CpVec prepared;
-            if (st == kOk)
-                st = prep_codepoints(decoded.d, decoded.len,
-                                     (flags & kFlagAllowUnassigned) != 0, &prepared);
+            st = prep_codepoints(raw.d + start, seg_len,
+                                 (flags & kFlagAllowUnassigned) != 0, &prepared);
             if (st == kOk)
                 st = validate_label(prepared.d, prepared.len, flags);
-            bool non_ascii = false;
-            if (st == kOk) {
-                for (u32 j = 0; j < prepared.len; j++) {
-                    if (prepared.d[j] >= 0x80) {
-                        non_ascii = true;
-                        break;
-                    }
-                }
-                if (!non_ascii)
-                    st = kInvalidName;
-            }
-            ByteVec reencoded;
-            if (st == kOk)
-                st = punycode_encode(prepared.d, prepared.len, &reencoded);
-            if (st == kOk && (reencoded.len != seg_len - 4 ||
-                              memcmp(reencoded.d, label + 4, reencoded.len) != 0))
-                st = kInvalidName;
             if (st == kOk) {
                 for (u32 j = 0; j < prepared.len; j++) {
                     if (!cp_push(&unicode, prepared.d[j])) {
@@ -710,20 +671,83 @@ Status to_unicode_impl(u32 flags, const u16* input, i32 input_len, u16** out, i3
                     }
                 }
             }
-            cp_free(&decoded);
             cp_free(&prepared);
-            byte_free(&reencoded);
             if (st != kOk)
                 break;
         } else {
-            for (u32 j = 0; j < seg_len; j++) {
-                if (!cp_push(&unicode, label[j])) {
-                    st = kOutOfMemory;
-                    break;
-                }
-            }
-            if (st != kOk)
+            if (seg_len > 63) {
+                st = kInvalidName;
                 break;
+            }
+            u8 label[64];
+            for (u32 j = 0; j < seg_len; j++) {
+                u32 cp = raw.d[start + j];
+                if (cp >= 'A' && cp <= 'Z')
+                    cp += 'a' - 'A';
+                label[j] = (u8)cp;
+            }
+            if (flags & kFlagUseStd3AsciiRules) {
+                for (u32 j = 0; j < seg_len; j++) {
+                    if (!is_ldh(label[j])) {
+                        st = kInvalidName;
+                        break;
+                    }
+                }
+                if (st == kOk && (label[0] == '-' || label[seg_len - 1] == '-'))
+                    st = kInvalidName;
+                if (st != kOk)
+                    break;
+            }
+            if (seg_len >= 4 && label[0] == 'x' && label[1] == 'n' &&
+                label[2] == '-' && label[3] == '-') {
+                CpVec decoded;
+                st = punycode_decode(label + 4, seg_len - 4, &decoded);
+                CpVec prepared;
+                if (st == kOk)
+                    st = prep_codepoints(decoded.d, decoded.len,
+                                         (flags & kFlagAllowUnassigned) != 0, &prepared);
+                if (st == kOk)
+                    st = validate_label(prepared.d, prepared.len, flags);
+                bool non_ascii = false;
+                if (st == kOk) {
+                    for (u32 j = 0; j < prepared.len; j++) {
+                        if (prepared.d[j] >= 0x80) {
+                            non_ascii = true;
+                            break;
+                        }
+                    }
+                    if (!non_ascii)
+                        st = kInvalidName;
+                }
+                ByteVec reencoded;
+                if (st == kOk)
+                    st = punycode_encode(prepared.d, prepared.len, &reencoded);
+                if (st == kOk && (reencoded.len != seg_len - 4 ||
+                                  memcmp(reencoded.d, label + 4, reencoded.len) != 0))
+                    st = kInvalidName;
+                if (st == kOk) {
+                    for (u32 j = 0; j < prepared.len; j++) {
+                        if (!cp_push(&unicode, prepared.d[j])) {
+                            st = kOutOfMemory;
+                            break;
+                        }
+                    }
+                }
+                cp_free(&decoded);
+                cp_free(&prepared);
+                byte_free(&reencoded);
+                if (st != kOk)
+                    break;
+            } else {
+                for (u32 j = 0; j < seg_len; j++) {
+                    if (!cp_push(&unicode, label[j])) {
+                        st = kOutOfMemory;
+                        break;
+                    }
+                }
+                if (st != kOk)
+                    break;
+            }
         }
         if (i < raw.len) {
             if (!cp_push(&unicode, '.')) {

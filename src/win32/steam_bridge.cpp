@@ -482,6 +482,7 @@ static u32 iface_by_name(const char* name);
 // exact-version implementation object when asked for e.g. "SteamUser019";
 // wrap it with the version-exact Windows vtable so guest thiscall dispatch
 // reaches the right host method.  One wrapper object is kept per descriptor.
+static mew4g_mutex_t g_legacy_iface_lock = MEW4G_MUTEX_INITIALIZER;
 static void* g_legacy_iface_objects[256] = {};
 static void* wrap_legacy_desc(const SteamLegacyIfaceDesc* desc, void* host_iface) {
     if (!desc || !host_iface)
@@ -489,18 +490,22 @@ static void* wrap_legacy_desc(const SteamLegacyIfaceDesc* desc, void* host_iface
     usize index = (usize)(desc - g_steam_legacy_ifaces);
     if (index >= ARRAY_SIZE(g_legacy_iface_objects))
         return nullptr;
+    mew4g_mutex_lock(&g_legacy_iface_lock);
     if (!g_legacy_iface_objects[index]) {
         void** obj = (void**)calloc(1, 8);
-        if (!obj)
+        if (!obj) {
+            mew4g_mutex_unlock(&g_legacy_iface_lock);
             return nullptr;
+        }
         obj[0] = desc->vtable;
         g_legacy_iface_objects[index] = obj;
     }
-    ((void**)g_legacy_iface_objects[index])[1] = host_iface;
+    void* obj = g_legacy_iface_objects[index];
+    ((void**)obj)[1] = host_iface;
+    mew4g_mutex_unlock(&g_legacy_iface_lock);
     LOG_DEBUG("steam: legacy iface %s (%s) host=%p obj=%p vtbl=%p",
-              desc->name, desc->version, host_iface,
-              g_legacy_iface_objects[index], desc->vtable);
-    return g_legacy_iface_objects[index];
+              desc->name, desc->version, host_iface, obj, desc->vtable);
+    return obj;
 }
 
 static void* wrap_legacy_client017(void* raw_host);
@@ -1550,7 +1555,7 @@ STEAM_CALL void* SteamUserStats() {
 }
 STEAM_CALL void* SteamClient() {
     load_host();
-    if (g_host && (g_client_iface_version <= 0 || g_client_iface_version <= 17) &&
+    if (g_host && g_client_iface_version > 0 && g_client_iface_version <= 17 &&
         p_CreateInterface) {
         void* host_iface = nullptr;
         {

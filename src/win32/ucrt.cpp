@@ -486,13 +486,10 @@ static void* MEW4GCDECL ucrt_tmpfile(void) {
     return f;
 }
 
-static i64 MEW4GCDECL ucrt_lseeki64(void* stream, i64 offset, i32 origin) {
-    FILE* fp = ucrt_fp(stream);
-    if (!fp)
+static i64 MEW4GCDECL ucrt_lseeki64(i32 fd, i64 offset, i32 origin) {
+    if (fd < 0)
         return -1;
-    if (fseeko(fp, (off_t)offset, origin) != 0)
-        return -1;
-    off_t pos = ftello(fp);
+    off_t pos = lseek(fd, (off_t)offset, origin);
     return pos < 0 ? -1 : (i64)pos;
 }
 
@@ -731,12 +728,8 @@ static i32 MEW4GCDECL ucrt_isalnum(i32 c) { return isalnum(c & 0xff); }
 static i32 MEW4GCDECL ucrt_isdigit(i32 c) { return isdigit(c & 0xff); }
 static i32 MEW4GCDECL ucrt_isxdigit(i32 c) { return isxdigit(c & 0xff); }
 static i32 MEW4GCDECL ucrt_strcpy_s(char* dst, u32 size, const char* src) {
-    if (!dst || !src)
+    if (!dst || !src || size == 0)
         return 22; // EINVAL
-    if (size == 0) {
-        dst[0] = 0;
-        return 22;
-    }
     usize len = strlen(src);
     if (len + 1 > size) {
         dst[0] = 0;
@@ -1069,14 +1062,17 @@ static i32 MEW4GCDECL ucrt_open(const char* path, i32 flags, ...) {
     if (flags & 0x200) host_flags |= O_TRUNC;
     if (flags & 0x8) host_flags |= O_APPEND;
     if (flags & 0x400) host_flags |= O_EXCL;
-    int mode = 0666;
+    int posix_mode = 0666;
     if (flags & 0x100) {
         va_list ap;
         va_start(ap, flags);
-        mode = va_arg(ap, int);
+        int pmode = va_arg(ap, int);
         va_end(ap);
+        // Map Windows _S_IREAD (0400) / _S_IWRITE (0200) without creating
+        // unreadable write-only files on POSIX.
+        posix_mode = (pmode & 0200) ? 0666 : 0444;
     }
-    return open(host, host_flags, mode);
+    return open(host, host_flags, posix_mode);
 }
 static i32 MEW4GCDECL ucrt_fseeki64(void* stream, i64 off, i32 origin) {
     FILE* fp = ucrt_fp(stream);
@@ -1530,8 +1526,14 @@ msvcp_locimp_dtor(void* self, u32 flags) {
         return self;
     u32* d = (u32*)self;
     void** vec = (void**)(uptr)d[2];
-    if (vec)
+    u32 cnt = d[3];
+    if (vec) {
+        for (u32 i = 0; i < cnt; i++) {
+            if (vec[i])
+                msvcp_facet_decref(vec[i]);
+        }
         free(vec);
+    }
     char* name = (char*)(uptr)d[6];
     if (name)
         free(name);
@@ -1598,7 +1600,7 @@ msvcp_locale_id_op(u32* self) {
     return *self;
 }
 
-static void* MEW4GCDECL msvcp_locale_init(i32 inc_ref) {
+static void* MEW4GCDECL msvcp_locale_init(u8 inc_ref) {
     msvcp_ensure_globals();
     if (inc_ref)
         __atomic_add_fetch(&g_msvcp_dummy_locimp[1], 1, __ATOMIC_RELAXED);
