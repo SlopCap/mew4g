@@ -76,7 +76,7 @@ lib_d3d9 = d3d9_dep
 lib_d3d9_static = d3d9_static_dep
 
 if get_option('enable_gl')
-  d3d9_gl_dll = shared_library('d3d9_gl'+dll_ext, d3d9_src + d3d9_gl_src, glsl_generator.process(d3d9_shaders), d3d9_res,
+  d3d9_gl_dll = shared_library('d3d9_gl'+dll_ext, d3d9_src + d3d9_gl_src, d3d9_res,
     name_prefix         : '',
     dependencies        : [ dxso_gl_dep, dxgl_dep ],
     include_directories : dxvk_include_path,

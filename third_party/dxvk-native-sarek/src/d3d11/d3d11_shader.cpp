@@ -46,6 +46,7 @@ namespace dxvk {
       : module.compile                 (*pDxbcModuleInfo, name);
     m_shader->setShaderKey(*pShaderKey);
     
+#ifndef DXVK_BACKEND_GL
     if (dumpPath.size() != 0) {
       std::string dumpFile = str::topath(str::format(dumpPath, "/", name, ".spv").c_str());
       std::ofstream dumpStream(
@@ -54,6 +55,7 @@ namespace dxvk {
       
       m_shader->dump(dumpStream);
     }
+#endif
     
     // Create shader constant buffer if necessary
     const DxvkShaderCreateInfo& shaderInfo = m_shader->info();

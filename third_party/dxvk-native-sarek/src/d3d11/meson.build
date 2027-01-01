@@ -103,8 +103,7 @@ d3d11_static = static_library(so_prefix+'d3d11_static', dxgi_common_src + d3d11_
   override_options    : ['cpp_std='+dxvk_cpp_std])
 
 if get_option('enable_gl')
-  d3d11_gl_dll = shared_library('d3d11_gl'+dll_ext, dxgi_common_src + d3d11_src + d3d10_src,
-      glsl_generator.process(d3d11_shaders), d3d11_res,
+  d3d11_gl_dll = shared_library('d3d11_gl'+dll_ext, dxgi_common_src + d3d11_src + d3d10_src, d3d11_res,
     name_prefix         : '',
     dependencies        : [ lib_dxgi, dxbc_gl_dep, dxgl_dep ],
     include_directories : dxvk_include_path,
