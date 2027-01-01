@@ -305,38 +305,49 @@ static void* delete_context_main(void* p) {
     return nullptr;
 }
 
-struct FlushDrawableArgs {
-    void* drawable;
+struct ResizeDrawableArgs {
+    void* old_drawable;
     void* context;
+    i32 w;
+    i32 h;
+    void* new_drawable;
 };
 
-// On Wayland/EGL (Mesa dri2_wl), resizing a wl_egl_window does not reallocate
-// its attached backbuffer until eglSwapBuffers() releases it. Because private
-// drawables never swap during normal presentation, flush one non-blocking swap
-// (interval 0) on the main thread after growing a drawable.
-static void* flush_drawable_main(void* p) {
-    FlushDrawableArgs* a = (FlushDrawableArgs*)p;
-    if (!a->drawable || !a->context)
+// Hidden Wayland surfaces do not resize their EGL backbuffer: SDL_SetWindowSize
+// updates SDL's reported window size, but the underlying wl_egl_window keeps
+// the size it had when the hidden window was created. dxgl creates its GL
+// context on a tiny hidden window before the game window is known, so growing
+// the private drawable must replace its window. The same GL context can be
+// made current on the replacement window; its objects and state stay intact.
+static void* resize_drawable_main(void* p) {
+    ResizeDrawableArgs* a = (ResizeDrawableArgs*)p;
+    gl_context_prepare_window();
+    void* drawable = ui_bridge_create_gl_drawable(a->w, a->h);
+    if (!drawable)
         return nullptr;
-    if (gl_context_make_current(a->drawable, a->context) == 0) {
-        gl_context_set_swap_interval(0);
-        gl_context_swap(a->drawable);
+    if (a->context) {
+        if (gl_context_make_current(drawable, a->context) != 0) {
+            ui_bridge_destroy_window(drawable);
+            return nullptr;
+        }
         gl_context_make_current(nullptr, nullptr);
     }
+    if (a->old_drawable)
+        ui_bridge_destroy_window(a->old_drawable);
+    a->new_drawable = drawable;
     return nullptr;
 }
 
-static void resize_drawable_with_flush(void* drawable, void* context, i32 w, i32 h,
-                                       bool rebind_caller) {
+static void* resize_drawable(void* drawable, void* context, i32 w, i32 h,
+                             bool rebind_caller) {
     if (rebind_caller && context)
         gl_context_make_current(nullptr, nullptr);
-    ui_bridge_set_window_size(drawable, w, h);
-    if (context) {
-        FlushDrawableArgs a = {drawable, context};
-        ui_bridge_call(flush_drawable_main, &a);
-    }
+    ResizeDrawableArgs a = {drawable, context, w, h, nullptr};
+    ui_bridge_call(resize_drawable_main, &a);
+    void* new_drawable = a.new_drawable ? a.new_drawable : drawable;
     if (rebind_caller && context)
-        gl_context_make_current(drawable, context);
+        gl_context_make_current(new_drawable, context);
+    return new_drawable;
 }
 
 static void delete_context(void* context, void* drawable, u32 present_fbo, u32 present_tex) {
@@ -670,10 +681,14 @@ BOOL MEW4GAPI wglMakeCurrent(u32 hdc, void* handle) {
             // have been grown by another context: grow it, never shrink it.
             ui_bridge_grow_window(drawable, vw, vh);
 #else
-            resize_drawable_with_flush(drawable, sdl_ctx, vw, vh, was_current);
+            void* grown = resize_drawable(drawable, sdl_ctx, vw, vh, was_current);
 #endif
             mew4g_mutex_lock(&g_context_lock);
             if (c->drawable == drawable) {
+#if !MEW4G_WGL_POOLED_DRAWABLES
+                if (grown != drawable)
+                    c->drawable = grown;
+#endif
                 if (c->drawable_w < vw)
                     c->drawable_w = vw;
                 if (c->drawable_h < vh)
@@ -993,13 +1008,16 @@ static void wgl_present(void* visible) {
     if (drawable_w < sw || drawable_h < sh) {
         i32 new_w = drawable_w < sw ? sw : drawable_w;
         i32 new_h = drawable_h < sh ? sh : drawable_h;
-        resize_drawable_with_flush(drawable, sdl_context, new_w, new_h, true);
+        void* grown = resize_drawable(drawable, sdl_context, new_w, new_h, true);
         mew4g_mutex_lock(&g_context_lock);
         if (c->drawable == drawable) {
+            if (grown != drawable)
+                c->drawable = grown;
             c->drawable_w = new_w;
             c->drawable_h = new_h;
         }
         mew4g_mutex_unlock(&g_context_lock);
+        drawable = grown;
         drawable_w = new_w;
         drawable_h = new_h;
     }
