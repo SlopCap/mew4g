@@ -1,4 +1,5 @@
 #include "internal.h"
+#include "bridge/gfx_backend.h"
 
 u32 MEW4GAPI MonitorFromWindow(u32 hwnd, u32 flags) { (void)hwnd; (void)flags; return 1; }
 u32 MEW4GAPI MonitorFromRect(const RECT* rect, u32 flags) { (void)rect; (void)flags; return 1; }
@@ -411,7 +412,12 @@ extern "C" void mew4g_window_before_present(u32 hwnd) {
 
 extern "C" void mew4g_frame_presented(u32 hwnd) {
     show_window_on_first_frame(hwnd);
-    frame_limit_wait();
+#ifdef MEW4G_DXGL
+    // dxgl presents through the WGL swap path, which applies the shared
+    // frame limiter in wgl_present().
+    if (!gfx_backend_is_opengl())
+#endif
+        frame_limit_wait();
 }
 
 bool user32_get_backbuffer(u32 hwnd, void** pixels, i32* w, i32* h) {
