@@ -64,7 +64,7 @@
 // from, or ".." for its parent. An empty string disables the mount. MEW4G_EXE
 // is the executable's path below this root, and that path's directory becomes
 // the guest's initial current directory.
-#define MEW4G_GAMEDIR_HOST "../Max Payne 3"
+#define MEW4G_GAMEDIR_HOST "."
 
 // ---------------------------------------------------------------------------
 // Fullscreen scaling
