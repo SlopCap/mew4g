@@ -1,3 +1,5 @@
+#include <atomic>
+
 #include "vulkan_presenter.h"
 
 #include "../dxvk/dxvk_format.h"
@@ -13,6 +15,11 @@ namespace dxvk::vk {
           PresenterDevice device,
     const PresenterDesc&  desc)
   : m_vki(vki), m_vkd(vkd), m_device(device), m_window(window) {
+    // mew4g never wants exclusive fullscreen ownership: the extension is
+    // left disabled in the adapter, and if a swap chain still asks for
+    // exclusive mode, DISALLOWED is what goes down to the driver.
+    m_fullscreenMode = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+
 #ifndef DXVK_NATIVE
     // As of Wine 5.9, winevulkan provides this extension, but does
     // not filter the pNext chain for VkSwapchainCreateInfoKHR properly
@@ -78,6 +85,8 @@ namespace dxvk::vk {
     info.pImageIndices      = &m_imageIndex;
     info.pResults           = nullptr;
 
+    m_fpsLimiter.delayBeforePresent();
+
     VkResult status = m_vkd->vkQueuePresentKHR(m_device.queue, &info);
 
     if (status != VK_SUCCESS && status != VK_SUBOPTIMAL_KHR)
@@ -94,10 +103,7 @@ namespace dxvk::vk {
       m_swapchain, std::numeric_limits<uint64_t>::max(),
       sync.acquire, VK_NULL_HANDLE, &m_imageIndex);
 
-    bool vsync = m_info.presentMode == VK_PRESENT_MODE_FIFO_KHR
-              || m_info.presentMode == VK_PRESENT_MODE_FIFO_RELAXED_KHR;
-
-    m_fpsLimiter.delay(vsync);
+    m_fpsLimiter.delayAfterPresent();
     return status;
   }
 
@@ -130,10 +136,10 @@ namespace dxvk::vk {
         return status;
     }
 
-    if ((status = getSupportedFormats(formats, desc)) != VK_SUCCESS)
+    if ((status = getSupportedFormats(formats)) != VK_SUCCESS)
       return status;
 
-    if ((status = getSupportedPresentModes(modes, desc)) != VK_SUCCESS)
+    if ((status = getSupportedPresentModes(modes)) != VK_SUCCESS)
       return status;
 
     // Select actual swap chain properties and create swap chain
@@ -154,7 +160,7 @@ namespace dxvk::vk {
     VkSurfaceFullScreenExclusiveInfoEXT fullScreenInfo;
     fullScreenInfo.sType            = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;
     fullScreenInfo.pNext            = nullptr;
-    fullScreenInfo.fullScreenExclusive = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+    fullScreenInfo.fullScreenExclusive = m_fullscreenMode;
 
     VkSwapchainCreateInfoKHR swapInfo;
     swapInfo.sType                  = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
@@ -172,9 +178,9 @@ namespace dxvk::vk {
     swapInfo.queueFamilyIndexCount  = 0;
     swapInfo.pQueueFamilyIndices    = nullptr;
     swapInfo.preTransform           = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-    swapInfo.compositeAlpha         = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    swapInfo.compositeAlpha         = pickCompositeAlpha(caps, desc.compositeAlpha);
     swapInfo.presentMode            = m_info.presentMode;
-    swapInfo.clipped                = VK_TRUE;
+    swapInfo.clipped                = desc.clipped;
     swapInfo.oldSwapchain           = VK_NULL_HANDLE;
 
     if (m_device.features.fullScreenExclusive)
@@ -186,8 +192,7 @@ namespace dxvk::vk {
       "\n  Color space:  ", m_info.format.colorSpace,
       "\n  Present mode: ", m_info.presentMode,
       "\n  Buffer size:  ", m_info.imageExtent.width, "x", m_info.imageExtent.height,
-      "\n  Image count:  ", m_info.imageCount,
-      "\n  Exclusive FS: ", VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT));
+      "\n  Image count:  ", m_info.imageCount));
 
     if ((status = m_vkd->vkCreateSwapchainKHR(m_vkd->device(),
         &swapInfo, nullptr, &m_swapchain)) != VK_SUCCESS)
@@ -251,18 +256,18 @@ namespace dxvk::vk {
   }
 
 
-  void Presenter::setFrameRateLimit(double frameRate) {
-    m_fpsLimiter.setTargetFrameRate(frameRate);
+  void Presenter::setFrameRateLimit(double frameRate, const FpsLimitOptions& options) {
+    m_fpsLimiter.setTargetFrameRate(frameRate, options);
   }
 
 
-  VkResult Presenter::getSupportedFormats(std::vector<VkSurfaceFormatKHR>& formats, const PresenterDesc& desc) {
+  VkResult Presenter::getSupportedFormats(std::vector<VkSurfaceFormatKHR>& formats) {
     uint32_t numFormats = 0;
 
     VkSurfaceFullScreenExclusiveInfoEXT fullScreenInfo;
     fullScreenInfo.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;
     fullScreenInfo.pNext = nullptr;
-    fullScreenInfo.fullScreenExclusive = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+    fullScreenInfo.fullScreenExclusive = m_fullscreenMode;
 
     VkPhysicalDeviceSurfaceInfo2KHR surfaceInfo;
     surfaceInfo.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR;
@@ -302,13 +307,13 @@ namespace dxvk::vk {
   }
 
 
-  VkResult Presenter::getSupportedPresentModes(std::vector<VkPresentModeKHR>& modes, const PresenterDesc& desc) {
+  VkResult Presenter::getSupportedPresentModes(std::vector<VkPresentModeKHR>& modes) {
     uint32_t numModes = 0;
 
     VkSurfaceFullScreenExclusiveInfoEXT fullScreenInfo;
     fullScreenInfo.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;
     fullScreenInfo.pNext = nullptr;
-    fullScreenInfo.fullScreenExclusive = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+    fullScreenInfo.fullScreenExclusive = m_fullscreenMode;
 
     VkPhysicalDeviceSurfaceInfo2KHR surfaceInfo;
     surfaceInfo.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR;
@@ -412,6 +417,37 @@ namespace dxvk::vk {
 
     // Guaranteed to be available
     return VK_PRESENT_MODE_FIFO_KHR;
+  }
+
+
+  VkCompositeAlphaFlagBitsKHR Presenter::pickCompositeAlpha(
+    const VkSurfaceCapabilitiesKHR& caps,
+          VkCompositeAlphaFlagBitsKHR desired) {
+    if (caps.supportedCompositeAlpha & desired)
+      return desired;
+
+    static std::atomic<bool> s_warned = { false };
+
+    if (!s_warned.exchange(true)) {
+      const char* name = "opaque";
+
+      switch (desired) {
+        case VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR:  name = "pre_multiplied";  break;
+        case VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR: name = "post_multiplied"; break;
+        case VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR:         name = "inherit";         break;
+        default: break;
+      }
+
+      Logger::warn(str::format("Presenter: Composite alpha ", name, " is not supported by the surface, using opaque"));
+    }
+
+    // Opaque is not guaranteed either, take whatever the surface offers
+    for (uint32_t bit = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR; bit <= VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR; bit <<= 1) {
+      if (caps.supportedCompositeAlpha & bit)
+        return VkCompositeAlphaFlagBitsKHR(bit);
+    }
+
+    return VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   }
 
 

@@ -136,11 +136,11 @@ namespace dxvk {
     /// Forced aspect ratio, disable other modes
     std::string forceAspectRatio;
 
+    /// Always create the swap chain in windowed mode
+    bool forceWindowed;
+
     /// Forced refresh rate, disable other modes
     uint32_t forceRefreshRate;
-
-    /// Enable dialog mode (ie. no exclusive fullscreen)
-    bool enableDialogMode;
 
     /// Always use a spec constant to determine sampler type (instead of just in PS 1.x)
     /// Works around a game bug in Halo CE where it gives cube textures to 2d/volume samplers
@@ -149,6 +149,10 @@ namespace dxvk {
     /// Give each sampler image variable its own binding.
     /// Required on MoltenVK, Metal cannot alias them.
     bool splitSamplerSlots;
+
+    /// Sample a copy of render targets that the same draw renders to.
+    /// Required on MoltenVK, tile based GPUs cannot read them.
+    bool renderTargetHazardCopies;
 
     /// Forces an MSAA level on the swapchain
     int32_t forceSwapchainMSAA;

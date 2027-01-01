@@ -10,7 +10,8 @@ call, and runs guest code on its own thread while SDL stays on the main thread.
 - Built-in kernel32, user32, gdi32, advapi32, ws2_32, dinput8, dsound, wasapi,
   xaudio2 and more.
 - Graphics through a statically linked DXVK-Sarek (D3D8/9/10/11, DXGI,
-  DirectDraw), with a WineD3D/OpenGL fallback.
+  DirectDraw), with its built-in dxgl OpenGL backend and an optional WineD3D
+  fallback.
 - Audio through dsoal/OpenAL Soft, FAudio and SDL3, with optional redbook
   (CD-audio) playback.
 - A disk VFS that maps a Windows `C:` drive and a `C:\gamedir` mount onto host
@@ -54,6 +55,10 @@ API layers) with:
 ./tools/build_dxvk.sh
 ```
 
+With `MEW4G_ENABLE_DXGL` enabled (the default), the script also builds the
+OpenGL backend archives and stores their symbol-prefixed copies in
+`build32*/dxgl-static/`.
+
 ### Build options
 
 All runtime behaviour is configured in [`src/config.h`](src/config.h): log
@@ -96,6 +101,7 @@ Graphics:
 | `MEW4G_ENABLE_DXVK_D3D9` | `ON` | DXVK D3D9 layer |
 | `MEW4G_ENABLE_DXVK_D3D8` | `ON` | DXVK D3D8 layer; requires `MEW4G_ENABLE_DXVK_D3D9` |
 | `MEW4G_ENABLE_DXVK_DDRAW` | `ON` | DXVK DirectDraw layer; requires `MEW4G_ENABLE_DXVK_D3D9` |
+| `MEW4G_ENABLE_DXGL` | `ON` | Built-in DXVK-Sarek OpenGL backend (dxgl); requires `MEW4G_ENABLE_DXVK_D3D9` or `MEW4G_ENABLE_DXVK_D3D11` |
 | `MEW4G_ENABLE_LEGACY_DX` | `OFF` | Native DirectDraw (`ddraw_.dll`) core for legacy DirectDraw / D3D3-7; disabling leaves `ddraw.dll` without a proxied backend (stub behavior) |
 
 The DXVK shader compilation method is set in `src/config.h`
@@ -136,9 +142,14 @@ Other:
 
 `MEW4G_DISABLE_DXVK` only overrides the layer options for the configured
 build tree: the cached per-layer choices stay as they were, so re-enabling DXVK
-restores the previous selection. Disabling DXVK selects WineD3D/OpenGL even if
-Vulkan is available; provide the WineD3D `d3d9.dll` and `wined3d.dll` next to
-the guest executable, or configure DLL overrides.
+restores the previous selection. Disabling DXVK also disables the built-in
+dxgl backend and selects WineD3D/OpenGL even if Vulkan is available; provide
+the WineD3D `d3d9.dll` and `wined3d.dll` next to the guest executable, or
+configure DLL overrides.
+
+With `MEW4G_ENABLE_DXGL=ON`, the OpenGL path runs DXVK-Sarek's dxgl backend
+inside the runtime and does not need WineD3D DLLs. Configure with
+`-DMEW4G_ENABLE_DXGL=OFF` to restore the WineD3D pair fallback.
 
 #### Static musl build
 
@@ -162,7 +173,7 @@ overlap. A non-empty value other than `0` counts as true for the switches.
 | `MEW4G_LOG_LEVEL` | Log level for this run: `trace`, `debug`, `info`, `warn`, `error` or `none` |
 | `MEW4G_PE_PATH` | Absolute directory searched first for DLLs; its contents are presented as if they lived in the startup directory, and an executable outside `C:\gamedir` is looked up there too |
 | `MEW4G_FORCE_VK`, `MEW4G_FORCE_VULKAN` | Force the DXVK (Vulkan) backend |
-| `MEW4G_FORCE_GL`, `MEW4G_FORCE_OPENGL` | Force the WineD3D/OpenGL backend |
+| `MEW4G_FORCE_GL`, `MEW4G_FORCE_OPENGL` | Force the OpenGL backend (built-in dxgl when enabled, otherwise WineD3D) |
 | `MEW4G_PRIMARY_DISPLAY` | Zero-based SDL display index for the guest's primary display; invalid indices fall back to SDL's primary |
 | `MEW4G_UNCAP_FPS` | Bypass `MEW4G_FRAME_LIMIT`; the game's own limiter and vsync still apply |
 
@@ -182,10 +193,11 @@ maps to the startup directory unless `MEW4G_GAMEDIR_HOST` says otherwise;
 `MEW4G_EXE` is the executable's path below it (`Binaries/Game.exe`), and the
 guest starts in that directory, like a Windows launch.
 
-The D3D backend is detected at startup: DXVK when an accelerated Vulkan device
-is present, WineD3D/OpenGL otherwise. The runtime environment variables above
-override the build-time settings, and DXVK logs and shader caches are stored in
-the resolved prefix directory.
+The D3D backend is detected at startup: DXVK (Vulkan) when an accelerated
+Vulkan device is present, otherwise OpenGL — the built-in dxgl backend when
+`MEW4G_ENABLE_DXGL` is on, or WineD3D when dxgl is disabled. The runtime
+environment variables above override the build-time settings, and DXVK logs
+and shader caches are stored in the resolved prefix directory.
 
 ## Test
 
@@ -203,7 +215,7 @@ ctest --test-dir build --output-on-failure
 mew4g stands on the shoulders of these projects:
 
 - [SDL3](https://www.libsdl.org/) — windowing, input and audio.
-- [DXVK-Sarek](https://github.com/pythonlover02/DXVK-Sarek) (based on [DXVK](https://github.com/doitsujin/dxvk)) — D3D8/9/11, DXGI and DirectDraw.
+- [DXVK-Sarek](https://github.com/pythonlover02/DXVK-Sarek) (based on [DXVK](https://github.com/doitsujin/dxvk)) — D3D8/9/11, DXGI, DirectDraw and the dxgl OpenGL backend.
 - [OpenAL Soft](https://openal-soft.org/) and [DSOAL](https://github.com/kcat/dsoal) — audio playback and DirectSound/EAX.
 - [FAudio](https://github.com/FNA-XNA/FAudio) — XAudio2, 3DAudio and audio effects.
 - [FFmpeg](https://ffmpeg.org/) — optional xWMA and Windows Media Video decoding.

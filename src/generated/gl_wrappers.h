@@ -11,6 +11,12 @@
 #  define GL_ALIGN __attribute__((force_align_arg_pointer))
 #endif
 
+/* The dispatch wrappers are also linked directly by the native DXVK OpenGL
+ * backend. Export them as the standard C entry point names with hidden
+ * visibility so they resolve at static link time without interposing on the
+ * host libGL loaded through SDL. */
+#define MEW4G_GL_EXPORT extern "C" GL_ALIGN __attribute__((visibility("hidden")))
+
 struct GlProcEntry {
     const char *name;
     void *stdcall_proc;
@@ -51,9 +57,9 @@ void sdl_host_leave(void);
 #endif
 
 #define GL_FUNC_VOID(name, params, types, args)                              \
-    GL_ALIGN static void STDCALL my_##name params;                           \
-    static struct GlProcEntry ent_##name = { #name, (void *)my_##name, NULL }; \
-    GL_ALIGN static void STDCALL my_##name params {                          \
+    MEW4G_GL_EXPORT void STDCALL mew4g_##name params __asm__(#name);         \
+    static struct GlProcEntry ent_##name = { #name, (void *)mew4g_##name, NULL }; \
+    MEW4G_GL_EXPORT void STDCALL mew4g_##name params {                       \
         void *mew4g_proc = gl_prepare_entry(&ent_##name);                    \
         if (!mew4g_proc)                                                     \
             return;                                                          \
@@ -64,9 +70,9 @@ void sdl_host_leave(void);
     }
 
 #define GL_FUNC(ret, def, name, params, types, args)                         \
-    GL_ALIGN static ret STDCALL my_##name params;                            \
-    static struct GlProcEntry ent_##name = { #name, (void *)my_##name, NULL }; \
-    GL_ALIGN static ret STDCALL my_##name params {                           \
+    MEW4G_GL_EXPORT ret STDCALL mew4g_##name params __asm__(#name);          \
+    static struct GlProcEntry ent_##name = { #name, (void *)mew4g_##name, NULL }; \
+    MEW4G_GL_EXPORT ret STDCALL mew4g_##name params {                        \
         void *mew4g_proc = gl_prepare_entry(&ent_##name);                    \
         if (!mew4g_proc)                                                     \
             return (def);                                                    \
@@ -80,8 +86,8 @@ void sdl_host_leave(void);
         return mew4g_rv;                                                     \
     }
 
-#define GL_DISPATCH_VOID(name, params, types, args) { #name, (void *)my_##name, NULL },
-#define GL_DISPATCH(ret, def, name, params, types, args) { #name, (void *)my_##name, NULL },
+#define GL_DISPATCH_VOID(name, params, types, args) { #name, (void *)mew4g_##name, NULL },
+#define GL_DISPATCH(ret, def, name, params, types, args) { #name, (void *)mew4g_##name, NULL },
 
 /* GL debug callbacks use the Windows (stdcall) ABI in the guest, but the
  * host GL library calls them with the platform (cdecl) ABI. Forwarding the
@@ -101,9 +107,9 @@ void mew4g_gl_debug_callback_host_amd(GLuint id, GLenum category, GLenum severit
                                       void *user_param);
 
 #define GL_DEBUG_WRAPPER(name, cbtype, cbparam, hostfn, bindamd)              \
-    GL_ALIGN static void STDCALL my_##name(cbtype callback, cbparam);         \
-    static struct GlProcEntry ent_##name = { #name, (void *)my_##name, NULL }; \
-    GL_ALIGN static void STDCALL my_##name(cbtype callback, cbparam) {        \
+    MEW4G_GL_EXPORT void STDCALL mew4g_##name(cbtype callback, cbparam) __asm__(#name); \
+    static struct GlProcEntry ent_##name = { #name, (void *)mew4g_##name, NULL }; \
+    MEW4G_GL_EXPORT void STDCALL mew4g_##name(cbtype callback, cbparam) {     \
         void *mew4g_proc = gl_prepare_entry(&ent_##name);                     \
         if (!mew4g_proc)                                                      \
             return;                                                           \
@@ -3264,10 +3270,10 @@ GL_ALL_FUNCTIONS(GL_FUNC, GL_FUNC_VOID)
 #define GL_FUNC GL_DISPATCH
 #define GL_FUNC_VOID GL_DISPATCH_VOID
 static struct GlProcEntry glsymbol_map[] = {
-    { "glDebugMessageCallback", (void *)my_glDebugMessageCallback, NULL },
-    { "glDebugMessageCallbackARB", (void *)my_glDebugMessageCallbackARB, NULL },
-    { "glDebugMessageCallbackKHR", (void *)my_glDebugMessageCallbackKHR, NULL },
-    { "glDebugMessageCallbackAMD", (void *)my_glDebugMessageCallbackAMD, NULL },
+    { "glDebugMessageCallback", (void *)mew4g_glDebugMessageCallback, NULL },
+    { "glDebugMessageCallbackARB", (void *)mew4g_glDebugMessageCallbackARB, NULL },
+    { "glDebugMessageCallbackKHR", (void *)mew4g_glDebugMessageCallbackKHR, NULL },
+    { "glDebugMessageCallbackAMD", (void *)mew4g_glDebugMessageCallbackAMD, NULL },
     GL_ALL_FUNCTIONS(GL_FUNC, GL_FUNC_VOID)
     {NULL, NULL, NULL}
 };

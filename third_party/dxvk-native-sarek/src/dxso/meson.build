@@ -15,10 +15,23 @@ dxso_src = files([
 ])
 
 dxso_lib = static_library('dxso', dxso_src,
-  include_directories : [ dxvk_include_path ])
-
+  include_directories : [ dxvk_include_path ],
+)
 
 dxso_dep = declare_dependency(
   link_with           : [ dxso_lib ],
-  include_directories : [ dxvk_include_path ])
+  include_directories : [ dxvk_include_path ],
+)
 
+if get_option('enable_gl')
+  dxso_gl_lib = static_library('dxso_gl', dxso_src + files('dxso_glsl.cpp'),
+    include_directories : [ dxvk_include_path ],
+    cpp_args            : [ '-DDXVK_BACKEND_GL' ],
+    override_options    : ['b_lto=false'],
+  )
+
+  dxso_gl_dep = declare_dependency(
+    link_with           : [ dxso_gl_lib ],
+    include_directories : [ dxvk_include_path ],
+  )
+endif

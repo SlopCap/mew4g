@@ -370,7 +370,18 @@ BOOL MEW4GAPI InitOnceComplete(void* once, u32 flags, void* context) {
 
 u32 MEW4GAPI GetCurrentThreadId(void) {
     u32 id = guest_thread_current_id();
-    return id ? id : 1;
+    if (id)
+        return id;
+    // Host threads that enter the runtime directly (DXVK's device threads)
+    // have no guest thread id. Give each one a distinct id so callers such
+    // as dxgl's GL-thread check can tell themselves apart from guest threads.
+    static __thread u32 host_thread_id = 0;
+    if (!host_thread_id) {
+        static u32 next_host_thread_id = 0x70000000u;
+        host_thread_id = __atomic_fetch_add(&next_host_thread_id, 4u,
+                                            __ATOMIC_RELAXED);
+    }
+    return host_thread_id;
 }
 
 u32 MEW4GAPI GetCurrentProcess(void) {

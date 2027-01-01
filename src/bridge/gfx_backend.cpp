@@ -1,13 +1,14 @@
 // Graphics backend selection.
 //
-// mew4g ships DXVK (Vulkan) and can use a WineD3D pair (d3d9.dll + wined3d.dll)
-// dropped next to the executable. The choice used to be explicit (--opengl or
+// mew4g ships DXVK (Vulkan) and DXVK-Sarek's dxgl OpenGL backend, and can use
+// a WineD3D pair (d3d9.dll + wined3d.dll) dropped next to the executable when
+// dxgl is disabled. The choice used to be explicit (--opengl or
 // MEW4G_OPENGL/MEW4G_VULKAN); now it is detected once at startup: if there is
 // an accelerated Vulkan physical device, use DXVK, otherwise fall back to
-// WineD3D/OpenGL. MEW4G_DISABLE_GL_FALLBACK skips the probe and keeps DXVK even
-// when only a CPU Vulkan device is present. MEW4G_FORCE_GL /
-// MEW4G_FORCE_OPENGL and MEW4G_FORCE_VK / MEW4G_FORCE_VULKAN still override the
-// probe.
+// OpenGL (dxgl when built in, else WineD3D). MEW4G_DISABLE_GL_FALLBACK skips
+// the probe and keeps DXVK even when only a CPU Vulkan device is present.
+// MEW4G_FORCE_GL / MEW4G_FORCE_OPENGL and MEW4G_FORCE_VK /
+// MEW4G_FORCE_VULKAN still override the probe.
 
 #include "bridge/gfx_backend.h"
 
@@ -294,7 +295,11 @@ void gfx_backend_init(const char* exe_path) {
         LOG_INFO("gfx: using Vulkan (DXVK); OpenGL fallback disabled");
     } else {
         g_backend = MEW4G_GFX_OPENGL;
+#ifdef MEW4G_DXGL
+        LOG_WARN("gfx: no accelerated Vulkan device; using OpenGL (dxgl)");
+#else
         LOG_WARN("gfx: no accelerated Vulkan device; using OpenGL (WineD3D)");
+#endif
     }
 
     if (g_backend != MEW4G_GFX_OPENGL)
@@ -303,6 +308,13 @@ void gfx_backend_init(const char* exe_path) {
     if (MEW4G_DLL_OVERRIDES[0]) {
         // An explicit override wins; the caller knows which DLLs to use.
         LOG_INFO("gfx: OpenGL backend keeps the configured DLL overrides");
+#ifdef MEW4G_DXGL
+    } else {
+        // The built-in DXVK-Sarek OpenGL backend runs on the runtime's
+        // opengl32/gdi32/user32 implementations; no WineD3D DLLs are needed.
+        LOG_INFO("gfx: using the built-in OpenGL backend (dxgl)");
+    }
+#else
     } else if (has_wined3d_pair(exe_path)) {
         module_add_native_override("d3d9");
         LOG_INFO("gfx: using the WineD3D DLLs next to the executable");
@@ -316,6 +328,7 @@ void gfx_backend_init(const char* exe_path) {
         g_alternate_exe[0] = 0;
         return;
     }
+#endif
 
     // Any OpenGL path - forced or automatic - boots MEW4G_GL_FALLBACK_EXE if
     // it is configured. Games that ship separate DX9 and DX10/11 executables

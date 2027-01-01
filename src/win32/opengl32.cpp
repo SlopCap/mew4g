@@ -288,9 +288,9 @@ static void* delete_context_main(void* p) {
     if ((a->present_fbo || a->present_tex) && a->context && a->drawable &&
         gl_context_make_current(a->drawable, a->context) == 0) {
         if (a->present_fbo)
-            my_glDeleteFramebuffers(1, &a->present_fbo);
+            mew4g_glDeleteFramebuffers(1, &a->present_fbo);
         if (a->present_tex)
-            my_glDeleteTextures(1, &a->present_tex);
+            mew4g_glDeleteTextures(1, &a->present_tex);
         gl_context_make_current(nullptr, nullptr);
     }
     gl_context_delete(a->context);
@@ -844,7 +844,7 @@ static void* present_on_main(void* p) {
     if (!a->visible || !ui_bridge_window_presentable(a->visible)) {
         if (a->fence && a->anchor && a->anchor_drawable &&
             gl_context_make_current(a->anchor_drawable, a->anchor) == 0) {
-            my_glDeleteSync(a->fence);
+            mew4g_glDeleteSync(a->fence);
             gl_context_make_current(nullptr, nullptr);
         }
         a->skipped = true;
@@ -857,7 +857,7 @@ static void* present_on_main(void* p) {
     if (gl_context_make_current(a->visible, a->anchor) != 0) {
         if (a->fence && a->anchor_drawable &&
             gl_context_make_current(a->anchor_drawable, a->anchor) == 0) {
-            my_glDeleteSync(a->fence);
+            mew4g_glDeleteSync(a->fence);
             gl_context_make_current(nullptr, nullptr);
         }
         return nullptr;
@@ -877,34 +877,34 @@ static void* present_on_main(void* p) {
     }
 
     if (a->fence) {
-        my_glWaitSync(a->fence, 0, kGlTimeoutIgnored);
-        my_glDeleteSync(a->fence);
+        mew4g_glWaitSync(a->fence, 0, kGlTimeoutIgnored);
+        mew4g_glDeleteSync(a->fence);
     }
 
     u32 read_fbo = *a->anchor_read_fbo;
     if (!read_fbo) {
-        my_glGenFramebuffers(1, &read_fbo);
+        mew4g_glGenFramebuffers(1, &read_fbo);
         *a->anchor_read_fbo = read_fbo;
     }
     if (read_fbo) {
-        my_glBindFramebuffer(GL_READ_FRAMEBUFFER, read_fbo);
-        my_glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+        mew4g_glBindFramebuffer(GL_READ_FRAMEBUFFER, read_fbo);
+        mew4g_glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                   GL_TEXTURE_2D, a->tex, 0);
-        my_glReadBuffer(GL_COLOR_ATTACHMENT0);
-        my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-        my_glDrawBuffer(GL_BACK);
+        mew4g_glReadBuffer(GL_COLOR_ATTACHMENT0);
+        mew4g_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+        mew4g_glDrawBuffer(GL_BACK);
         if (a->dx > 0 || a->dy > 0 || a->dw < a->pw || a->dh < a->ph) {
-            my_glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-            my_glClear(GL_COLOR_BUFFER_BIT);
+            mew4g_glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+            mew4g_glClear(GL_COLOR_BUFFER_BIT);
         }
-        my_glBlitFramebuffer(0, 0, a->sw, a->sh,
+        mew4g_glBlitFramebuffer(0, 0, a->sw, a->sh,
                              a->dx, a->dy, a->dx + a->dw, a->dy + a->dh,
                              GL_COLOR_BUFFER_BIT, GL_LINEAR);
         // Detach the shared texture so deleting it on the guest context can
         // reclaim its storage immediately.
-        my_glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+        mew4g_glFramebufferTexture2D(GL_READ_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                   GL_TEXTURE_2D, 0, 0);
-        my_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        mew4g_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
     }
 
     gl_context_swap(a->visible);
@@ -1045,61 +1045,61 @@ static void wgl_present(void* visible) {
     GLint prev_read_buffer = GL_BACK, prev_draw_buffer = GL_BACK;
     GLint prev_fbo0_read_buffer = GL_BACK;
     bool touched_fbo0_read_buffer = false;
-    my_glGetIntegerv(GL_READ_BUFFER, &prev_read_buffer);
-    my_glGetIntegerv(GL_DRAW_BUFFER, &prev_draw_buffer);
-    my_glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prev_read);
-    my_glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prev_draw);
-    my_glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
-    my_glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &prev_pbo);
-    GLboolean scissor = my_glIsEnabled(GL_SCISSOR_TEST);
+    mew4g_glGetIntegerv(GL_READ_BUFFER, &prev_read_buffer);
+    mew4g_glGetIntegerv(GL_DRAW_BUFFER, &prev_draw_buffer);
+    mew4g_glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prev_read);
+    mew4g_glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prev_draw);
+    mew4g_glGetIntegerv(GL_TEXTURE_BINDING_2D, &prev_tex);
+    mew4g_glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &prev_pbo);
+    GLboolean scissor = mew4g_glIsEnabled(GL_SCISSOR_TEST);
     if (scissor)
-        my_glDisable(GL_SCISSOR_TEST);
-    GLboolean srgb = my_glIsEnabled(GL_FRAMEBUFFER_SRGB);
+        mew4g_glDisable(GL_SCISSOR_TEST);
+    GLboolean srgb = mew4g_glIsEnabled(GL_FRAMEBUFFER_SRGB);
     if (srgb)
-        my_glDisable(GL_FRAMEBUFFER_SRGB);
-    GLboolean rast_discard = my_glIsEnabled(GL_RASTERIZER_DISCARD);
+        mew4g_glDisable(GL_FRAMEBUFFER_SRGB);
+    GLboolean rast_discard = mew4g_glIsEnabled(GL_RASTERIZER_DISCARD);
     if (rast_discard)
-        my_glDisable(GL_RASTERIZER_DISCARD);
+        mew4g_glDisable(GL_RASTERIZER_DISCARD);
     GLboolean color_mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
-    my_glGetBooleanv(GL_COLOR_WRITEMASK, color_mask);
+    mew4g_glGetBooleanv(GL_COLOR_WRITEMASK, color_mask);
     if (!(color_mask[0] && color_mask[1] && color_mask[2] && color_mask[3]))
-        my_glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+        mew4g_glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     GLsync fence = nullptr;
     bool ready_to_present = false;
 
     if (fbo && tex && (tex_w != sw || tex_h != sh)) {
         if (prev_pbo)
-            my_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-        my_glBindTexture(GL_TEXTURE_2D, tex);
-        my_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA,
+            mew4g_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        mew4g_glBindTexture(GL_TEXTURE_2D, tex);
+        mew4g_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA,
                         GL_UNSIGNED_BYTE, nullptr);
         tex_w = sw;
         tex_h = sh;
     } else if (!fbo || !tex) {
-        my_glGenFramebuffers(1, &fbo);
-        my_glGenTextures(1, &tex);
+        mew4g_glGenFramebuffers(1, &fbo);
+        mew4g_glGenTextures(1, &tex);
         if (!fbo || !tex) {
             if (fbo)
-                my_glDeleteFramebuffers(1, &fbo);
+                mew4g_glDeleteFramebuffers(1, &fbo);
             if (tex)
-                my_glDeleteTextures(1, &tex);
+                mew4g_glDeleteTextures(1, &tex);
             fbo = tex = 0;
             goto restore;
         }
         if (prev_pbo)
-            my_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
-        my_glBindTexture(GL_TEXTURE_2D, tex);
-        my_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA,
+            mew4g_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
+        mew4g_glBindTexture(GL_TEXTURE_2D, tex);
+        mew4g_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, sw, sh, 0, GL_RGBA,
                         GL_UNSIGNED_BYTE, nullptr);
-        my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-        my_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
+        mew4g_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+        mew4g_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
                                   GL_TEXTURE_2D, tex, 0);
-        if (my_glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        if (mew4g_glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
             static bool warned = false;
             if (!__atomic_exchange_n(&warned, true, __ATOMIC_RELAXED))
                 LOG_WARN("wgl: present snapshot FBO incomplete; presenting unscaled");
-            my_glDeleteFramebuffers(1, &fbo);
-            my_glDeleteTextures(1, &tex);
+            mew4g_glDeleteFramebuffers(1, &fbo);
+            mew4g_glDeleteTextures(1, &tex);
             fbo = tex = 0;
             goto restore;
         }
@@ -1120,47 +1120,47 @@ static void wgl_present(void* visible) {
     // Snapshot the private drawable's default framebuffer into the shared
     // texture, then synchronize so the anchor context on the main thread sees
     // the completed blit.
-    my_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+    mew4g_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
     if (prev_read != 0)
-        my_glGetIntegerv(GL_READ_BUFFER, &prev_fbo0_read_buffer);
+        mew4g_glGetIntegerv(GL_READ_BUFFER, &prev_fbo0_read_buffer);
     else
         prev_fbo0_read_buffer = prev_read_buffer;
     touched_fbo0_read_buffer = true;
-    my_glReadBuffer(GL_BACK);
-    my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
-    my_glBlitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh,
+    mew4g_glReadBuffer(GL_BACK);
+    mew4g_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, fbo);
+    mew4g_glBlitFramebuffer(0, 0, sw, sh, 0, 0, sw, sh,
                          GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
-    fence = my_glFenceSync(kGlSyncGpuCommandsComplete, 0);
+    fence = mew4g_glFenceSync(kGlSyncGpuCommandsComplete, 0);
     if (fence)
-        my_glFlush();
+        mew4g_glFlush();
     else
-        my_glFinish();
+        mew4g_glFinish();
     ready_to_present = true;
 
 restore:
     if (touched_fbo0_read_buffer) {
-        my_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
-        my_glReadBuffer((GLenum)prev_fbo0_read_buffer);
+        mew4g_glBindFramebuffer(GL_READ_FRAMEBUFFER, 0);
+        mew4g_glReadBuffer((GLenum)prev_fbo0_read_buffer);
     }
-    my_glBindFramebuffer(GL_READ_FRAMEBUFFER, prev_read);
-    my_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prev_draw);
+    mew4g_glBindFramebuffer(GL_READ_FRAMEBUFFER, prev_read);
+    mew4g_glBindFramebuffer(GL_DRAW_FRAMEBUFFER, prev_draw);
     if (prev_read != 0)
-        my_glReadBuffer((GLenum)prev_read_buffer);
+        mew4g_glReadBuffer((GLenum)prev_read_buffer);
     // Only restore single draw buffer on FBO 0; calling glDrawBuffer on a
     // custom MRT FBO would reset GL_DRAW_BUFFER1..N to GL_NONE.
     if (prev_draw == 0)
-        my_glDrawBuffer((GLenum)prev_draw_buffer);
-    my_glBindTexture(GL_TEXTURE_2D, (GLuint)prev_tex);
+        mew4g_glDrawBuffer((GLenum)prev_draw_buffer);
+    mew4g_glBindTexture(GL_TEXTURE_2D, (GLuint)prev_tex);
     if (prev_pbo)
-        my_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)prev_pbo);
-    my_glColorMask(color_mask[0], color_mask[1], color_mask[2], color_mask[3]);
+        mew4g_glBindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)prev_pbo);
+    mew4g_glColorMask(color_mask[0], color_mask[1], color_mask[2], color_mask[3]);
     if (rast_discard)
-        my_glEnable(GL_RASTERIZER_DISCARD);
+        mew4g_glEnable(GL_RASTERIZER_DISCARD);
     if (srgb)
-        my_glEnable(GL_FRAMEBUFFER_SRGB);
+        mew4g_glEnable(GL_FRAMEBUFFER_SRGB);
     if (scissor)
-        my_glEnable(GL_SCISSOR_TEST);
+        mew4g_glEnable(GL_SCISSOR_TEST);
 
     PresentMainArgs args = {};
     args.visible = visible;

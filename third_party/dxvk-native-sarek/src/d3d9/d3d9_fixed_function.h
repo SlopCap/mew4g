@@ -222,7 +222,7 @@ namespace dxvk {
       const D3D9FFShaderKeyFS&    Key);
 
     template <typename T>
-    void Dump(const T& Key, const std::string& Name);
+    void Dump(D3D9DeviceEx* pDevice, const T& Key, const std::string& Name);
 
     Rc<DxvkShader> GetShader() const {
       return m_shader;
@@ -263,6 +263,19 @@ namespace dxvk {
 
   };
 
+
+#ifdef DXVK_BACKEND_GL
+  // Fixed function shaders as GLSL, for the GL backend
+  Rc<DxvkShader> CompileFixedFunctionGlsl(
+    const D3D9FFShaderKeyVS&        key,
+    const D3D9FixedFunctionOptions& options,
+          DxsoIsgn&                 isgn);
+
+  Rc<DxvkShader> CompileFixedFunctionGlsl(
+    const D3D9FFShaderKeyFS&        key,
+    const D3D9FixedFunctionOptions& options,
+          DxsoIsgn&                 isgn);
+#endif
 
   inline const DxsoIsgn& GetFixedFunctionIsgn() {
     extern DxsoIsgn g_ffIsgn;

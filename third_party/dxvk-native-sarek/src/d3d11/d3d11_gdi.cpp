@@ -4,6 +4,9 @@
 
 #include "../util/util_gdi.h"
 
+extern "C" __attribute__((stdcall, force_align_arg_pointer))
+HDC CreateCompatibleDC(HDC hdc);
+
 namespace dxvk {
   
   D3D11GDISurface::D3D11GDISurface(

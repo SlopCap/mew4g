@@ -3,9 +3,11 @@
 # The resulting modules are registered as built-in
 # dxgi/d3d11/d3d9/d3d8/ddraw implementations by mew4g.
 #
-# Mirror the CMake toggles (MEW4G_ENABLE_DXVK_*) so the static archives only
-# contain the APIs the runtime was configured for. DXVK's own d3d10 layer ships
-# inside the D3D11 archive and has no separate switch.
+# Mirror the CMake toggles (MEW4G_ENABLE_DXVK_*, MEW4G_ENABLE_DXGL) so the
+# static archives only contain the APIs the runtime was configured for. DXVK's
+# own d3d10 layer ships inside the D3D11 archive and has no separate switch.
+# When dxgl is enabled, its GL static archives are built without LTO and
+# prefixed into dxgl-static/ by tools/prefix_dxgl_symbols.py.
 #
 # Set MEW4G_STATIC_MUSL=1 (with MUSL_SYSROOT and LIBCXX_INCLUDE, as in the
 # musl preset) to build into build32-musl for the static musl runtime instead
@@ -27,6 +29,7 @@ DXVK_D3D11=$(on MEW4G_ENABLE_DXVK_D3D11)
 DXVK_D3D9=$(on MEW4G_ENABLE_DXVK_D3D9)
 DXVK_D3D8=$(on MEW4G_ENABLE_DXVK_D3D8)
 DXVK_DDRAW=$(on MEW4G_ENABLE_DXVK_DDRAW)
+DXVK_DXGL=$(on MEW4G_ENABLE_DXGL)
 DXVK_SHADER_COMPILATION=$(sed -n \
     's/^[[:space:]]*#define[[:space:]][[:space:]]*MEW4G_DXVK_SHADER_COMPILATION[[:space:]][[:space:]]*"\([^"]*\)".*/\1/p' \
     "$ROOT/src/config.h" | head -n 1)
@@ -51,9 +54,58 @@ if [ "$DXVK_D3D9" = false ]; then
     esac
 fi
 
+if [ "$DXVK_DXGL" = true ] && [ "$DXVK_D3D9" = false ] && [ "$DXVK_D3D11" = false ]; then
+    echo "build_dxvk: MEW4G_ENABLE_DXGL requires D3D9 or D3D11" >&2
+    exit 1
+fi
+
 CONFIGURE_ARGS="-Denable_dxgi=$DXVK_DXGI -Denable_d3d11=$DXVK_D3D11 \
 -Denable_d3d10=false -Denable_d3d9=$DXVK_D3D9 -Denable_d3d8=$DXVK_D3D8 \
--Denable_ddraw=$DXVK_DDRAW"
+-Denable_ddraw=$DXVK_DDRAW -Denable_gl=$DXVK_DXGL"
+
+# Static archives consumed by mew4g.
+STATIC_TARGETS="src/dxvk/libdxvk.a src/util/libutil.a src/wsi/libwsi.a \
+    src/vulkan/libvkcommon.a src/spirv/libspirv.a src/loader/libloader.a"
+if [ "$DXVK_DXGI" = true ]; then
+    STATIC_TARGETS="$STATIC_TARGETS src/dxgi/libdxvk_dxgi_static.a"
+fi
+if [ "$DXVK_D3D11" = true ]; then
+    STATIC_TARGETS="$STATIC_TARGETS src/dxbc/libdxbc.a src/d3d11/libdxvk_d3d11_static.a"
+fi
+if [ "$DXVK_D3D9" = true ]; then
+    STATIC_TARGETS="$STATIC_TARGETS src/dxso/libdxso.a src/d3d9/libdxvk_d3d9_static.a"
+fi
+if [ "$DXVK_D3D8" = true ]; then
+    STATIC_TARGETS="$STATIC_TARGETS src/d3d8/libdxvk_d3d8_static.a"
+fi
+if [ "$DXVK_DDRAW" = true ]; then
+    STATIC_TARGETS="$STATIC_TARGETS src/ddraw/libdxvk_ddraw_static.a"
+fi
+
+DXGL_TARGETS=""
+if [ "$DXVK_DXGL" = true ]; then
+    DXGL_TARGETS="src/dxgl/libdxgl.a"
+    if [ "$DXVK_D3D11" = true ]; then
+        DXGL_TARGETS="$DXGL_TARGETS src/dxbc/libdxbc_gl.a src/d3d11/libdxvk_d3d11_gl_static.a"
+    fi
+    if [ "$DXVK_D3D9" = true ]; then
+        DXGL_TARGETS="$DXGL_TARGETS src/dxso/libdxso_gl.a src/d3d9/libdxvk_d3d9_gl_static.a"
+    fi
+    if [ "$DXVK_DXGI" = true ]; then
+        DXGL_TARGETS="$DXGL_TARGETS src/dxgi/libdxvk_dxgi_gl_static.a"
+    fi
+fi
+
+prefix_dxgl_archives() {
+    if [ "$DXVK_DXGL" != true ]; then
+        return 0
+    fi
+    rm -rf "$BUILD_DIR/dxgl-static"
+    python3 "$ROOT/tools/prefix_dxgl_symbols.py" \
+        "$ROOT/third_party/dxvk-native-sarek/$BUILD_DIR" \
+        "$ROOT/third_party/dxvk-native-sarek/$BUILD_DIR/dxgl-static" \
+        $DXGL_TARGETS
+}
 
 if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
     # Static i386 musl + libc++ build, consumed by CMake's MEW4G_STATIC_MUSL
@@ -87,6 +139,7 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
             -Denable_dxgi=$DXVK_DXGI -Denable_d3d11=$DXVK_D3D11 \
             -Denable_d3d10=false -Denable_d3d9=$DXVK_D3D9 \
             -Denable_d3d8=$DXVK_D3D8 -Denable_ddraw=$DXVK_DDRAW \
+            -Denable_gl=$DXVK_DXGL \
             -Dmew4g_static=true -Ddefault_library=static \
             -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
@@ -101,26 +154,12 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
     # link the .so variants, which need the full C++ runtime on the link line
     # and are not used by the static runtime.
     if [ $# -eq 0 ]; then
-        set -- src/dxvk/libdxvk.a src/util/libutil.a src/wsi/libwsi.a \
-            src/vulkan/libvkcommon.a src/spirv/libspirv.a
-        if [ "$DXVK_DXGI" = true ]; then
-            set -- "$@" src/dxgi/libdxvk_dxgi_static.a
-        fi
-        if [ "$DXVK_D3D11" = true ]; then
-            set -- "$@" src/dxbc/libdxbc.a src/d3d11/libdxvk_d3d11_static.a
-        fi
-        if [ "$DXVK_D3D9" = true ]; then
-            set -- "$@" src/dxso/libdxso.a src/d3d9/libdxvk_d3d9_static.a
-        fi
-        if [ "$DXVK_D3D8" = true ]; then
-            set -- "$@" src/d3d8/libdxvk_d3d8_static.a
-        fi
-        if [ "$DXVK_DDRAW" = true ]; then
-            set -- "$@" src/ddraw/libdxvk_ddraw_static.a
-        fi
+        set -- $STATIC_TARGETS $DXGL_TARGETS
     fi
     ninja -C "$BUILD_DIR" "$@"
+    prefix_dxgl_archives
 else
+    BUILD_DIR=build32
     # Meson imports CFLAGS/CXXFLAGS/LDFLAGS from the environment on initial
     # setup only, and cmake -E env passes none of them. Reconfiguring an
     # existing build32 therefore dropped -m32: the tree became 64-bit, which
@@ -158,5 +197,9 @@ else
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     fi
+    if [ $# -eq 0 ]; then
+        set -- $STATIC_TARGETS $DXGL_TARGETS
+    fi
     ninja -C build32 "$@"
+    prefix_dxgl_archives
 fi

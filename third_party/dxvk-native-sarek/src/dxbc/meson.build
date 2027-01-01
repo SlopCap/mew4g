@@ -15,10 +15,30 @@ dxbc_src = files([
 ])
 
 dxbc_lib = static_library('dxbc', dxbc_src,
-  include_directories : [ dxvk_include_path ])
-
+  include_directories : [ dxvk_include_path ],
+)
 
 dxbc_dep = declare_dependency(
   link_with           : [ dxbc_lib ],
-  include_directories : [ dxvk_include_path ])
+  include_directories : [ dxvk_include_path ],
+)
 
+if get_option('enable_gl')
+  dxbc_gl_lib = static_library('dxbc_gl', dxbc_src + files(
+    'dxbc_glsl.cpp',
+    'dxbc_glsl_alu.cpp',
+    'dxbc_glsl_cf.cpp',
+    'dxbc_glsl_res.cpp',
+    'dxbc_glsl_shader.cpp',
+    'dxbc_glsl_stage.cpp',
+  ),
+    include_directories : [ dxvk_include_path ],
+    cpp_args            : [ '-DDXVK_BACKEND_GL' ],
+    override_options    : ['b_lto=false'],
+  )
+
+  dxbc_gl_dep = declare_dependency(
+    link_with           : [ dxbc_gl_lib ],
+    include_directories : [ dxvk_include_path ],
+  )
+endif

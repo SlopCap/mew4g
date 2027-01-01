@@ -27,7 +27,8 @@ namespace dxvk::vk {
     VkSurfaceFormatKHR  formats[4];
     uint32_t            numPresentModes;
     VkPresentModeKHR    presentModes[4];
-    VkFullScreenExclusiveEXT fullScreenExclusive;
+    VkCompositeAlphaFlagBitsKHR compositeAlpha;
+    VkBool32            clipped;
   };
 
   /**
@@ -58,6 +59,7 @@ namespace dxvk::vk {
     VkQueue             queue       = VK_NULL_HANDLE;
     VkPhysicalDevice    adapter     = VK_NULL_HANDLE;
     PresenterFeatures   features    = { };
+    bool                allowFse    = false;
   };
 
   /**
@@ -159,7 +161,7 @@ namespace dxvk::vk {
      * \param [in] frameRate Target frame rate. Set
      *    to 0 in order to disable the limiter.
      */
-    void setFrameRateLimit(double frameRate);
+    void setFrameRateLimit(double frameRate, const FpsLimitOptions& options);
 
     /**
      * \brief Checks whether a Vulkan swap chain exists
@@ -185,6 +187,8 @@ namespace dxvk::vk {
     VkSurfaceKHR      m_surface     = VK_NULL_HANDLE;
     VkSwapchainKHR    m_swapchain   = VK_NULL_HANDLE;
 
+    VkFullScreenExclusiveEXT m_fullscreenMode = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+
     std::vector<PresenterImage> m_images;
     std::vector<PresenterSync>  m_semaphores;
 
@@ -196,12 +200,10 @@ namespace dxvk::vk {
     FpsLimiter m_fpsLimiter;
 
     VkResult getSupportedFormats(
-            std::vector<VkSurfaceFormatKHR>& formats,
-      const PresenterDesc&            desc);
+            std::vector<VkSurfaceFormatKHR>& formats);
     
     VkResult getSupportedPresentModes(
-            std::vector<VkPresentModeKHR>& modes,
-      const PresenterDesc&            desc);
+            std::vector<VkPresentModeKHR>& modes);
     
     VkResult getSwapImages(
             std::vector<VkImage>&     images);
@@ -217,6 +219,10 @@ namespace dxvk::vk {
       const VkPresentModeKHR*         pSupported,
             uint32_t                  numDesired,
       const VkPresentModeKHR*         pDesired);
+
+    VkCompositeAlphaFlagBitsKHR pickCompositeAlpha(
+      const VkSurfaceCapabilitiesKHR& caps,
+            VkCompositeAlphaFlagBitsKHR desired);
 
     VkExtent2D pickImageExtent(
       const VkSurfaceCapabilitiesKHR& caps,

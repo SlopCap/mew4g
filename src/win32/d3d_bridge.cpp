@@ -3,8 +3,11 @@
 #include "win32/user32.h"
 #include "bridge/vulkan_surface.h"
 #include "bridge/ui_bridge.h"
+#include "bridge/gfx_backend.h"
 #include "core/log.h"
 #include "module/module.h"
+
+#include <string.h>
 
 extern "C" void* mew4g_sdl_window_from_hwnd(void* hwnd) {
     return user32_get_sdl_window((u32)(uptr)hwnd);
@@ -223,6 +226,7 @@ extern "C" {
     void* CreateDXGIFactory2();
     int   DXGIDeclareAdapterRemovalSupport();
     int   DXGIGetDebugInterface1(u32 flags, const void* iid, void** debug);
+    u32   SarekGetLoaderBackend();
 #endif
 #ifdef MEW4G_DXVK_D3D11
     void* D3D11CreateDevice();
@@ -276,6 +280,7 @@ static ModuleExport g_dxgi_exports[] = {
     {"CreateDXGIFactory2", 11, (void*)&CreateDXGIFactory2, nullptr},
     {"DXGIDeclareAdapterRemovalSupport", 16, (void*)&DXGIDeclareAdapterRemovalSupport, nullptr},
     {"DXGIGetDebugInterface1", 17, (void*)&DXGIGetDebugInterface1, nullptr},
+    {"SarekGetLoaderBackend", 0, (void*)&SarekGetLoaderBackend, nullptr},
 };
 #endif // MEW4G_DXVK_DXGI
 
@@ -347,6 +352,107 @@ static ModuleExport g_ddraw_exports[] = {
 #ifdef MEW4G_LEGACY_DX
 extern "C" void ddraw_native_init(void);
 #endif
+
+#ifndef MEW4G_DISABLE_DXVK
+// Sarek's loader backend selector asks the runtime which backend to use.
+// Values match dxvk::LoaderBackend (Auto=0, Vulkan=1, OpenGL=2).
+extern "C" int mew4g_dxvk_backend_hint(void) {
+#ifdef MEW4G_DXGL
+    if (gfx_backend_is_opengl())
+        return 2;
+#endif
+    return 1;
+}
+
+#ifdef MEW4G_DXGL
+// The GL backend archives are symbol-prefixed by
+// tools/prefix_dxgl_symbols.py; table the exported entry points so
+// LoaderBackendSelector can forward to them without loading *_gl.dll.
+#define MEW4G_DXGL_DECL(name) extern "C" void dxgl_##name()
+struct Mew4gDxglExport {
+    const char* name;
+    void* fn;
+};
+#ifdef MEW4G_DXVK_DXGI
+MEW4G_DXGL_DECL(CreateDXGIFactory);
+MEW4G_DXGL_DECL(CreateDXGIFactory1);
+MEW4G_DXGL_DECL(CreateDXGIFactory2);
+MEW4G_DXGL_DECL(DXGIDeclareAdapterRemovalSupport);
+MEW4G_DXGL_DECL(DXGIGetDebugInterface1);
+#endif
+#ifdef MEW4G_DXVK_D3D11
+MEW4G_DXGL_DECL(D3D11CoreCreateDevice);
+MEW4G_DXGL_DECL(D3D11CreateDevice);
+MEW4G_DXGL_DECL(D3D11CreateDeviceAndSwapChain);
+MEW4G_DXGL_DECL(D3D11On12CreateDevice);
+#endif
+#ifdef MEW4G_DXVK_D3D9
+MEW4G_DXGL_DECL(Direct3DCreate9);
+MEW4G_DXGL_DECL(Direct3DCreate9Ex);
+MEW4G_DXGL_DECL(D3DPERF_BeginEvent);
+MEW4G_DXGL_DECL(D3DPERF_EndEvent);
+MEW4G_DXGL_DECL(D3DPERF_SetMarker);
+MEW4G_DXGL_DECL(D3DPERF_SetRegion);
+MEW4G_DXGL_DECL(D3DPERF_QueryRepeatFrame);
+MEW4G_DXGL_DECL(D3DPERF_SetOptions);
+MEW4G_DXGL_DECL(D3DPERF_GetStatus);
+MEW4G_DXGL_DECL(DXVK_RegisterAnnotation);
+MEW4G_DXGL_DECL(DXVK_UnRegisterAnnotation);
+#endif
+
+static const Mew4gDxglExport g_dxgl_exports[] = {
+#ifdef MEW4G_DXVK_DXGI
+    {"CreateDXGIFactory", (void*)(uptr)&dxgl_CreateDXGIFactory},
+    {"CreateDXGIFactory1", (void*)(uptr)&dxgl_CreateDXGIFactory1},
+    {"CreateDXGIFactory2", (void*)(uptr)&dxgl_CreateDXGIFactory2},
+    {"DXGIDeclareAdapterRemovalSupport",
+     (void*)(uptr)&dxgl_DXGIDeclareAdapterRemovalSupport},
+    {"DXGIGetDebugInterface1", (void*)(uptr)&dxgl_DXGIGetDebugInterface1},
+#endif
+#ifdef MEW4G_DXVK_D3D11
+    {"D3D11CoreCreateDevice", (void*)(uptr)&dxgl_D3D11CoreCreateDevice},
+    {"D3D11CreateDevice", (void*)(uptr)&dxgl_D3D11CreateDevice},
+    {"D3D11CreateDeviceAndSwapChain",
+     (void*)(uptr)&dxgl_D3D11CreateDeviceAndSwapChain},
+    {"D3D11On12CreateDevice", (void*)(uptr)&dxgl_D3D11On12CreateDevice},
+#endif
+#ifdef MEW4G_DXVK_D3D9
+    {"Direct3DCreate9", (void*)(uptr)&dxgl_Direct3DCreate9},
+    {"Direct3DCreate9Ex", (void*)(uptr)&dxgl_Direct3DCreate9Ex},
+    {"D3DPERF_BeginEvent", (void*)(uptr)&dxgl_D3DPERF_BeginEvent},
+    {"D3DPERF_EndEvent", (void*)(uptr)&dxgl_D3DPERF_EndEvent},
+    {"D3DPERF_SetMarker", (void*)(uptr)&dxgl_D3DPERF_SetMarker},
+    {"D3DPERF_SetRegion", (void*)(uptr)&dxgl_D3DPERF_SetRegion},
+    {"D3DPERF_QueryRepeatFrame", (void*)(uptr)&dxgl_D3DPERF_QueryRepeatFrame},
+    {"D3DPERF_SetOptions", (void*)(uptr)&dxgl_D3DPERF_SetOptions},
+    {"D3DPERF_GetStatus", (void*)(uptr)&dxgl_D3DPERF_GetStatus},
+    {"DXVK_RegisterAnnotation", (void*)(uptr)&dxgl_DXVK_RegisterAnnotation},
+    {"DXVK_UnRegisterAnnotation", (void*)(uptr)&dxgl_DXVK_UnRegisterAnnotation},
+#endif
+};
+
+extern "C" void* mew4g_dxgl_get_proc(const char* name) {
+    if (!name)
+        return nullptr;
+    for (u32 i = 0; i < ARRAY_SIZE(g_dxgl_exports); i++) {
+        if (strcmp(g_dxgl_exports[i].name, name) == 0)
+            return g_dxgl_exports[i].fn;
+    }
+    return nullptr;
+}
+
+extern "C" void* mew4g_dxgl_get_proc_ordinal(u16 ordinal) {
+    switch (ordinal) {
+#ifdef MEW4G_DXVK_D3D9
+    case 28257: return (void*)(uptr)&dxgl_DXVK_RegisterAnnotation;
+    case 28258: return (void*)(uptr)&dxgl_DXVK_UnRegisterAnnotation;
+#endif
+    default: return nullptr;
+    }
+}
+#undef MEW4G_DXGL_DECL
+#endif // MEW4G_DXGL
+#endif // !MEW4G_DISABLE_DXVK
 
 void d3d_init(void) {
 #ifdef MEW4G_DXVK_DXGI

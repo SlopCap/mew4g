@@ -1082,7 +1082,7 @@ u32 MEW4GAPI IsDlgButtonChecked(u32 hwnd, i32 id);
 BOOL MEW4GAPI IsIconic(u32 hwnd);
 BOOL MEW4GAPI IsMenu(u32 hmenu);
 extern "C" BOOL MEW4GAPI IsRectEmpty(const RECT* r);
-BOOL MEW4GAPI IsWindow(u32 hwnd);
+extern "C" BOOL MEW4GAPI IsWindow(u32 hwnd);
 BOOL MEW4GAPI IsWindowEnabled(u32 hwnd);
 extern "C" BOOL MEW4GAPI IsWindowUnicode(u32 hwnd);
 BOOL MEW4GAPI IsWindowVisible(u32 hwnd);
@@ -1129,7 +1129,7 @@ u32 MEW4GAPI MonitorFromWindow(u32 hwnd, u32 flags);
 BOOL MEW4GAPI MoveWindow(u32 hwnd, i32 x, i32 y, i32 w, i32 h, BOOL repaint);
 u32 MEW4GAPI MsgWaitForMultipleObjects(u32 count, const u32* handles, BOOL wait_all,
                                      u32 ms, u32 wake_mask);
-u32 MEW4GAPI MsgWaitForMultipleObjectsEx(u32 count, const u32* handles, u32 ms,
+extern "C" u32 MEW4GAPI MsgWaitForMultipleObjectsEx(u32 count, const u32* handles, u32 ms,
                                        u32 wake_mask, u32 flags);
 void MEW4GAPI NotifyWinEvent(u32 event, u32 hwnd, i32 object, i32 child);
 BOOL MEW4GAPI OemToCharA(const char* src, char* dst);

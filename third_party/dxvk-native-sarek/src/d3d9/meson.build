@@ -44,9 +44,13 @@ d3d9_src = [
   'd3d9_bridge.cpp'
 ]
 
-d3d9_dll = shared_library(so_prefix+'d3d9'+dll_ext, d3d9_src, glsl_generator.process(d3d9_shaders), d3d9_res,
+d3d9_gl_src = [
+  'd3d9_fixed_function_glsl.cpp',
+]
+
+d3d9_dll = shared_library('d3d9'+dll_ext, d3d9_src, glsl_generator.process(d3d9_shaders), d3d9_res,
   name_prefix         : '',
-  dependencies        : [ dxso_dep, dxvk_dep, wsi_dep ],
+  dependencies        : [ dxso_dep, dxvk_dep, loader_dep, wsi_dep ],
   include_directories : dxvk_include_path,
   install             : true,
   vs_module_defs      : 'd3d9'+def_spec_ext,
@@ -54,12 +58,12 @@ d3d9_dll = shared_library(so_prefix+'d3d9'+dll_ext, d3d9_src, glsl_generator.pro
 
 d3d9_dep = declare_dependency(
   link_with           : [ d3d9_dll ],
-  include_directories : [ dxvk_include_path ])
-
+  include_directories : [ dxvk_include_path ],
+)
 
 d3d9_static = static_library(so_prefix+'d3d9_static', d3d9_src, glsl_generator.process(d3d9_shaders), d3d9_res,
   name_prefix         : '',
-  dependencies        : [ dxso_dep, dxvk_dep, wsi_dep ],
+  dependencies        : [ dxso_dep, dxvk_dep, loader_dep, wsi_dep ],
   include_directories : dxvk_include_path,
   override_options    : ['cpp_std='+dxvk_cpp_std])
 
@@ -70,3 +74,19 @@ d3d9_static_dep = declare_dependency(
 # D3D8 and DDRAW are implemented on top of the D3D9 backend.
 lib_d3d9 = d3d9_dep
 lib_d3d9_static = d3d9_static_dep
+
+if get_option('enable_gl')
+  d3d9_gl_dll = shared_library('d3d9_gl'+dll_ext, d3d9_src + d3d9_gl_src, glsl_generator.process(d3d9_shaders), d3d9_res,
+    name_prefix         : '',
+    dependencies        : [ dxso_gl_dep, dxgl_dep ],
+    include_directories : dxvk_include_path,
+    install             : true,
+    vs_module_defs      : 'd3d9_gl'+def_spec_ext,
+  )
+
+  d3d9_gl_static = static_library(so_prefix+'d3d9_gl_static', d3d9_src + d3d9_gl_src, glsl_generator.process(d3d9_shaders), d3d9_res,
+    name_prefix         : '',
+    dependencies        : [ dxso_gl_dep, dxgl_dep ],
+    include_directories : dxvk_include_path,
+    override_options    : ['cpp_std='+dxvk_cpp_std, 'b_lto=false'])
+endif

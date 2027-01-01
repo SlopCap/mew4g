@@ -185,11 +185,19 @@ HMODULE __attribute__((stdcall, force_align_arg_pointer)) LoadLibraryA(LPCSTR na
 FARPROC __attribute__((stdcall, force_align_arg_pointer)) GetProcAddress(HMODULE module, LPCSTR name);
 BOOL __attribute__((stdcall, force_align_arg_pointer)) FreeLibrary(HMODULE module);
 UINT __attribute__((stdcall, force_align_arg_pointer)) GetSystemDirectoryA(LPSTR buffer, UINT size);
+HMODULE __attribute__((stdcall, force_align_arg_pointer)) GetModuleHandleA(LPCSTR name);
+BOOL __attribute__((stdcall, force_align_arg_pointer)) GetModuleHandleExA(UINT flags, LPCSTR name, HMODULE* out);
+DWORD __attribute__((stdcall, force_align_arg_pointer)) GetModuleFileNameA(HMODULE module, LPSTR name, DWORD size);
 #ifdef __cplusplus
 }
 #endif
 
 #define ZeroMemory(dst, size) memset((dst), 0, (size))
+#define MAKEINTRESOURCEA(i) ((LPCSTR)(uintptr_t)(i))
+
+#define GET_MODULE_HANDLE_EX_FLAG_PIN                 0x00000001u
+#define GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT  0x00000002u
+#define GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS        0x00000004u
 
 #define R2_COPYPEN 13
 

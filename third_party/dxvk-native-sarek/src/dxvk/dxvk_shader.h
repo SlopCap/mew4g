@@ -10,11 +10,48 @@
 #include "../spirv/spirv_code_buffer.h"
 #include "../spirv/spirv_compression.h"
 
+#ifdef DXVK_BACKEND_GL
+#include "../dxgl/dxgl_glsl.h"
+#endif
+
 namespace dxvk {
   
   class DxvkShader;
   class DxvkShaderModule;
   class DxvkDevice;
+
+#ifdef DXVK_BACKEND_GL
+  /**
+   * \brief GLSL source of a shader
+   *
+   * Shaders of the frontends that translate to GLSL themselves carry
+   * one, the GL backend translates them with the options of each
+   * program instead of going through SPIR-V.
+   */
+  class DxvkGlslSource : public RcObject {
+
+  public:
+
+    virtual ~DxvkGlslSource() { }
+
+    /**
+     * \brief Translates the shader for a program
+     *
+     * \param [in] options Options of the program
+     * \param [out] result The GLSL shader
+     * \returns \c true on success
+     */
+    virtual bool translate(
+      const gl::GlslOptions&  options,
+            gl::GlslShader&   result) const = 0;
+
+    /**
+     * \brief Info other stages of a program need
+     */
+    virtual gl::GlslStageInfo stageInfo() const = 0;
+
+  };
+#endif
   
   /**
    * \brief Built-in specialization constants
@@ -215,6 +252,31 @@ namespace dxvk {
     static size_t getHash(const Rc<DxvkShader>& shader) {
       return shader != nullptr ? shader->getHash() : 0;
     }
+
+#ifdef DXVK_BACKEND_GL
+    /**
+     * \brief Sets the GLSL source
+     * \param [in] source The source
+     */
+    void setGlslSource(const Rc<DxvkGlslSource>& source) {
+      m_glslSource = source;
+    }
+
+    /**
+     * \brief GLSL source, if the frontend made one
+     */
+    const Rc<DxvkGlslSource>& glslSource() const {
+      return m_glslSource;
+    }
+
+    /**
+     * \brief Sets flags the SPIR-V code would have given
+     * \param [in] flags Shader flags
+     */
+    void setFlags(DxvkShaderFlags flags) {
+      m_flags = flags;
+    }
+#endif
     
   private:
     
@@ -232,6 +294,10 @@ namespace dxvk {
     std::vector<char>             m_uniformData;
     std::vector<size_t>           m_idOffsets;
     Rc<DxvkShader>                m_warmAlias;
+
+#ifdef DXVK_BACKEND_GL
+    Rc<DxvkGlslSource>            m_glslSource;
+#endif
 
     static void eliminateInput(SpirvCodeBuffer& code, uint32_t location);
 

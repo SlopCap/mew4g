@@ -5,9 +5,10 @@ C++ library is libc++, with no glibc dependency at load time. The only library
 loaded from the host is **SDL3**; SDL owns windowing, input, audio and the
 graphics driver loading (X11/Wayland/EGL/GLX/Vulkan/ALSA/PipeWire).
 
-This mode is fully functional: Mirror's Edge runs in gameplay with both the
-bundled DXVK (Vulkan) and WineD3D (`MEW4G_FORCE_GL=1`) renderers, and the fixture test
-suite passes.
+This mode is fully functional: Mirror's Edge runs in gameplay with the bundled
+DXVK (Vulkan) renderer, the built-in dxgl OpenGL renderer is available with
+`MEW4G_FORCE_GL=1`, and the fixture test suite passes. Setting
+`MEW4G_ENABLE_DXGL=OFF` keeps the legacy WineD3D fallback instead.
 
 ```
 cmake --preset musl
@@ -28,9 +29,18 @@ LIBCXX_INCLUDE=$PWD/build/libcxx-musl/include \
 MEW4G_STATIC_MUSL=1 sh tools/build_dxvk.sh
 ```
 
-`build_dxvk.sh` mirrors the `MEW4G_ENABLE_DXVK_*` toggles from the
-environment: pass the same `OFF` values used for the CMake configure, and it
-builds only the static archives the preset links (into `build32-musl`).
+`build_dxvk.sh` mirrors the `MEW4G_ENABLE_DXVK_*` and `MEW4G_ENABLE_DXGL`
+toggles from the environment: pass the same `OFF` values used for the CMake
+configure, and it builds only the static archives the preset links (into
+`build32-musl`).
+
+`MEW4G_ENABLE_DXGL` (default `ON`) also builds DXVK-Sarek's OpenGL backend as
+`src/dxgl/libdxgl.a` plus the GL DXBC/DXSO/D3D9/D3D11/DXGI static archives.
+LTO is disabled for those targets because their symbols are renamed with a
+`dxgl_` prefix by `tools/prefix_dxgl_symbols.py` into `dxgl-static/`, allowing
+both backends to coexist in the single executable. dxgl resolves GL through
+the runtime's hidden real-name `opengl32` wrapper symbols, so it needs no
+WineD3D or host libGL DLLs.
 
 ## Toolchain
 
@@ -217,7 +227,10 @@ side stacks at `0xD00`/`0xD44`.
   misaligned stack) and fetch the real host entry point at lookup time —
   `wglGetProcAddress()` and `GetProcAddress(opengl32.dll, ...)` resolve it
   while the caller's context is current; the wrapper keeps a lazy fallback for
-  direct imports and for lookups made before a context existed.
+  direct imports and for lookups made before a context existed. The same
+  wrappers are exported as hidden C symbols under their real GL names so the
+  statically linked dxgl backend can call them directly without going through
+  the guest module table or host libGL.
 - `src/win32/winhttp.cpp` and `src/win32/wininet.cpp` wrap all host `libcurl`
   calls in `HostCallFp` + `sdl_host_enter()`/`sdl_host_leave()`, and their
   callbacks (`curl_write`, `curl_header`, `curl_cookie_header`) immediately
@@ -231,7 +244,8 @@ side stacks at `0xD00`/`0xD44`.
 - `mew4g-static-probe` (`tools/static_probe.cpp`) is the bring-up gate; it is
   part of `ctest` in this preset.
 - `ctest --test-dir build-musl` passes 60/60 tests.
-- Mirror's Edge reaches the main menu and gameplay with DXVK and with WineD3D.
+- Mirror's Edge reaches the main menu and gameplay with DXVK; D3D9 and D3D11
+  rendering works through dxgl on X11 and Wayland as well.
 
 ## Remaining work / caveats
 

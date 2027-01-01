@@ -544,6 +544,7 @@ namespace dxvk {
       uint32_t origTypeId;
       uint32_t typeId;
       uint32_t varId;
+      uint32_t samplerVarId;
       uint32_t bound;
     } samplers[8];
 
@@ -1674,7 +1675,13 @@ namespace dxvk {
       auto GetTexture = [&]() {
         if (!processedTexture) {
           SpirvImageOperands imageOperands;
-          uint32_t imageVarId = m_module.opLoad(m_ps.samplers[i].typeId, m_ps.samplers[i].varId);
+          const auto& sampler = m_ps.samplers[i];
+
+          uint32_t imageVarId = sampler.samplerVarId
+            ? m_module.opSampledImage(sampler.typeId,
+                m_module.opLoad(sampler.origTypeId, sampler.varId),
+                m_module.opLoad(m_module.defSamplerType(), sampler.samplerVarId))
+            : m_module.opLoad(sampler.typeId, sampler.varId);
 
           uint32_t texcoordCnt = m_ps.samplers[i].texcoordCnt;
 
@@ -2278,20 +2285,42 @@ namespace dxvk {
         spv::ImageFormatUnknown);
 
       sampler.typeId = m_module.defSampledImageType(sampler.origTypeId);
+      sampler.samplerVarId = 0;
 
       sampler.varId = m_module.newVar(
         m_module.defPointerType(
-          sampler.typeId, spv::StorageClassUniformConstant),
+          m_options.splitSamplerSlots ? sampler.origTypeId : sampler.typeId,
+          spv::StorageClassUniformConstant),
         spv::StorageClassUniformConstant);
 
       std::string name = str::format("s", i);
       m_module.setDebugName(sampler.varId, name.c_str());
 
       const uint32_t variant = m_options.splitSamplerSlots
-        ? uint32_t(type - D3DRTYPE_TEXTURE) + (m_fsKey.Stages[i].Contents.SampleDref ? 3u : 0u)
+        ? computeSamplerVariant(uint32_t(type - D3DRTYPE_TEXTURE), m_fsKey.Stages[i].Contents.SampleDref)
         : 0u;
 
       const uint32_t bindingId = computeSamplerSlotId(DxsoProgramType::PixelShader, i, variant);
+
+      if (m_options.splitSamplerSlots) {
+        const uint32_t samplerSlot = computeSamplerSlotId(DxsoProgramType::PixelShader, i, SamplerSlotSampler);
+
+        sampler.samplerVarId = m_module.newVar(
+          m_module.defPointerType(m_module.defSamplerType(),
+            spv::StorageClassUniformConstant),
+          spv::StorageClassUniformConstant);
+
+        m_module.setDebugName(sampler.samplerVarId, str::format("s", i, "_sampler").c_str());
+        m_module.decorateDescriptorSet(sampler.samplerVarId, 0);
+        m_module.decorateBinding(sampler.samplerVarId, samplerSlot);
+
+        DxvkResourceSlot resource;
+        resource.slot   = samplerSlot;
+        resource.type   = VK_DESCRIPTOR_TYPE_SAMPLER;
+        resource.view   = VK_IMAGE_VIEW_TYPE_MAX_ENUM;
+        resource.access = 0;
+        m_resourceSlots.push_back(resource);
+      }
 
       sampler.bound = m_module.specConstBool(true);
       m_module.decorateSpecId(sampler.bound, bindingId);
@@ -2304,7 +2333,9 @@ namespace dxvk {
       // Store descriptor info for the shader interface
       DxvkResourceSlot resource;
       resource.slot   = bindingId;
-      resource.type   = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+      resource.type   = m_options.splitSamplerSlots
+        ? VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE
+        : VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
       resource.view   = viewType;
       resource.access = VK_ACCESS_SHADER_READ_BIT;
       m_resourceSlots.push_back(resource);
@@ -2545,6 +2576,11 @@ namespace dxvk {
 
     std::string name = str::format("FF_", shaderKey.toString());
 
+#ifdef DXVK_BACKEND_GL
+    m_shader = CompileFixedFunctionGlsl(Key,
+      D3D9FixedFunctionOptions(pDevice->GetDXVKDevice(), pDevice->GetOptions()),
+      m_isgn);
+#else
     D3D9FFShaderCompiler compiler(
       pDevice->GetDXVKDevice(),
       Key, name,
@@ -2552,8 +2588,9 @@ namespace dxvk {
 
     m_shader = compiler.compile();
     m_isgn   = compiler.isgn();
+#endif
 
-    Dump(Key, name);
+    Dump(pDevice, Key, name);
 
     m_shader->setShaderKey(shaderKey);
     pDevice->GetDXVKDevice()->registerShader(m_shader);
@@ -2568,6 +2605,11 @@ namespace dxvk {
 
     std::string name = str::format("FF_", shaderKey.toString());
 
+#ifdef DXVK_BACKEND_GL
+    m_shader = CompileFixedFunctionGlsl(Key,
+      D3D9FixedFunctionOptions(pDevice->GetDXVKDevice(), pDevice->GetOptions()),
+      m_isgn);
+#else
     D3D9FFShaderCompiler compiler(
       pDevice->GetDXVKDevice(),
       Key, name,
@@ -2575,16 +2617,17 @@ namespace dxvk {
 
     m_shader = compiler.compile();
     m_isgn   = compiler.isgn();
+#endif
 
-    Dump(Key, name);
+    Dump(pDevice, Key, name);
 
     m_shader->setShaderKey(shaderKey);
     pDevice->GetDXVKDevice()->registerShader(m_shader);
   }
 
   template <typename T>
-  void D3D9FFShader::Dump(const T& Key, const std::string& Name) {
-    const std::string dumpPath = env::getEnvVar("DXVK_SHADER_DUMP_PATH");
+  void D3D9FFShader::Dump(D3D9DeviceEx* pDevice, const T& Key, const std::string& Name) {
+    const std::string dumpPath = pDevice->GetDXVKDevice()->config().shaderDumpPath;
 
     if (dumpPath.size() != 0) {
       std::ofstream dumpStream(

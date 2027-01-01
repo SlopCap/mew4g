@@ -116,6 +116,7 @@ option(MEW4G_ENABLE_DXVK_D3D11 "Build DXVK's D3D11 (and D3D10) layer" ON)
 option(MEW4G_ENABLE_DXVK_D3D9 "Build DXVK's D3D9 layer" ON)
 option(MEW4G_ENABLE_DXVK_D3D8 "Build DXVK's D3D8 layer" ON)
 option(MEW4G_ENABLE_DXVK_DDRAW "Build DXVK's DirectDraw layer" ON)
+option(MEW4G_ENABLE_DXGL "Build DXVK-Sarek's OpenGL backend (dxgl)" ON)
 option(MEW4G_ENABLE_LEGACY_DX "Build the native DirectDraw / legacy DirectX (D3D3-7) core" OFF)
 
 # Override the layer options only for this configuration, without changing the
@@ -126,6 +127,7 @@ if(MEW4G_DISABLE_DXVK)
     set(MEW4G_ENABLE_DXVK_D3D9 OFF)
     set(MEW4G_ENABLE_DXVK_D3D8 OFF)
     set(MEW4G_ENABLE_DXVK_DDRAW OFF)
+    set(MEW4G_ENABLE_DXGL OFF)
 endif()
 
 set(MEW4G_FFMPEG_EXTRA_DECODERS "" CACHE STRING
@@ -133,6 +135,10 @@ set(MEW4G_FFMPEG_EXTRA_DECODERS "" CACHE STRING
 
 if((MEW4G_ENABLE_DXVK_D3D8 OR MEW4G_ENABLE_DXVK_DDRAW) AND NOT MEW4G_ENABLE_DXVK_D3D9)
     message(FATAL_ERROR "DXVK's D3D8 and DirectDraw layers require MEW4G_ENABLE_DXVK_D3D9")
+endif()
+
+if(MEW4G_ENABLE_DXGL AND NOT MEW4G_ENABLE_DXVK_D3D9 AND NOT MEW4G_ENABLE_DXVK_D3D11)
+    message(FATAL_ERROR "MEW4G_ENABLE_DXGL requires DXVK's D3D9 or D3D11 layer")
 endif()
 
 if(MEW4G_ENABLE_DSOAL AND NOT MEW4G_ENABLE_OPENAL)
@@ -710,6 +716,9 @@ endif()
 if(MEW4G_ENABLE_DXVK_DDRAW)
     list(APPEND MEW4G_CONFIG_DEFS MEW4G_DXVK_DDRAW)
 endif()
+if(MEW4G_ENABLE_DXGL)
+    list(APPEND MEW4G_CONFIG_DEFS MEW4G_DXGL)
+endif()
 if(MEW4G_ENABLE_LEGACY_DX AND MEW4G_ENABLE_DXVK_DDRAW)
     list(APPEND SOURCES src/win32/ddraw_native.cpp)
     list(APPEND MEW4G_CONFIG_DEFS MEW4G_LEGACY_DX)
@@ -850,7 +859,8 @@ list(APPEND DXVK_STATIC_LIBS
     "${DXVK_STATIC_DIR}/util/libutil.a"
     "${DXVK_STATIC_DIR}/wsi/libwsi.a"
     "${DXVK_STATIC_DIR}/vulkan/libvkcommon.a"
-    "${DXVK_STATIC_DIR}/spirv/libspirv.a")
+    "${DXVK_STATIC_DIR}/spirv/libspirv.a"
+    "${DXVK_STATIC_DIR}/loader/libloader.a")
 # The DXBC compiler is part of the D3D11 (and D3D10) layer, and DXSO belongs to
 # D3D9; neither tree is configured when its layer is disabled.
 if(MEW4G_ENABLE_DXVK_D3D11)
@@ -858,6 +868,32 @@ if(MEW4G_ENABLE_DXVK_D3D11)
 endif()
 if(MEW4G_ENABLE_DXVK_D3D9)
     list(APPEND DXVK_STATIC_LIBS "${DXVK_STATIC_DIR}/dxso/libdxso.a")
+endif()
+
+# The OpenGL backend archives have all their defined symbols prefixed by
+# tools/prefix_dxgl_symbols.py so they can be linked next to the Vulkan
+# backend in the same executable without colliding C++ class names.
+if(MEW4G_ENABLE_DXGL)
+    if(MEW4G_STATIC_MUSL)
+        set(DXVK_DXGL_STATIC_DIR "${CMAKE_SOURCE_DIR}/third_party/dxvk-native-sarek/build32-musl/dxgl-static")
+    else()
+        set(DXVK_DXGL_STATIC_DIR "${CMAKE_SOURCE_DIR}/third_party/dxvk-native-sarek/build32/dxgl-static")
+    endif()
+    if(MEW4G_ENABLE_DXVK_D3D11)
+        list(APPEND DXVK_STATIC_LIBS
+            "${DXVK_DXGL_STATIC_DIR}/libdxbc_gl.a"
+            "${DXVK_DXGL_STATIC_DIR}/libdxvk_d3d11_gl_static.a")
+    endif()
+    if(MEW4G_ENABLE_DXVK_D3D9)
+        list(APPEND DXVK_STATIC_LIBS
+            "${DXVK_DXGL_STATIC_DIR}/libdxso_gl.a"
+            "${DXVK_DXGL_STATIC_DIR}/libdxvk_d3d9_gl_static.a")
+    endif()
+    if(MEW4G_ENABLE_DXVK_DXGI)
+        list(APPEND DXVK_STATIC_LIBS
+            "${DXVK_DXGL_STATIC_DIR}/libdxvk_dxgi_gl_static.a")
+    endif()
+    list(APPEND DXVK_STATIC_LIBS "${DXVK_DXGL_STATIC_DIR}/libdxgl.a")
 endif()
 
 # Declare all archives as byproducts so Ninja can build a fresh tree without
@@ -873,6 +909,7 @@ add_custom_target(mew4g_dxvk
         MEW4G_ENABLE_DXVK_D3D9=${MEW4G_ENABLE_DXVK_D3D9}
         MEW4G_ENABLE_DXVK_D3D8=${MEW4G_ENABLE_DXVK_D3D8}
         MEW4G_ENABLE_DXVK_DDRAW=${MEW4G_ENABLE_DXVK_DDRAW}
+        MEW4G_ENABLE_DXGL=${MEW4G_ENABLE_DXGL}
         sh ${CMAKE_SOURCE_DIR}/tools/build_dxvk.sh
     BYPRODUCTS ${DXVK_STATIC_LIBS}
     USES_TERMINAL VERBATIM)

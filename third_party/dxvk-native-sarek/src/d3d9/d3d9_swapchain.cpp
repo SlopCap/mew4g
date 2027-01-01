@@ -227,8 +227,7 @@ namespace dxvk {
     , m_device           (pDevice->GetDXVKDevice())
     , m_context          (m_device->createContext())
     , m_frameLatencyCap  (pDevice->GetOptions()->maxFrameLatency)
-    , m_frameLatencySignal(new sync::Fence(m_frameId))
-    , m_dialog           (pDevice->GetOptions()->enableDialogMode) {
+    , m_frameLatencySignal(new sync::Fence(m_frameId)) {
     m_framePacer = std::make_unique<FramePacer>(m_device->config(), m_frameId);
 
     this->NormalizePresentParameters(pPresentParams);
@@ -325,7 +324,6 @@ namespace dxvk {
     bool recreate = false;
     recreate   |= m_presenter == nullptr;
     recreate   |= window != m_window;
-    recreate   |= m_dialog != m_lastDialog;
     if (options->deferSurfaceCreation)
       recreate |= m_parent->IsDeviceReset();
 
@@ -338,8 +336,6 @@ namespace dxvk {
                  !m_presenter->hasSwapChain();
 
     m_vsync     = vsync;
-
-    m_lastDialog = m_dialog;
 
     try {
       if (recreate) {
@@ -542,17 +538,19 @@ namespace dxvk {
 
     m_parent->EmitCs([
       cBuffer       = dstBuffer,
+      cOffset       = dstTexInfo->GetBufferOffset(dst->GetSubresource()),
       cImage        = srcImage,
       cSubresources = srcSubresourceLayers,
       cLevelExtent  = srcExtent
     ] (DxvkContext* ctx) {
-      ctx->copyImageToBuffer(cBuffer, 0, 4, 0,
+      ctx->copyImageToBuffer(cBuffer, cOffset, 4, 0,
         cImage, cSubresources, VkOffset3D { 0, 0, 0 },
         cLevelExtent);
     });
 
     dstTexInfo->SetNeedsReadback(dst->GetSubresource(), true);
     m_parent->TrackTextureMappingBufferSequenceNumber(dstTexInfo, dst->GetSubresource());
+    m_parent->ReadbackImportedPointer(dstTexInfo, dst->GetSubresource());
 
     return D3D_OK;
   }
@@ -838,15 +836,10 @@ namespace dxvk {
 
 
   HRESULT D3D9SwapChainEx::SetDialogBoxMode(bool bEnableDialogs) {
-    D3D9DeviceLock lock = m_parent->LockDevice();
-
     // https://docs.microsoft.com/en-us/windows/win32/api/d3d9/nf-d3d9-idirect3ddevice9-setdialogboxmode
     // The MSDN documentation says this will error out under many weird conditions.
     // However it doesn't appear to error at all in any of my tests of these
     // cases described in the documentation.
-
-    m_dialog = bEnableDialogs;
-
     return D3D_OK;
   }
 
@@ -885,7 +878,8 @@ namespace dxvk {
     if (pPresentParams->BackBufferFormat == D3DFMT_UNKNOWN)
       pPresentParams->BackBufferFormat = D3DFMT_X8R8G8B8;
 
-    if (env::getEnvVar("DXVK_FORCE_WINDOWED") == "1")
+    if (env::getEnvVar("DXVK_FORCE_WINDOWED") == "1"
+     || m_parent->GetOptions()->forceWindowed)
       pPresentParams->Windowed         = TRUE;
   }
 
@@ -978,6 +972,9 @@ namespace dxvk {
 
     SyncFrameLatency();
 
+    if (m_framePacer)
+      m_framePacer->limitFrameStart();
+
     // Rotate swap chain buffers so that the back
     // buffer at index 0 becomes the front buffer.
     for (uint32_t i = 1; i < m_backBuffers.size(); i++)
@@ -1032,7 +1029,8 @@ namespace dxvk {
     presenterDesc.imageCount      = PickImageCount(m_presentParams.BackBufferCount + 1);
     presenterDesc.numFormats      = PickFormats(EnumerateFormat(m_presentParams.BackBufferFormat), presenterDesc.formats);
     presenterDesc.numPresentModes = PickPresentModes(Vsync, presenterDesc.presentModes);
-    presenterDesc.fullScreenExclusive = PickFullscreenMode();
+    presenterDesc.compositeAlpha  = m_device->config().compositeAlpha;
+    presenterDesc.clipped         = m_device->config().clipped;
 
     // The surface can be transiently out of date while a window is being
     // mapped or resized; retry briefly instead of failing the game's present.
@@ -1071,13 +1069,16 @@ namespace dxvk {
     presenterDevice.queueFamily   = graphicsQueue.queueFamily;
     presenterDevice.queue         = graphicsQueue.queueHandle;
     presenterDevice.adapter       = m_device->adapter()->handle();
+    presenterDevice.features.fullScreenExclusive = m_device->extensions().extFullScreenExclusive;
+    presenterDevice.allowFse      = m_device->config().allowFse;
 
     vk::PresenterDesc presenterDesc;
     presenterDesc.imageExtent     = GetPresentExtent();
     presenterDesc.imageCount      = PickImageCount(m_presentParams.BackBufferCount + 1);
     presenterDesc.numFormats      = PickFormats(EnumerateFormat(m_presentParams.BackBufferFormat), presenterDesc.formats);
     presenterDesc.numPresentModes = PickPresentModes(false, presenterDesc.presentModes);
-    presenterDesc.fullScreenExclusive = PickFullscreenMode();
+    presenterDesc.compositeAlpha  = m_device->config().compositeAlpha;
+    presenterDesc.clipped         = m_device->config().clipped;
 
     m_presenter = new vk::Presenter(m_window,
       m_device->adapter()->vki(),
@@ -1205,6 +1206,9 @@ namespace dxvk {
     if (m_hud != nullptr) {
       m_hud->addItem<hud::HudClientApiItem>("api", 1, GetApiName());
       m_hud->addItem<hud::HudSamplerCount>("samplers", -1, m_parent);
+
+      if (m_framePacer)
+        m_hud->addItem<hud::HudPacingItem>("pacing", -1, m_device, m_framePacer->stats());
     }
   }
 
@@ -1235,7 +1239,10 @@ namespace dxvk {
       frameRate = -m_displayRefreshRate / double(SyncInterval);
 
     if (frameRate != m_targetFrameRate) {
-      m_presenter->setFrameRateLimit(frameRate);
+      const FpsLimitOptions& limit = m_device->config().frameLimit;
+      bool paced = m_framePacer && m_framePacer->setFrameRateLimit(frameRate, limit);
+
+      m_presenter->setFrameRateLimit(paced ? 0.0 : frameRate, limit);
       m_targetFrameRate = frameRate;
     }
   }
@@ -1312,14 +1319,16 @@ namespace dxvk {
       pDstModes[n++] = VK_PRESENT_MODE_MAILBOX_KHR;
     }
 
-    return n;
+    return m_device->config().overridePresentModes(pDstModes, n);
   }
 
 
   uint32_t D3D9SwapChainEx::PickImageCount(
           UINT                      Preferred) {
     int32_t option = m_parent->GetOptions()->numBackBuffers;
-    return option > 0 ? uint32_t(option) : uint32_t(Preferred);
+    uint32_t count = option > 0 ? uint32_t(option) : uint32_t(Preferred);
+
+    return m_device->config().overrideImageCount(count);
   }
 
 
@@ -1464,13 +1473,6 @@ namespace dxvk {
     return VkExtent2D {
       std::max<uint32_t>(m_dstRect.right  - m_dstRect.left, 1u),
       std::max<uint32_t>(m_dstRect.bottom - m_dstRect.top,  1u) };
-  }
-
-
-  VkFullScreenExclusiveEXT D3D9SwapChainEx::PickFullscreenMode() {
-    // mew4g presents fullscreen through a desktop-sized window; never ask the
-    // driver for exclusive fullscreen ownership.
-    return VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
   }
 
 

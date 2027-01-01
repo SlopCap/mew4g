@@ -161,19 +161,21 @@
 // Disable the automatic OpenGL fallback. When 1, mew4g stays on Vulkan (DXVK)
 // even when the probe finds no accelerated device, i.e. the only available
 // provider is a CPU/software one (llvmpipe, lavapipe). That is usually better
-// than dropping to WineD3D, which needs a d3d9.dll/wined3d.dll pair and may
-// fail anyway when the host has no usable GL driver.
+// than dropping to OpenGL, which on the WineD3D path needs a
+// d3d9.dll/wined3d.dll pair and may fail anyway when the host has no usable GL
+// driver. The built-in dxgl path does not need those DLLs.
 // MEW4G_FORCE_GL still selects the OpenGL backend explicitly, bypassing both
 // the probe and this switch.
 #define MEW4G_DISABLE_GL_FALLBACK 0
 
 // Alternate executable for the OpenGL backend. Whenever mew4g runs through
-// WineD3D - either because the Vulkan probe found no accelerated device or
-// because MEW4G_FORCE_GL was set - it boots this executable instead of
-// MEW4G_EXE. Games that ship one executable per D3D version (a DX9 build next
-// to the DX10/11 one) need the DX9 one here. A name without a path is looked up
-// next to the original executable, then in the startup directory. Empty keeps
-// the same executable.
+// OpenGL - the built-in dxgl backend when built with MEW4G_ENABLE_DXGL, or
+// WineD3D otherwise - either because the Vulkan probe found no accelerated
+// device or because MEW4G_FORCE_GL was set, it boots this executable instead
+// of MEW4G_EXE. Games that ship one executable per D3D version (a DX9 build
+// next to the DX10/11 one) need the DX9 one here. A name without a path is
+// looked up next to the original executable, then in the startup directory.
+// Empty keeps the same executable.
 #define MEW4G_GL_FALLBACK_EXE ""
 
 #ifdef __cplusplus

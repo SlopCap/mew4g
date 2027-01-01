@@ -1,4 +1,8 @@
+#include <cstdlib>
+
 #include "d3d9_options.h"
+
+#include "../util/util_env.h"
 
 #include "d3d9_caps.h"
 
@@ -47,6 +51,18 @@ namespace dxvk {
     this->maxFrameLatency               = config.getOption<int32_t>     ("d3d9.maxFrameLatency",               0);
     this->maxFrameRate                  = config.getOption<int32_t>     ("dxvk.maxFrameRate",
                                           config.getOption<int32_t>     ("d3d9.maxFrameRate",                  0));
+
+    // The DXVK_FRAME_RATE environment variable takes precedence
+    std::string frameRate = env::getEnvVar("DXVK_FRAME_RATE");
+
+    if (!frameRate.empty()) {
+      char* end = nullptr;
+      long value = std::strtol(frameRate.c_str(), &end, 10);
+
+      if (end != frameRate.c_str())
+        this->maxFrameRate = int32_t(value);
+    }
+
     this->presentInterval               = config.getOption<int32_t>     ("d3d9.presentInterval",               -1);
     this->shaderModel                   = config.getOption<int32_t>     ("d3d9.shaderModel",                   3u);
     this->evictManagedOnUnlock          = config.getOption<bool>        ("d3d9.evictManagedOnUnlock",          false);
@@ -68,10 +84,10 @@ namespace dxvk {
     this->invariantPosition             = config.getOption<bool>        ("d3d9.invariantPosition",             true);
     this->memoryTrackTest               = config.getOption<bool>        ("d3d9.memoryTrackTest",               false);
     this->supportVCache                 = config.getOption<bool>        ("d3d9.supportVCache",                 vendorId == uint32_t(DxvkGpuVendor::Nvidia));
-    this->enableDialogMode              = config.getOption<bool>        ("d3d9.enableDialogMode",              false);
     this->forceSamplerTypeSpecConstants = config.getOption<bool>        ("d3d9.forceSamplerTypeSpecConstants", false);
     this->forceSwapchainMSAA            = config.getOption<int32_t>     ("d3d9.forceSwapchainMSAA",            -1);
     this->forceAspectRatio              = config.getOption<std::string> ("d3d9.forceAspectRatio",              "");
+    this->forceWindowed                 = config.getOption<bool>        ("d3d9.forceWindowed",                 false);
     this->forceRefreshRate              = config.getOption<int32_t>     ("d3d9.forceRefreshRate",              0u);
     this->allowDoNotWait                = config.getOption<bool>        ("d3d9.allowDoNotWait",                true);
     this->allowDiscard                  = config.getOption<bool>        ("d3d9.allowDiscard",                  true);
@@ -111,6 +127,10 @@ namespace dxvk {
     this->splitSamplerSlots = adapter != nullptr
                            && adapter->matchesDriver(VK_DRIVER_ID_MOLTENVK);
     applyTristate(this->splitSamplerSlots, config.getOption<Tristate>("d3d9.splitSamplerSlots", Tristate::Auto));
+
+    this->renderTargetHazardCopies = adapter != nullptr
+                                  && adapter->matchesDriver(VK_DRIVER_ID_MOLTENVK);
+    applyTristate(this->renderTargetHazardCopies, config.getOption<Tristate>("d3d9.renderTargetHazardCopies", Tristate::Auto));
 
     std::string floatEmulation = Config::toLower(config.getOption<std::string>("d3d9.floatEmulation", "auto"));
     if (floatEmulation == "strict") {

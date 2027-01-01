@@ -5,8 +5,9 @@
 Reimplement the parts of the runtime needed to load 32-bit Windows
 game executables and run their non-graphics Win32 code, with a clean-room
 C-like C++ core.
-D3D/DXGI are provided by the merged DXVK-Sarek backend. XAudio2 is provided by
-FAudio. Steamworks is bridged to the host Steam client shim.
+D3D/DXGI are provided by the merged DXVK-Sarek backend (Vulkan or its built-in
+dxgl OpenGL backend). XAudio2 is provided by FAudio. Steamworks is bridged to
+the host Steam client shim.
 
 This is a game runtime, not a general-purpose Windows replacement. Two
 simplifications are deliberate: child-process creation is not implemented,
@@ -517,24 +518,33 @@ devices and rejects CPU-only implementations (`VK_PHYSICAL_DEVICE_TYPE_CPU`,
 i.e. llvmpipe/lavapipe):
 
 - an accelerated device exists -> DXVK (Vulkan)
-- no accelerated device -> WineD3D (OpenGL), using the `d3d9.dll` +
-  `wined3d.dll` pair next to the game executable
+- no accelerated device -> OpenGL:
+  - DXVK-Sarek's built-in dxgl backend when `MEW4G_ENABLE_DXGL` is on
+    (the default), with no external DLLs needed
+  - otherwise WineD3D, using the `d3d9.dll` + `wined3d.dll` pair next to the
+    game executable
+
+An explicit `MEW4G_DLL_OVERRIDES` entry still wins over the built-in modules.
+`MEW4G_DISABLE_DXVK` also disables dxgl, so the OpenGL path requires the
+WineD3D DLL pair in that configuration.
 
 `MEW4G_DISABLE_GL_FALLBACK` in `src/config.h` skips the probe and keeps DXVK
 unconditionally, even when the only physical device is a CPU implementation
 (llvmpipe/lavapipe). The OpenGL fallback is not necessarily an improvement
-there, and it additionally requires the WineD3D DLL pair; `MEW4G_GL_FALLBACK_EXE`
-is ignored in that configuration.
+there, and without dxgl it additionally requires the WineD3D DLL pair;
+`MEW4G_GL_FALLBACK_EXE` is ignored in that configuration.
 
 `MEW4G_FORCE_GL` / `MEW4G_FORCE_OPENGL` skip the probe and start in OpenGL
-mode; `MEW4G_FORCE_VK` / `MEW4G_FORCE_VULKAN` skip it and start in Vulkan mode
-(useful with a software Vulkan device). If both are set, OpenGL wins.
-`MEW4G_FORCE_GL` still selects OpenGL when `MEW4G_DISABLE_GL_FALLBACK` is set.
+mode (dxgl by default); `MEW4G_FORCE_VK` / `MEW4G_FORCE_VULKAN` skip it and
+start in Vulkan mode (useful with a software Vulkan device). If both are set,
+OpenGL wins. `MEW4G_FORCE_GL` still selects OpenGL when
+`MEW4G_DISABLE_GL_FALLBACK` is set.
 
-The OpenGL backend prefers X11/Xwayland when both `DISPLAY` and
-`WAYLAND_DISPLAY` are set: WineD3D's EGL context hand-off between the splash
-and game windows currently fails on native Wayland. No `SDL_VIDEODRIVER`
-setting is required.
+The built-in dxgl backend works with both X11/Xwayland and native Wayland SDL
+windows through the runtime's `opengl32` context implementation. The legacy
+WineD3D fallback remains sensitive to EGL context hand-off between the splash
+and game windows on native Wayland. No `SDL_VIDEODRIVER` setting is required
+for either path.
 
 DXVK drops do not ship `wined3d.dll`, so they are left alone. An explicit
 override also works: built-in modules win over files in the game directory, so
@@ -545,7 +555,7 @@ DLL, while `name=builtin` keeps the builtin:
 
 ```
 mew4g                       # auto: Vulkan if accelerated
-MEW4G_FORCE_GL=1 mew4g      # force WineD3D/OpenGL
+MEW4G_FORCE_GL=1 mew4g      # force OpenGL (dxgl, or WineD3D if dxgl is off)
 MEW4G_FORCE_VK=1 mew4g      # force DXVK/Vulkan
 ```
 
@@ -628,11 +638,15 @@ thread through `src/bridge/gl_context.cpp` and `ui_bridge_call()`. Guest
 threads only render into their own private hidden drawables.
 `wglGetProcAddress` and the module exports return generated stdcall wrappers
 for 3,132 desktop GL functions; the wrappers load host GL entry points through
-SDL on first use. Pixel-format selection is a single 32-bit RGBA/24-bit
-depth/8-bit stencil format. Windows are created with `SDL_WINDOW_OPENGL` when the
-automatic backend selection chose OpenGL (or when `MEW4G_FORCE_GL` is set).
-This is the backend used to drop in WineD3D; the generated wrapper list lives in
-`src/generated/gl_wrappers.h` and is rebuilt by `tools/gen_gl_wrappers.py`.
+SDL on first use. Each wrapper is also exported as a hidden C symbol under its
+real GL name (`glFoo`, with `mew4g_glFoo` as the internal alias) so the
+statically linked dxgl backend can call the runtime's wrappers directly
+without interposing on host `libGL`. Pixel-format selection is a single 32-bit
+RGBA/24-bit depth/8-bit stencil format. Windows are created with
+`SDL_WINDOW_OPENGL` when the automatic backend selection chose OpenGL (or when
+`MEW4G_FORCE_GL` is set). This is the backend used by the built-in dxgl OpenGL
+backend and by WineD3D when dxgl is disabled; the generated wrapper list lives
+in `src/generated/gl_wrappers.h` and is rebuilt by `tools/gen_gl_wrappers.py`.
 
 WGL sharing cannot be expressed directly with SDL: SDL only shares with the
 context that is current on the creating thread, while `wglShareLists` and
@@ -983,8 +997,28 @@ created with `SDL_WINDOW_HIGH_PIXEL_DENSITY`; Win32 callers keep logical window
 coordinates while DXVK reads the drawable size via `SDL_GetWindowSizeInPixels`,
 and `SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED` is distinct from logical resize. The
 source tree is the result of merging DXVK-Sarek v1.14.1 onto the DXVK Native platform layer. DXVK-Sarek's D3D9/D3D11/DXGI/D3D8/DDRAW code, timeline fences,
-frame pacer, and shader compiler are built as native ELF modules. DDRAW's
-D7VK proxy layer loads `ddraw_.dll` and delegates the actual surface
+frame pacer, and shader compiler are built as native ELF modules.
+
+DXVK-Sarek's OpenGL backend is enabled by `MEW4G_ENABLE_DXGL` (default `ON`)
+and built as additional static archives (`libdxgl.a`, `libdxbc_gl.a`,
+`libdxso_gl.a`, `libdxvk_dxgi_gl_static.a`, `libdxvk_d3d9_gl_static.a` and
+`libdxvk_d3d11_gl_static.a`). Those targets disable LTO so
+`tools/prefix_dxgl_symbols.py` can rename every defined symbol and COMDAT
+signature with a `dxgl_` prefix into `dxgl-static/`; this lets the GL and
+Vulkan backends carry separate `DxvkInstance`/`DxvkDevice` implementations in
+one executable. Upstream's `LoaderBackendSelector` consults weak mew4g hooks:
+`mew4g_dxvk_backend_hint()` selects OpenGL when the runtime chose that backend,
+and `mew4g_dxgl_get_proc()` / `mew4g_dxgl_get_proc_ordinal()` resolve the
+renamed `dxgl_*` exports from `src/win32/d3d_bridge.cpp` instead of loading a
+`*_gl.dll`. The built-in dxgi module exports `SarekGetLoaderBackend` so D3D11
+selects the same backend as DXGI. dxgl calls GL through the hidden real-name
+symbols exported by mew4g's `opengl32` wrappers, using
+`src/dxgl/dxgl_native_gl.h` and the vendored `include/native/GL/wglext.h`
+declarations, so it never calls host WGL/libGL directly. Host threads that
+enter the runtime through dxgl receive distinct thread ids from
+`GetCurrentThreadId()`.
+
+DDRAW's D7VK proxy layer loads `ddraw_.dll` and delegates the actual surface
 operations to it. `src/win32/ddraw_native.cpp` registers that built-in module:
 it implements DirectDraw 1/2/4/7 surfaces, palettes, clippers, GDI DC
 round-trips and the minimal Direct3D 3/5/6/7 entry objects D7VK needs, while
