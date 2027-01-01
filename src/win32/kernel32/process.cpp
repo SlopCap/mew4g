@@ -411,6 +411,7 @@ u32 MEW4GAPI GetModuleHandleA(const char* name) {
         Module* m = module_main();
         return m ? m->base : 0;
     }
+    name = (const char*)loader_rebase_image_pointer(name);
     Module* m = module_find(name);
     if (!m) {
         teb_set_last_error(ERROR_MOD_NOT_FOUND);
@@ -422,6 +423,7 @@ u32 MEW4GAPI GetModuleHandleA(const char* name) {
 u32 MEW4GAPI GetModuleHandleW(const u16* name) {
     if (!name)
         return GetModuleHandleA(nullptr);
+    name = (const u16*)loader_rebase_image_pointer(name);
     char buf[512];
     i32 n = utf16_to_utf8(name, -1, buf, sizeof(buf));
     if (n < 0 || (usize)n >= sizeof(buf)) {
@@ -437,6 +439,7 @@ u32 MEW4GAPI LoadLibraryA(const char* name) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
+    name = (const char*)loader_rebase_image_pointer(name);
     Module* m = loader_load_library(name);
     if (!m) {
         teb_set_last_error(ERROR_MOD_NOT_FOUND);
@@ -450,6 +453,7 @@ u32 MEW4GAPI LoadLibraryW(const u16* name) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
+    name = (const u16*)loader_rebase_image_pointer(name);
     char buf[1024];
     i32 n = utf16_to_utf8(name, -1, buf, sizeof(buf));
     if (n < 0 || (usize)n >= sizeof(buf)) {
@@ -465,6 +469,7 @@ u32 MEW4GAPI LoadLibraryExA(const char* name, u32 file, u32 flags) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
+    name = (const char*)loader_rebase_image_pointer(name);
     Module* m = loader_load_library_ex(name, flags);
     if (!m) {
         teb_set_last_error(ERROR_MOD_NOT_FOUND);
@@ -478,6 +483,7 @@ u32 MEW4GAPI LoadLibraryExW(const u16* name, u32 file, u32 flags) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return 0;
     }
+    name = (const u16*)loader_rebase_image_pointer(name);
     char buf[1024];
     i32 n = utf16_to_utf8(name, -1, buf, sizeof(buf));
     if (n < 0 || (usize)n >= sizeof(buf)) {
@@ -492,6 +498,7 @@ BOOL MEW4GAPI GetModuleHandleExA(u32 flags, const char* name, u32* out) {
         teb_set_last_error(ERROR_INVALID_PARAMETER);
         return FALSE_;
     }
+    name = (const char*)loader_rebase_image_pointer(name);
     // PIN and UNCHANGED_REFCOUNT are mutually exclusive on Windows.
     if ((flags & GET_MODULE_HANDLE_EX_FLAG_PIN) &&
         (flags & GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT)) {
@@ -522,6 +529,7 @@ BOOL MEW4GAPI GetModuleHandleExA(u32 flags, const char* name, u32* out) {
 }
 
 BOOL MEW4GAPI GetModuleHandleExW(u32 flags, const u16* name, u32* out) {
+    name = (const u16*)loader_rebase_image_pointer(name);
     if (flags & GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS)
         return GetModuleHandleExA(flags, (const char*)(uptr)name, out);
     if (!name)
@@ -547,6 +555,8 @@ FARPROC MEW4GAPI GetProcAddress(u32 hModule, const char* name) {
         return nullptr;
     }
     u16 ordinal = 0;
+    if ((u32)(uptr)name > 0xffffu)
+        name = (const char*)loader_rebase_image_pointer(name);
     const char* proc = name;
     if ((u32)(uptr)name <= 0xffffu) {
         ordinal = (u16)(uptr)name;

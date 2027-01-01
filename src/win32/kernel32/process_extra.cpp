@@ -350,6 +350,60 @@ u32 MEW4GAPI SetThreadAffinityMask(u32 thread, u32 mask) {
     return previous;
 }
 
+BOOL MEW4GAPI GetThreadGroupAffinity(u32 thread, GROUP_AFFINITY* affinity) {
+    if (!affinity) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32 mask = 0;
+    if (!thread_get_affinity(thread, &mask)) {
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    memset(affinity, 0, sizeof(*affinity));
+    affinity->Mask = mask;
+    affinity->Group = 0;
+    return TRUE_;
+}
+
+BOOL MEW4GAPI SetThreadGroupAffinity(u32 thread, const GROUP_AFFINITY* affinity,
+                                     GROUP_AFFINITY* previous) {
+    u32 id = 0;
+    if (thread != 0xfffffffeu && !thread_get_id(thread, &id)) {
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    if (!affinity) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    // This runtime presents a single processor group containing the host CPUs.
+    if (affinity->Group != 0) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32 count = 1;
+    u32 system = 1;
+    mew4g_host_cpu_info(&count, &system);
+    u32 mask = affinity->Mask;
+    u32 process_mask = mew4g_process_affinity_mask();
+    if (!mask || (mask & ~system) || (mask & ~process_mask)) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32 previous_mask = 0;
+    if (!thread_set_affinity(thread, mask, &previous_mask)) {
+        teb_set_last_error(ERROR_INVALID_HANDLE);
+        return FALSE_;
+    }
+    if (previous) {
+        memset(previous, 0, sizeof(*previous));
+        previous->Mask = previous_mask;
+        previous->Group = 0;
+    }
+    return TRUE_;
+}
+
 char* MEW4GAPI GetEnvironmentStringsA(void) {
     return build_env_a();
 }
@@ -383,6 +437,8 @@ static const ModuleExport g_process_exports[] = {
     {"GetProcessAffinityMask", 0, (void*)(uptr)&GetProcessAffinityMask, nullptr},
     {"SetProcessAffinityMask", 0, (void*)(uptr)&SetProcessAffinityMask, nullptr},
     {"SetThreadAffinityMask", 0, (void*)(uptr)&SetThreadAffinityMask, nullptr},
+    {"GetThreadGroupAffinity", 0, (void*)(uptr)&GetThreadGroupAffinity, nullptr},
+    {"SetThreadGroupAffinity", 0, (void*)(uptr)&SetThreadGroupAffinity, nullptr},
     {"GetEnvironmentStringsA", 0, (void*)(uptr)&GetEnvironmentStringsA, nullptr},
     {"GetEnvironmentStringsW", 0, (void*)(uptr)&GetEnvironmentStringsW, nullptr},
     {"FreeEnvironmentStringsA", 0, (void*)(uptr)&FreeEnvironmentStringsA, nullptr},

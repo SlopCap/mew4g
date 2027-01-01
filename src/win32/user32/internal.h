@@ -597,6 +597,8 @@ struct CaretState_ {
     bool visible;
     i32 x, y, w, h;
     u32 blink_ms;
+    u32 hwnd;
+    u32 owner_thread;
 };
 
 struct AccelObj_ {
@@ -660,6 +662,24 @@ struct MENUBARINFO_ {
     u32 fBarFocused : 1;
     u32 fFocused : 1;
 };
+
+struct GUITHREADINFO_ {
+    u32 cbSize;
+    u32 flags;
+    u32 hwndActive;
+    u32 hwndFocus;
+    u32 hwndCapture;
+    u32 hwndMenuOwner;
+    u32 hwndMoveSize;
+    u32 hwndCaret;
+    RECT rcCaret;
+};
+
+constexpr u32 GUI_CARETBLINKING = 0x00000001;
+constexpr u32 GUI_INMOVESIZE = 0x00000002;
+constexpr u32 GUI_INMENUMODE = 0x00000004;
+constexpr u32 GUI_SYSTEMMENUMODE = 0x00000008;
+constexpr u32 GUI_POPUPMENUMODE = 0x00000010;
 
 struct DlgCheckState {
     u32 hwnd;
@@ -970,6 +990,7 @@ i32 MEW4GAPI GetDlgItemTextW(u32 hwnd, i32 id, u16* text, i32 cap);
 u32 MEW4GAPI GetDoubleClickTime(void);
 u32 MEW4GAPI GetFocus(void);
 extern "C" u32 MEW4GAPI GetForegroundWindow(void);
+BOOL MEW4GAPI GetGUIThreadInfo(u32 id_thread, GUITHREADINFO_* info);
 BOOL MEW4GAPI GetIconInfo(u32 hicon, void* info);
 BOOL MEW4GAPI GetInputState(void);
 i32 MEW4GAPI GetKeyNameTextA(i32 lparam, char* buf, i32 size);

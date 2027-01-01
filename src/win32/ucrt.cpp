@@ -1003,6 +1003,9 @@ static u32 MEW4GCDECL ucrt_strcspn(const char* s, const char* reject) {
 static char* MEW4GCDECL ucrt_strcat(char* dst, const char* src) {
     return (dst && src) ? strcat(dst, src) : dst;
 }
+static char* MEW4GCDECL ucrt_strcpy(char* dst, const char* src) {
+    return (dst && src) ? strcpy(dst, src) : dst;
+}
 
 static i32 MEW4GCDECL ucrt_fputs(const char* s, void* stream) {
     FILE* fp = ucrt_fp(stream);
@@ -1201,6 +1204,30 @@ static u32 MEW4GCDECL ucrt_strftime(char* dst, u32 maxsize, const char* fmt,
     if (!dst || !maxsize || !fmt || !tmptr)
         return 0;
     return (u32)strftime(dst, maxsize, fmt, tmptr);
+}
+
+static u16* ucrt_wide_ascii_alloc(const char* s) {
+    if (!s)
+        return nullptr;
+    usize n = strlen(s) + 1;
+    u16* out = (u16*)ucrt_malloc((u32)(n * sizeof(u16)));
+    if (!out)
+        return nullptr;
+    for (usize i = 0; i < n; i++)
+        out[i] = (u8)s[i];
+    return out;
+}
+
+static u16* MEW4GCDECL ucrt_w_getdays(void) {
+    return ucrt_wide_ascii_alloc(
+        ":Sun:Sunday:Mon:Monday:Tue:Tuesday:Wed:Wednesday"
+        ":Thu:Thursday:Fri:Friday:Sat:Saturday");
+}
+
+static u16* MEW4GCDECL ucrt_w_getmonths(void) {
+    return ucrt_wide_ascii_alloc(
+        ":Jan:January:Feb:February:Mar:March:Apr:April:May:May:Jun:June"
+        ":Jul:July:Aug:August:Sep:September:Oct:October:Nov:November:Dec:December");
 }
 
 static const char* MEW4GCDECL ucrt_getenv(const char* name) {
@@ -1689,6 +1716,51 @@ msvcp_yarn_assign(void* self, const char* str) {
     return self;
 }
 
+static u16* msvcp_dup_wstr(const u16* s) {
+    if (!s)
+        return nullptr;
+    usize n = 0;
+    while (s[n])
+        n++;
+    n++;
+    u16* p = (u16*)malloc(n * sizeof(u16));
+    if (p)
+        memcpy(p, s, n * sizeof(u16));
+    return p;
+}
+
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_yarn_wchar_assign(void* self, const u16* str) {
+    if (!self)
+        return nullptr;
+    u16* copy = nullptr;
+    if (str) {
+        copy = msvcp_dup_wstr(str);
+        if (!copy)
+            return self;
+    }
+    u16* old = *(u16**)self;
+    if (old)
+        free(old);
+    *(u16**)self = copy;
+    *((u8*)self + 4) = 0;
+    return self;
+}
+
+// _Locinfo::_Getcvt() const returns _Cvtvec by value (hidden return pointer).
+// MSVC's 32-bit _Cvtvec is the code page, mb_cur_max, an unknown word and a
+// 256-bit lead-byte table; report Windows-1252 with single-byte semantics.
+static void* __attribute__((thiscall, force_align_arg_pointer))
+msvcp_locinfo_getcvt(void* self, void* ret) {
+    (void)self;
+    if (ret) {
+        memset(ret, 0, 44);
+        *(u32*)((u8*)ret + 0) = 1252;
+        *(i32*)((u8*)ret + 4) = 1;
+    }
+    return ret;
+}
+
 static void* __attribute__((thiscall, force_align_arg_pointer))
 msvcp_ios_base_getloc(void* self, void* ret) {
     (void)self;
@@ -2161,6 +2233,7 @@ static const ModuleExport g_ucrt_string_exports[] = {
     {"strspn", 0, (void*)(uptr)&ucrt_strspn, nullptr},
     {"strcspn", 0, (void*)(uptr)&ucrt_strcspn, nullptr},
     {"strcat", 0, (void*)(uptr)&ucrt_strcat, nullptr},
+    {"strcpy", 0, (void*)(uptr)&ucrt_strcpy, nullptr},
     {"strncat", 0, (void*)(uptr)&ucrt_strncat, nullptr},
     {"strncpy", 0, (void*)(uptr)&ucrt_strncpy, nullptr},
     {"_strdup", 0, (void*)(uptr)&ucrt_strdup, nullptr},
@@ -2205,6 +2278,8 @@ static const ModuleExport g_ucrt_time_exports[] = {
     {"_localtime32", 0, (void*)(uptr)&ucrt_localtime32, nullptr},
     {"_localtime64", 0, (void*)(uptr)&ucrt_localtime64, nullptr},
     {"strftime", 0, (void*)(uptr)&ucrt_strftime, nullptr},
+    {"_W_Getdays", 0, (void*)(uptr)&ucrt_w_getdays, nullptr},
+    {"_W_Getmonths", 0, (void*)(uptr)&ucrt_w_getmonths, nullptr},
     {"_gmtime64_s", 0, (void*)(uptr)&ucrt_gmtime64_s, nullptr},
     {"_mktime64", 0, (void*)(uptr)&ucrt_mktime64, nullptr},
     {"_gmtime64", 0, (void*)(uptr)&ucrt_gmtime64, nullptr},
@@ -2306,6 +2381,8 @@ static const ModuleExport g_msvcp140_exports[] = {
     {"?_Getcat@?$ctype@_W@std@@SAIPAPBVfacet@locale@2@PBV42@@Z", 0, (void*)(uptr)&msvcp_ctype_getcat, nullptr},
     {"?getloc@ios_base@std@@QBE?AVlocale@2@XZ", 0, (void*)(uptr)&msvcp_ios_base_getloc, nullptr},
     {"??4?$_Yarn@D@std@@QAEAAV01@PBD@Z", 0, (void*)(uptr)&msvcp_yarn_assign, nullptr},
+    {"??4?$_Yarn@_W@std@@QAEAAV01@PB_W@Z", 0, (void*)(uptr)&msvcp_yarn_wchar_assign, nullptr},
+    {"?_Getcvt@_Locinfo@std@@QBE?AU_Cvtvec@@XZ", 0, (void*)(uptr)&msvcp_locinfo_getcvt, nullptr},
     {"??6?$basic_ostream@_WU?$char_traits@_W@std@@@std@@QAEAAV01@H@Z", 0, (void*)(uptr)&msvcp_ostream_wchar_print_int, nullptr},
     {"??1?$basic_ostream@_WU?$char_traits@_W@std@@@std@@UAE@XZ", 0, (void*)(uptr)&msvcp_basic_ostream_wchar_dtor, nullptr},
     {"?imbue@?$basic_streambuf@_WU?$char_traits@_W@std@@@std@@MAEXABVlocale@2@@Z", 0, (void*)(uptr)&msvcp_streambuf_wchar_noop, nullptr},

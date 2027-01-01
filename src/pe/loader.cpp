@@ -860,6 +860,7 @@ static Module* load_image(const char* path, u8* raw, usize raw_size, bool as_dll
         return nullptr;
     }
     m->external_map = external;
+    m->preferred_base = pe.image_base;
     module_set_data_only(m, data_only);
     // Publish the exe as main before resolving imports so GetModuleHandleA(NULL)
     // returns the exe base inside dependency DllMains. The Juiced DFEngine
@@ -1275,6 +1276,31 @@ void* loader_get_proc(const char* module_name, const char* name, u16 ordinal) {
     void* fn = m ? resolve_export(m, name, ordinal, 0, nullptr) : nullptr;
     loader_unlock();
     return fn;
+}
+
+const void* loader_rebase_image_pointer(const void* ptr) {
+    if (!ptr)
+        return ptr;
+    u32 addr = (u32)(uptr)ptr;
+    // A pointer in a live guest mapping is already relocated; a mapped host
+    // pointer (for example a loader string literal) is not an image address.
+    if (arena_readable(&g_arena, ptr, 1) || module_find_containing(addr))
+        return ptr;
+    void* page = (void*)(uptr)(addr & ~0xfffu);
+    if (msync(page, 0x1000, MS_ASYNC) == 0)
+        return ptr;
+    for (u32 i = 0; i < module_count(); i++) {
+        Module* m = module_at(i);
+        if (!m || !m->preferred_base || m->preferred_base == m->base)
+            continue;
+        if (addr < m->preferred_base || addr - m->preferred_base >= m->size)
+            continue;
+        u32 rebased = m->base + (addr - m->preferred_base);
+        if (arena_readable(&g_arena, (const void*)(uptr)rebased, 1) ||
+            module_find_containing(rebased))
+            return (const void*)(uptr)rebased;
+    }
+    return ptr;
 }
 
 void loader_dump_modules(void) {

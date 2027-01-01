@@ -604,6 +604,12 @@ static void destroy_window_object(Window* w, u32 hwnd, bool notify) {
     }
     g_focus_hwnd.clear_if(hwnd);
     g_capture_hwnd.clear_if(hwnd);
+    if (g_caret.hwnd == hwnd) {
+        g_caret.created = false;
+        g_caret.visible = false;
+        g_caret.hwnd = 0;
+        g_caret.owner_thread = 0;
+    }
     mew4g_mutex_lock(&g_input_lock);
     bool old_raw_mouse = g_raw_mouse;
     for (u32 i = 0; i < g_raw_device_count;) {

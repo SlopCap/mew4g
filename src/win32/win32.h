@@ -138,6 +138,14 @@ struct SYSTEM_INFO {
     u16 wProcessorRevision;
 };
 
+// x86 GROUP_AFFINITY: 32-bit KAFFINITY, group number and three reserved words.
+struct GROUP_AFFINITY {
+    u32 Mask;
+    u16 Group;
+    u16 Reserved[3];
+};
+static_assert(sizeof(GROUP_AFFINITY) == 12, "GROUP_AFFINITY size");
+
 int prot_from_win32(u32 protect);
 u32 win32_from_prot(int prot);
 

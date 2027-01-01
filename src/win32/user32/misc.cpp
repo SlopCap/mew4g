@@ -610,6 +610,67 @@ BOOL MEW4GAPI GetMenuBarInfo(u32 hwnd, i32 object, i32 item, MENUBARINFO_* info)
     return TRUE_;
 }
 
+static bool gui_thread_exists(u32 thread_id) {
+    if (!thread_id)
+        return false;
+    if (thread_id == guest_thread_current_id() || thread_id == guest_thread_main_id())
+        return true;
+    u32 ids[128];
+    u32 count = thread_snapshot_ids(ids, ARRAY_SIZE(ids));
+    for (u32 i = 0; i < count; i++) {
+        if (ids[i] == thread_id)
+            return true;
+    }
+    return false;
+}
+
+BOOL MEW4GAPI GetGUIThreadInfo(u32 id_thread, GUITHREADINFO_* info) {
+    if (!info || info->cbSize != sizeof(*info)) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    u32 target = id_thread;
+    if (!target) {
+        // A NULL thread id selects the foreground thread. When there is no
+        // foreground window, report the calling thread instead of failing.
+        u32 foreground = foreground_window();
+        target = foreground ? window_owner_thread(foreground) : 0;
+        if (!target)
+            target = guest_thread_current_id();
+    }
+    if (!gui_thread_exists(target)) {
+        teb_set_last_error(ERROR_INVALID_PARAMETER);
+        return FALSE_;
+    }
+    auto owned_by_target = [target](u32 hwnd) -> u32 {
+        if (!hwnd)
+            return 0;
+        return window_owner_thread(hwnd) == target ? hwnd : 0;
+    };
+    u32 active = owned_by_target(foreground_window());
+    if (active) {
+        u32 root = GetAncestor(active, 2); // GA_ROOT
+        if (root && window_owner_thread(root) == target)
+            active = root;
+    }
+    u32 cb = info->cbSize;
+    memset(info, 0, sizeof(*info));
+    info->cbSize = cb;
+    info->hwndActive = active;
+    info->hwndFocus = owned_by_target((u32)g_focus_hwnd);
+    info->hwndCapture = owned_by_target((u32)g_capture_hwnd);
+    if (g_caret.created && g_caret.owner_thread == target) {
+        info->hwndCaret = g_caret.hwnd;
+        info->rcCaret.left = g_caret.x;
+        info->rcCaret.top = g_caret.y;
+        info->rcCaret.right = g_caret.x + g_caret.w;
+        info->rcCaret.bottom = g_caret.y + g_caret.h;
+        if (g_caret.visible)
+            info->flags |= GUI_CARETBLINKING;
+    }
+    return TRUE_;
+}
+
 // ── Scroll bars ─────────────────────────────────────────────────────────
 
 BOOL MEW4GAPI ShowScrollBar(u32 hwnd, i32 bar, BOOL show) {

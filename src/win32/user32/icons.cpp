@@ -403,19 +403,24 @@ BOOL MEW4GAPI DrawIconEx(u32 hdc, i32 x, i32 y, u32 hicon, i32 cx, i32 cy,
     return gdi_draw_bitmap(hdc, ico->bitmap, x, y, cx, cy) ? TRUE_ : FALSE_;
 }
 
-CaretState_ g_caret = {false, false, 0, 0, 2, 16, 530};
+CaretState_ g_caret = {false, false, 0, 0, 2, 16, 530, 0, 0};
 
 BOOL MEW4GAPI CreateCaret(u32 hwnd, u32 bitmap, i32 w, i32 h) {
-    (void)hwnd; (void)bitmap;
+    (void)bitmap;
     g_caret.created = true;
+    g_caret.visible = false;
     g_caret.w = w ? w : 2;
     g_caret.h = h ? h : 16;
+    g_caret.hwnd = hwnd;
+    g_caret.owner_thread = guest_thread_current_id();
     return TRUE_;
 }
 
 BOOL MEW4GAPI DestroyCaret(void) {
     g_caret.created = false;
     g_caret.visible = false;
+    g_caret.hwnd = 0;
+    g_caret.owner_thread = 0;
     return TRUE_;
 }
 

@@ -2927,6 +2927,17 @@ bool thread_set_process_affinity(u32 mask) {
     return ok;
 }
 
+bool thread_get_affinity(u32 handle, u32* mask) {
+    ThreadRef ref(handle);
+    ThreadObj* t = ref.ptr;
+    if (!t || !mask)
+        return false;
+    mew4g_mutex_lock(&t->lock);
+    *mask = t->affinity_mask ? t->affinity_mask : mew4g_process_affinity_mask();
+    mew4g_mutex_unlock(&t->lock);
+    return true;
+}
+
 bool thread_set_affinity(u32 handle, u32 mask, u32* previous) {
     ThreadRef ref(handle);
     ThreadObj* t = ref.ptr;

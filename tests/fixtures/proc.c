@@ -5,6 +5,15 @@ static void out(const char* s) {
     WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), s, (DWORD)lstrlenA(s), &written, 0);
 }
 
+typedef struct {
+    DWORD Mask;
+    WORD Group;
+    WORD Reserved[3];
+} TestGroupAffinity;
+
+typedef BOOL (WINAPI *SetThreadGroupAffinityFn)(HANDLE, const TestGroupAffinity*, TestGroupAffinity*);
+typedef BOOL (WINAPI *GetThreadGroupAffinityFn)(HANDLE, TestGroupAffinity*);
+
 static int has_env(const char* block, const char* want) {
     const char* p = block;
     while (*p) {
@@ -112,6 +121,45 @@ void entry(void) {
             SetThreadAffinityMask(GetCurrentThread(), 0) || GetLastError() != ERROR_INVALID_PARAMETER ||
             !SetThreadAffinityMask(GetCurrentThread(), 1)) {
             out("proc times priority affinity validation failed\n"); ExitProcess(14);
+        }
+        {
+            SetThreadGroupAffinityFn set_group = (SetThreadGroupAffinityFn)(void*)GetProcAddress(
+                GetModuleHandleA("kernel32.dll"), "SetThreadGroupAffinity");
+            GetThreadGroupAffinityFn get_group = (GetThreadGroupAffinityFn)(void*)GetProcAddress(
+                GetModuleHandleA("kernel32.dll"), "GetThreadGroupAffinity");
+            TestGroupAffinity ga = {0, 0, {0, 0, 0}}, prev, got;
+            if (!set_group || !get_group) {
+                out("proc group affinity exports missing\n"); ExitProcess(27);
+            }
+            got.Mask = 0xcccccccc;
+            got.Group = 0xcccc;
+            got.Reserved[0] = got.Reserved[1] = got.Reserved[2] = 0xcccc;
+            if (!get_group(GetCurrentThread(), &got) || got.Mask != 1 || got.Group != 0 ||
+                got.Reserved[0] || got.Reserved[1] || got.Reserved[2]) {
+                out("proc group affinity query failed\n"); ExitProcess(28);
+            }
+            ga.Mask = real_pm;
+            prev.Mask = 0xcccccccc;
+            prev.Group = 0xcccc;
+            prev.Reserved[0] = prev.Reserved[1] = prev.Reserved[2] = 0xcccc;
+            if (!set_group(GetCurrentThread(), &ga, &prev) || prev.Mask != 1 || prev.Group != 0 ||
+                prev.Reserved[0] || prev.Reserved[1] || prev.Reserved[2] ||
+                !get_group(GetCurrentThread(), &got) || got.Mask != real_pm || got.Group != 0) {
+                out("proc group affinity set failed\n"); ExitProcess(29);
+            }
+            ga.Mask = 0;
+            if (set_group((HANDLE)0x1234, &ga, &prev) || GetLastError() != ERROR_INVALID_HANDLE ||
+                set_group(GetCurrentThread(), 0, &prev) || GetLastError() != ERROR_INVALID_PARAMETER ||
+                set_group(GetCurrentThread(), &ga, &prev) || GetLastError() != ERROR_INVALID_PARAMETER) {
+                out("proc group affinity validation failed\n"); ExitProcess(30);
+            }
+            ga.Mask = real_pm;
+            ga.Group = 1;
+            if (set_group(GetCurrentThread(), &ga, &prev) || GetLastError() != ERROR_INVALID_PARAMETER ||
+                get_group((HANDLE)0x1234, &got) || GetLastError() != ERROR_INVALID_HANDLE ||
+                get_group(GetCurrentThread(), 0) || GetLastError() != ERROR_INVALID_PARAMETER) {
+                out("proc group affinity group validation failed\n"); ExitProcess(31);
+            }
         }
     }
     {

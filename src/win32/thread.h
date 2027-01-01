@@ -10,6 +10,9 @@ extern "C" bool thread_duplicate_current(u32* out);
 extern "C" bool thread_duplicate_handle(u32 source, u32* out);
 void thread_close_object(HandleType type, void* ptr);
 bool thread_get_id(u32 handle, u32* id);
+// Reads a thread's affinity mask, falling back to the process mask for threads
+// that have not had an explicit affinity set.
+bool thread_get_affinity(u32 handle, u32* mask);
 // Stores a thread's affinity mask and returns the previous one. The calling
 // thread is pinned immediately; another live thread is pinned by its host tid.
 bool thread_set_affinity(u32 handle, u32 mask, u32* previous);

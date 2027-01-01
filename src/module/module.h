@@ -33,6 +33,7 @@ struct Module {
     char name[128];      // normalized basename, e.g. kernel32.dll
     char path[512];
     u32 base;
+    u32 preferred_base; // PE ImageBase before relocation
     u32 size;
     u32 entry_rva;
     bool is_dll;

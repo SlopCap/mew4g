@@ -25,5 +25,11 @@ void loader_thread_detach(void);
 // Runs at most once; called on the exiting main thread while its TEB exists.
 void loader_process_detach(void);
 void* loader_get_proc(const char* module_name, const char* name, u16 ordinal);
+// Translate a pointer into a loaded image's original (pre-relocation) range to
+// the corresponding address in its relocated mapping. Unmodified images and
+// pointers that are already mapped are returned unchanged. Some binaries carry
+// hand-patched code with absolute references that lack base relocations and
+// only work when the image lands at its preferred base.
+const void* loader_rebase_image_pointer(const void* ptr);
 bool loader_run_exe(Module* m, int argc, char** argv);
 void loader_dump_modules(void);

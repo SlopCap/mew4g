@@ -374,6 +374,7 @@ static const ModuleExport g_user32_exports[] = {
     {"GetCapture", 0, (void*)(uptr)&GetCapture, nullptr},
     {"SetFocus", 0, (void*)(uptr)&SetFocus, nullptr},
     {"GetFocus", 0, (void*)(uptr)&GetFocus, nullptr},
+    {"GetGUIThreadInfo", 0, (void*)(uptr)&GetGUIThreadInfo, nullptr},
     {"ShowCursor", 0, (void*)(uptr)&ShowCursor, nullptr},
     {"GetDoubleClickTime", 0, (void*)(uptr)&GetDoubleClickTime, nullptr},
     {"GetKeyboardLayout", 0, (void*)(uptr)&GetKeyboardLayout, nullptr},

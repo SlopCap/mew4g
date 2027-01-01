@@ -366,12 +366,11 @@ int main(int argc, char** argv) {
     // subdirectory: pointing it at Binaries\ would hide the rest of the game.
     bool exe_from_pe_path = false;
     if (exe[0] != '/') {
-        if (game_dir && host_file_ci(game_dir, exe, pe_exe_path, sizeof(pe_exe_path)))
-            exe = pe_exe_path;
-        // A name that is not below the game root is still resolved from the
-        // directory mew4g was started in, as if the executable had been
-        // launched from there directly.
-        if (exe == orig_exe && !host_file(exe) && pe_path && *pe_path) {
+        // MEW4G_PE_PATH behaves as if its files lived in the startup
+        // directory, so its executable override takes precedence over the game
+        // root. Fixture staging relies on this when the configured game also
+        // exists below MEW4G_GAMEDIR_HOST.
+        if (pe_path && *pe_path) {
             bool found = host_file_ci(pe_path, exe, pe_exe_path, sizeof(pe_exe_path));
             if (!found) {
                 // Allow a logical game path such as Binaries/Game.exe to find
@@ -388,6 +387,12 @@ int main(int argc, char** argv) {
                 exe_from_pe_path = true;
             }
         }
+        // A name that is not below the game root is still resolved from the
+        // directory mew4g was started in, as if the executable had been
+        // launched from there directly.
+        if (!exe_from_pe_path && exe == orig_exe && game_dir &&
+            host_file_ci(game_dir, exe, pe_exe_path, sizeof(pe_exe_path)))
+            exe = pe_exe_path;
     }
 
     // Resolve the guest executable to an absolute host path: relative module
