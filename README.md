@@ -171,7 +171,7 @@ overlap. A non-empty value other than `0` counts as true for the switches.
 | Variable | Description |
 | --- | --- |
 | `MEW4G_LOG_LEVEL` | Log level for this run: `trace`, `debug`, `info`, `warn`, `error` or `none` |
-| `MEW4G_PE_PATH` | Absolute directory searched first for DLLs; its contents are presented as if they lived in the startup directory, and an executable outside `C:\gamedir` is looked up there too |
+| `MEW4G_PE_PATH` | Absolute directory queried first for every `.dll`/`.exe` load (imports, explicit paths, built-ins, and the main/fallback executable); if the file is absent there, normal resolution is used. Its contents are presented as if they lived in the startup directory |
 | `MEW4G_FORCE_VK`, `MEW4G_FORCE_VULKAN` | Force the DXVK (Vulkan) backend |
 | `MEW4G_FORCE_GL`, `MEW4G_FORCE_OPENGL` | Force the OpenGL backend (built-in dxgl when enabled, otherwise WineD3D) |
 | `MEW4G_PRIMARY_DISPLAY` | Zero-based SDL display index for the guest's primary display; invalid indices fall back to SDL's primary |

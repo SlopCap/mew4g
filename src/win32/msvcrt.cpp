@@ -1,9 +1,11 @@
 #include "config.h"
 #include "core/common.h"
 #include "module/module.h"
+#include "pe/pe_path.h"
 #include "win32/guest_env.h"
 #include "win32/win32.h"
 
+#include <limits.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1631,8 +1633,9 @@ void msvcrt_init_fallback(const char* exe_dir) {
         return vfs_case_insensitive_lookup(path, ci, sizeof(ci)) && host_file(ci);
     };
 
-    const char* pe_path = getenv("MEW4G_PE_PATH");
-    if (dir_has_msvcrt(pe_path) || dir_has_msvcrt(exe_dir) ||
+    char pe_msvcrt[PATH_MAX];
+    if (pe_path_lookup("msvcrt.dll", pe_msvcrt, sizeof(pe_msvcrt)) ||
+        dir_has_msvcrt(exe_dir) ||
         host_file("msvcrt.dll") ||
         vfs_file("C:\\windows\\system32\\msvcrt.dll") ||
         vfs_file("C:\\gamedir\\msvcrt.dll")) {

@@ -2,8 +2,10 @@
 #include "config.h"
 #include "core/log.h"
 #include "core/teb.h"
+#include "pe/pe_path.h"
 #include "vfs/vfs.h"
 
+#include <limits.h>
 #include <strings.h>
 #include <stdio.h>
 #include <pthread.h>
@@ -170,7 +172,8 @@ void module_add_native_override(const char* name) {
     g_native_overrides[n + add] = 0;
 }
 
-static bool config_requests_native(const char* module_name) {
+// 0 = no override, 1 = force native PE, 2 = force builtin.
+static int config_module_override(const char* module_name) {
     const char* envs[2] = { MEW4G_DLL_OVERRIDES, g_native_overrides };
     char norm[128];
     module_normalize_name(module_name, norm, sizeof(norm));
@@ -201,24 +204,34 @@ static bool config_requests_native(const char* module_name) {
             module_normalize_name(entry, entry_norm, sizeof(entry_norm));
             if (strcasecmp(entry_norm, norm) != 0)
                 continue;
-            bool native = true;
-            if (eq) {
-                const char* value = eq + 1;
-                usize vlen = len - name_len - 1;
-                if ((vlen >= 1 && (value[0] == 'b' || value[0] == 'B')) &&
-                    (vlen == 1 || strncasecmp(value, "builtin", vlen) == 0))
-                    native = false;
-            }
-            return native;
+            if (!eq)
+                return 1;
+            const char* value = eq + 1;
+            usize vlen = len - name_len - 1;
+            if ((vlen >= 1 && (value[0] == 'b' || value[0] == 'B')) &&
+                (vlen == 1 || strncasecmp(value, "builtin", vlen) == 0))
+                return 2;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }
 
 Module* module_register_builtin(const char* name, const ModuleExport* exports, u32 count,
                                 u16 ordinal_base, void* dllmain) {
-    if (config_requests_native(name)) {
+    int override = config_module_override(name);
+    if (override == 1) {
         LOG_INFO("module: %s uses the native DLL", name);
+        return nullptr;
+    }
+    char pe_file[PATH_MAX];
+    // A PE placed in MEW4G_PE_PATH is queried first for every DLL/EXE load.
+    // Core builtins yield to it unless the build/config explicitly forces the
+    // builtin implementation.
+    bool force_builtin = override == 2 ||
+        (MEW4G_BUILTIN_MSVCRT && strcasecmp(name, "msvcrt.dll") == 0);
+    if (!force_builtin && pe_path_lookup(name, pe_file, sizeof(pe_file))) {
+        LOG_INFO("module: %s uses %s from MEW4G_PE_PATH", name, pe_file);
         return nullptr;
     }
     mew4g_mutex_lock(&g_module_lock);

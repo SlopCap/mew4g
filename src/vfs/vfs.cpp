@@ -376,24 +376,32 @@ static bool build_guest_path(const char* win_root, const char* host_path,
 void vfs_add_guest_alias(const char* host_dir, const char* win_dir) {
     if (!host_dir || !*host_dir || !win_dir || !*win_dir)
         return;
-    if (g_alias_count >= ARRAY_SIZE(g_aliases))
-        return;
-    GuestAlias* a = &g_aliases[g_alias_count];
+    char host[sizeof(g_aliases[0].host)];
+    char win[sizeof(g_aliases[0].win)];
     usize hn = strlen(host_dir);
     while (hn > 1 && host_dir[hn - 1] == '/')
         hn--;
-    if (hn >= sizeof(a->host))
-        hn = sizeof(a->host) - 1;
-    memcpy(a->host, host_dir, hn);
-    a->host[hn] = 0;
+    if (hn >= sizeof(host))
+        hn = sizeof(host) - 1;
+    memcpy(host, host_dir, hn);
+    host[hn] = 0;
     usize wn = strlen(win_dir);
     while (wn > 1 && (win_dir[wn - 1] == '\\' || win_dir[wn - 1] == '/'))
         wn--;
-    if (wn >= sizeof(a->win))
-        wn = sizeof(a->win) - 1;
-    memcpy(a->win, win_dir, wn);
-    a->win[wn] = 0;
-    g_alias_count++;
+    if (wn >= sizeof(win))
+        wn = sizeof(win) - 1;
+    memcpy(win, win_dir, wn);
+    win[wn] = 0;
+    for (u32 i = 0; i < g_alias_count; i++) {
+        if (strcmp(g_aliases[i].host, host) == 0 &&
+            strcmp(g_aliases[i].win, win) == 0)
+            return;
+    }
+    if (g_alias_count >= ARRAY_SIZE(g_aliases))
+        return;
+    GuestAlias* a = &g_aliases[g_alias_count++];
+    memcpy(a->host, host, hn + 1);
+    memcpy(a->win, win, wn + 1);
     LOG_DEBUG("vfs: alias %s -> %s", a->host, a->win);
 }
 

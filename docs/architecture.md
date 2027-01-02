@@ -430,15 +430,16 @@ The VFS resolves Windows paths against mount points. Defaults:
 - `C:` -> `<prefix>/drive_c` (writable)
 - `C:\gamedir` -> `MEW4G_GAMEDIR_HOST` from `src/config.h`, resolved against
   the startup directory (`.` = the startup directory, `..` = its parent).
-  This is the game root: `MEW4G_EXE` is resolved below it first, so
-  `Binaries/Game.exe` keeps the whole game tree visible at `C:\gamedir`.
-  A name that is not below the root is resolved from the startup directory
-  or `MEW4G_PE_PATH`. The guest starts with its current directory set to
-  the executable's directory inside the root (`C:\gamedir\Binaries`), as a
-  Windows launch does, and the loader searches that directory for imported
-  DLLs right after `MEW4G_PE_PATH`. The mount is writable, as the install directory is on
-  Windows, so writes from the guest (settings trees, save probes) land in the
-  real installation.
+  This is the game root: `MEW4G_EXE` is resolved below it when it is not in
+  `MEW4G_PE_PATH`, so `Binaries/Game.exe` keeps the whole game tree visible at
+  `C:\gamedir`. `MEW4G_PE_PATH` is queried first for every `.dll`/`.exe` load
+  (main and fallback executables, imports, `LoadLibrary*` including explicit
+  paths, and built-in DLL names); if the file is not there, normal resolution
+  falls back to the game tree, startup directory, prefix, and built-ins. The
+  guest starts with its current directory set to the executable's directory
+  inside the root (`C:\gamedir\Binaries`), as a Windows launch does. The mount
+  is writable, as the install directory is on Windows, so writes from the
+  guest (settings trees, save probes) land in the real installation.
 
 Paths are normalized, separators are unified, and each component is resolved
 case-insensitively by scanning the parent directory. This covers the common

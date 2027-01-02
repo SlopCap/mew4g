@@ -9,6 +9,7 @@
 #include "generated/mew4g_exports.h"
 #include "loader/asi_loader.h"
 #include "pe/loader.h"
+#include "pe/pe_path.h"
 #include "pe/resource.h"
 #include "win32/kernel32.h"
 #include "win32/user32.h"
@@ -358,36 +359,26 @@ int main(int argc, char** argv) {
     if (pe_path && *pe_path && realpath(pe_path, pe_path_abs))
         pe_path = pe_path_abs;
 
-    // Resolve the executable the way a Windows launcher hands it over. An
-    // absolute path is used as-is and a relative path is resolved below the
-    // game root first, so "Binaries/Game.exe" names
+    // MEW4G_PE_PATH is queried first for every PE load ending in .dll or
+    // .exe, including the main executable. If it does not contain the file,
+    // fall back to resolving the executable the way a Windows launcher hands
+    // it over: an absolute path is used as-is and a relative path is resolved
+    // below the game root first, so "Binaries/Game.exe" names
     // C:\gamedir\Binaries\Game.exe and the whole tree stays visible.
     // MEW4G_GAMEDIR_HOST is the game root, never the executable's
     // subdirectory: pointing it at Binaries\ would hide the rest of the game.
     bool exe_from_pe_path = false;
-    if (exe[0] != '/') {
+    char pe_exe_lookup[PATH_MAX];
+    if (pe_path_lookup(orig_exe, pe_exe_lookup, sizeof(pe_exe_lookup))) {
+        snprintf(pe_exe_path, sizeof(pe_exe_path), "%s", pe_exe_lookup);
+        exe = pe_exe_path;
+        exe_from_pe_path = true;
+    } else if (exe[0] != '/') {
         if (game_dir && host_file_ci(game_dir, exe, pe_exe_path, sizeof(pe_exe_path)))
             exe = pe_exe_path;
         // A name that is not below the game root is still resolved from the
         // directory mew4g was started in, as if the executable had been
         // launched from there directly.
-        if (exe == orig_exe && !host_file(exe) && pe_path && *pe_path) {
-            bool found = host_file_ci(pe_path, exe, pe_exe_path, sizeof(pe_exe_path));
-            if (!found) {
-                // Allow a logical game path such as Binaries/Game.exe to find
-                // the flat PE directory.
-                const char* base = strrchr(exe, '/');
-                const char* base_bs = strrchr(exe, '\\');
-                if (!base || (base_bs && base_bs > base))
-                    base = base_bs;
-                if (base && base[1])
-                    found = host_file_ci(pe_path, base + 1, pe_exe_path, sizeof(pe_exe_path));
-            }
-            if (found) {
-                exe = pe_exe_path;
-                exe_from_pe_path = true;
-            }
-        }
     }
 
     // Resolve the guest executable to an absolute host path: relative module
@@ -595,11 +586,12 @@ int main(int argc, char** argv) {
     // MEW4G_PE_PATH).
     if (pe_path && *pe_path) {
         char logical_host[PATH_MAX];
+        char arg_dir[PATH_MAX] = ".";
+        if (orig_exe[0] != '/')
+            dirname_of(orig_exe, arg_dir, sizeof(arg_dir));
         bool have = false;
         if (exe_from_pe_path) {
-            char arg_dir[PATH_MAX];
-            dirname_of(orig_exe, arg_dir, sizeof(arg_dir));
-            if (orig_exe[0] != '/' && strcmp(arg_dir, ".") != 0) {
+            if (strcmp(arg_dir, ".") != 0) {
                 // Prefer the game-root-relative directory, then the startup
                 // directory (launching from the game root with ".." mounts its
                 // parent, so the executable's directory is relative to the
@@ -617,14 +609,27 @@ int main(int argc, char** argv) {
             snprintf(logical_host, sizeof(logical_host), "%s", exe_dir);
             have = true;
         }
+        bool logical_is_exe_dir = have;
         if (!have)
             snprintf(logical_host, sizeof(logical_host), "%s", startup_cwd);
         char logical_real[PATH_MAX];
         const char* logical = realpath(logical_host, logical_real) ? logical_real
                                                                   : startup_cwd;
         char logical_win[1024];
-        if (vfs_guest_path(logical, logical_win, sizeof(logical_win)))
+        if (vfs_guest_path(logical, logical_win, sizeof(logical_win))) {
             vfs_add_guest_alias(pe_path, logical_win);
+            // A structured PE tree (for example <pe>/Binaries/game.exe, as
+            // staged by the fixtures) mirrors the executable's subdirectory.
+            // Map that host subdirectory directly to the logical executable
+            // directory so GetModuleFileName reports ...\Binaries\game.exe
+            // instead of ...\Binaries\Binaries\game.exe.
+            if (logical_is_exe_dir && strcmp(arg_dir, ".") != 0) {
+                char pe_sub[PATH_MAX];
+                int n = snprintf(pe_sub, sizeof(pe_sub), "%s/%s", pe_path, arg_dir);
+                if (n > 0 && (usize)n < sizeof(pe_sub) && host_dir(pe_sub))
+                    vfs_add_guest_alias(pe_sub, logical_win);
+            }
+        }
     }
     {
         // A Windows launch starts the process in the executable's directory,

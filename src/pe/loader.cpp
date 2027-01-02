@@ -1,5 +1,6 @@
 #include "pe/loader.h"
 #include "pe/image.h"
+#include "pe/pe_path.h"
 #include "config.h"
 #include "core/arena.h"
 #include "core/fp_state.h"
@@ -13,6 +14,7 @@
 #include "win32/kernel32.h"
 
 #include <fcntl.h>
+#include <limits.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <errno.h>
@@ -937,6 +939,23 @@ static Module* load_image(const char* path, u8* raw, usize raw_size, bool as_dll
     return m;
 }
 
+static bool pe_path_lookup_module(const char* name, char* out, usize cap) {
+    if (pe_path_lookup(name, out, cap))
+        return true;
+    const char* base = name;
+    for (const char* p = name; *p; p++) {
+        if (*p == '/' || *p == '\\')
+            base = p + 1;
+    }
+    if (strchr(base, '.'))
+        return false;
+    char with_ext[1024];
+    int n = snprintf(with_ext, sizeof(with_ext), "%s.dll", name);
+    if (n <= 0 || (usize)n >= sizeof(with_ext))
+        return false;
+    return pe_path_lookup(with_ext, out, cap);
+}
+
 Module* loader_load_exe(const char* path) {
     // VS2015+ CRT startup (used by the Juiced DFEngine) reads
     // PEB->ProcessParameters->Flags during DllMain. Allocate it before
@@ -984,6 +1003,32 @@ static Module* load_library_internal(const char* name, bool data_only, bool exac
                 module_addref(m);
             return m;
         }
+    }
+
+    // MEW4G_PE_PATH is queried first for every DLL/EXE load, regardless of
+    // whether the caller passed a bare name, a relative path or an absolute
+    // Windows path. Only when it does not contain the file do we fall back to
+    // the VFS and the normal DLL search order.
+    char pe_file[PATH_MAX];
+    bool pe_found = pe_path_lookup_module(name, pe_file, sizeof(pe_file));
+    if (!pe_found && strcmp(norm, name) != 0)
+        pe_found = pe_path_lookup(norm, pe_file, sizeof(pe_file));
+    if (pe_found) {
+        usize pe_size = 0;
+        u8* pe_raw = read_file(pe_file, &pe_size);
+        if (pe_raw) {
+            char err[256] = {};
+            Module* pe_mod = load_image(pe_file, pe_raw, pe_size, true,
+                                        data_only, err, sizeof(err));
+            free(pe_raw);
+            if (pe_mod) {
+                if (add_ref)
+                    module_addref(pe_mod);
+                LOG_DEBUG("loader: %s loaded from MEW4G_PE_PATH (%s)", name, pe_file);
+                return pe_mod;
+            }
+        }
+        LOG_DEBUG("loader: MEW4G_PE_PATH candidate %s failed; falling back", pe_file);
     }
 
     bool has_sep = strchr(name, '/') != nullptr || strchr(name, '\\') != nullptr;

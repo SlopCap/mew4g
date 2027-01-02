@@ -261,6 +261,7 @@ set(SOURCES
     src/core/wait_wake.cpp
     src/pe/image.cpp
     src/pe/loader.cpp
+    src/pe/pe_path.cpp
     src/pe/resource.cpp
     src/loader/asi_loader.cpp
     src/module/module.cpp

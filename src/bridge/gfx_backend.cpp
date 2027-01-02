@@ -16,6 +16,7 @@
 #include "core/common.h"
 #include "core/log.h"
 #include "module/module.h"
+#include "pe/pe_path.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
@@ -72,6 +73,10 @@ static bool resolve_alternate_exe(const char* exe_path, char* out, usize cap) {
     if (!name[0])
         return false;
     char candidate[PATH_MAX];
+    if (pe_path_lookup(name, candidate, sizeof(candidate))) {
+        snprintf(out, cap, "%s", candidate);
+        return true;
+    }
     if (strchr(name, '/')) {
         if (realpath(name, candidate)) {
             snprintf(out, cap, "%s", candidate);
@@ -95,19 +100,26 @@ static bool resolve_alternate_exe(const char* exe_path, char* out, usize cap) {
     return false;
 }
 
-// WineD3D is only usable when both DLLs are available to the loader. This
-// matches the old --opengl auto-selection: the pair next to the executable.
-static bool has_wined3d_pair(const char* exe_path) {
+static bool has_dll_file(const char* exe_path, const char* name) {
+    char path[PATH_MAX];
+    if (pe_path_lookup(name, path, sizeof(path)))
+        return true;
     if (!exe_path)
         return false;
     char dir[512];
     dirname_of(exe_path, dir, sizeof(dir));
-    char path[1024];
-    snprintf(path, sizeof(path), "%s/d3d9.dll", dir);
-    if (access(path, R_OK) != 0)
-        return false;
-    snprintf(path, sizeof(path), "%s/wined3d.dll", dir);
+    snprintf(path, sizeof(path), "%s/%s", dir, name);
     return access(path, R_OK) == 0;
+}
+
+// WineD3D is only usable when both DLLs are available to the loader. This
+// matches the old --opengl auto-selection: the pair next to the executable or
+// in MEW4G_PE_PATH.
+static bool has_wined3d_pair(const char* exe_path) {
+    if (!exe_path)
+        return false;
+    return has_dll_file(exe_path, "d3d9.dll") &&
+           has_dll_file(exe_path, "wined3d.dll");
 }
 
 // Load the Vulkan loader through SDL, create a throwaway instance and check
