@@ -8,8 +8,25 @@
 extern "C" __attribute__((weak)) void mew4g_dxvk_hwnd_mode(uint32_t, int32_t, int32_t);
 extern "C" __attribute__((weak)) int mew4g_fullscreen_fit_rect(
     int32_t, int32_t, int32_t, int32_t, int32_t*, int32_t*, int32_t*, int32_t*);
+extern "C" __attribute__((weak)) int mew4g_guest_client_size(
+    uint32_t, int32_t*, int32_t*);
 
 namespace dxvk {
+
+  static void getPresentWindowSize(HWND hwnd, uint32_t* width, uint32_t* height) {
+#ifdef DXVK_BACKEND_GL
+    int32_t clientWidth = 0, clientHeight = 0;
+    if (mew4g_guest_client_size &&
+        mew4g_guest_client_size(uint32_t(uintptr_t(hwnd)),
+                                &clientWidth, &clientHeight) &&
+        clientWidth > 0 && clientHeight > 0) {
+      *width = uint32_t(clientWidth);
+      *height = uint32_t(clientHeight);
+      return;
+    }
+#endif
+    wsi::getWindowSize(hwnd, width, height);
+  }
 
   static uint16_t MapGammaControlPoint(float x) {
     if (x < 0.0f) x = 0.0f;
@@ -244,7 +261,7 @@ namespace dxvk {
       return hr;
 
     uint32_t width = 0, height = 0;
-    wsi::getWindowSize(m_window, &width, &height);
+    getPresentWindowSize(m_window, &width, &height);
     auto extent = m_presenter->info().imageExtent;
     if (width && height && (width != extent.width || height != extent.height))
       m_dirty = true;
@@ -326,12 +343,14 @@ namespace dxvk {
         m_device->createCommandList());
 
       VkRect2D dst = { { 0, 0 }, info.imageExtent };
+#ifndef DXVK_BACKEND_GL
       if (m_fullscreen && mew4g_fullscreen_fit_rect) {
         int32_t x = 0, y = 0, w = 0, h = 0;
         if (mew4g_fullscreen_fit_rect(m_desc.Width, m_desc.Height,
               info.imageExtent.width, info.imageExtent.height, &x, &y, &w, &h))
           dst = { { x, y }, { uint32_t(w), uint32_t(h) } };
       }
+#endif
       m_blitter->presentImage(m_context.ptr(),
         m_imageViews.at(imageIndex), dst,
         m_swapImageView, VkRect2D());
@@ -457,7 +476,7 @@ namespace dxvk {
 
     vk::PresenterDesc presenterDesc;
     uint32_t width = 0, height = 0;
-    wsi::getWindowSize(m_window, &width, &height);
+    getPresentWindowSize(m_window, &width, &height);
     presenterDesc.imageExtent     = { width ? width : m_desc.Width, height ? height : m_desc.Height };
     presenterDesc.imageCount      = PickImageCount(m_desc.BufferCount + 1);
     presenterDesc.numFormats      = PickFormats(m_desc.Format, presenterDesc.formats);
@@ -497,7 +516,7 @@ namespace dxvk {
 
     vk::PresenterDesc presenterDesc;
     uint32_t width = 0, height = 0;
-    wsi::getWindowSize(m_window, &width, &height);
+    getPresentWindowSize(m_window, &width, &height);
     presenterDesc.imageExtent     = { width ? width : m_desc.Width, height ? height : m_desc.Height };
     presenterDesc.imageCount      = PickImageCount(m_desc.BufferCount + 1);
     presenterDesc.numFormats      = PickFormats(m_desc.Format, presenterDesc.formats);

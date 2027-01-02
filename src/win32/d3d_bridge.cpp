@@ -107,6 +107,18 @@ extern "C" int mew4g_fullscreen_fit_rect(i32 src_w, i32 src_h, i32 dst_w,
     return 1;
 }
 
+// Guest client size in logical pixels, before the WGL present path scales the
+// guest frame to the host window. dxgl sizes its private swap-chain image to
+// this so the fullscreen letterbox policy is applied once, by wgl_present().
+extern "C" int mew4g_guest_client_size(u32 hwnd, i32* w, i32* h) {
+    if (!hwnd || !w || !h)
+        return 0;
+    void* sdl = user32_get_sdl_window(hwnd);
+    if (!sdl)
+        return 0;
+    return user32_window_client_size(sdl, w, h) ? 1 : 0;
+}
+
 // D3DPERF profiling markers. DXVK does not implement the PerfHUD API; games
 // call it unconditionally (Just Cause 2 calls SetOptions during startup).
 extern "C" {

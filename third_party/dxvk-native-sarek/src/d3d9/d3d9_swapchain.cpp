@@ -24,6 +24,10 @@ extern "C" __attribute__((weak)) void mew4g_window_before_present(uint32_t hwnd)
 extern "C" __attribute__((weak)) int mew4g_fullscreen_fit_rect(
     int32_t srcWidth, int32_t srcHeight, int32_t dstWidth, int32_t dstHeight,
     int32_t* x, int32_t* y, int32_t* width, int32_t* height);
+// mew4g: guest client size. The GL backend's swap chain stays at the guest
+// resolution and lets the WGL present path scale it to the host window.
+extern "C" __attribute__((weak)) int mew4g_guest_client_size(
+    uint32_t hwnd, int32_t* width, int32_t* height);
 
 namespace dxvk {
 
@@ -932,12 +936,15 @@ namespace dxvk {
         {  int32_t(m_dstRect.left),                    int32_t(m_dstRect.top)                    },
         { uint32_t(m_dstRect.right - m_dstRect.left), uint32_t(m_dstRect.bottom - m_dstRect.top) } };
 
+#ifndef DXVK_BACKEND_GL
       // mew4g: desktop fullscreen covers the whole monitor while the back
       // buffer keeps the guest's resolution. Stretch it like a stock D3D9
       // present, or keep its aspect ratio and centre it when the runtime's
       // letterbox policy says so; the blitter clears the surrounding image to
       // black whenever the destination is smaller than the swap chain image,
-      // which produces the bars.
+      // which produces the bars. The GL backend presents through the WGL
+      // path, which applies the same policy when scaling the guest frame to
+      // the host window, so doing it here too would pillarbox it twice.
       if (!m_presentParams.Windowed && mew4g_fullscreen_fit_rect) {
         int32_t fitX = 0, fitY = 0, fitWidth = 0, fitHeight = 0;
 
@@ -950,6 +957,7 @@ namespace dxvk {
           dstRect.extent = { uint32_t(fitWidth), uint32_t(fitHeight) };
         }
       }
+#endif
 
       m_blitter->presentImage(m_context.ptr(),
         m_imageViews.at(imageIndex), dstRect,
@@ -1446,14 +1454,27 @@ namespace dxvk {
 
     RECT dstRect;
     if (pDestRect == nullptr) {
-      // TODO: Should we hook WM_SIZE message for this?
-      UINT width, height;
-      wsi::getWindowSize(m_window, &width, &height);
-
       dstRect.top    = 0;
       dstRect.left   = 0;
-      dstRect.right  = LONG(width);
-      dstRect.bottom = LONG(height);
+      bool haveClient = false;
+#ifdef DXVK_BACKEND_GL
+      int32_t clientWidth = 0, clientHeight = 0;
+      if (mew4g_guest_client_size &&
+          mew4g_guest_client_size(uint32_t(uintptr_t(m_window)),
+                                  &clientWidth, &clientHeight) &&
+          clientWidth > 0 && clientHeight > 0) {
+        dstRect.right  = LONG(clientWidth);
+        dstRect.bottom = LONG(clientHeight);
+        haveClient = true;
+      }
+#endif
+      if (!haveClient) {
+        // TODO: Should we hook WM_SIZE message for this?
+        UINT width, height;
+        wsi::getWindowSize(m_window, &width, &height);
+        dstRect.right  = LONG(width);
+        dstRect.bottom = LONG(height);
+      }
     }
     else
       dstRect = *pDestRect;
