@@ -10,10 +10,7 @@
 #include "../log/log.h"
 
 #include "../util_env.h"
-
-extern "C" __attribute__((weak)) const char* mew4g_dxvk_config(void) {
-  return nullptr;
-}
+#include "../util_mew4g.h"
 
 namespace dxvk {
 
@@ -275,18 +272,19 @@ namespace dxvk {
   Config Config::getUserConfig() {
     // mew4g does not expose DXVK's on-disk configuration to the guest: no
     // dxvk.conf is read from the game directory or anywhere else. The only
-    // options in effect are the compile-time configuration from mew4g's
-    // src/config.h (MEW4G_DXVK_SHADER_COMPILATION and MEW4G_DXVK_CONFIG).
+    // options in effect are the runtime configuration supplied by
+    // mew4g_dxvk_configure(), sourced from mew4g's src/config.h.
     Config config;
 
-#ifdef MEW4G_DXVK_SHADER_COMPILATION
-    config.setOption("dxvk.shaderCompilationMethod",
-                     MEW4G_DXVK_SHADER_COMPILATION);
-#endif
+    if (!mew4g::shaderCompilation().empty()) {
+      config.setOption("dxvk.shaderCompilationMethod",
+                       mew4g::shaderCompilation());
+    }
 
-    if (const char* baked = mew4g_dxvk_config(); baked && *baked) {
+    const std::string& baked = mew4g::configString();
+    if (!baked.empty()) {
       ConfigContext ctx = { true };
-      const char* p = baked;
+      const char* p = baked.c_str();
       while (*p) {
         const char* end = p;
         while (*end && *end != '\n' && *end != ';')

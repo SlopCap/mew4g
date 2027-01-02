@@ -82,60 +82,9 @@ void DirectorySearch(const fs::path &path, const std::string_view ext,
 
 auto GetProcBinary() -> const PathNamePair&
 {
-    static const auto procbin = std::invoke([]() -> PathNamePair
-    {
-#if !ALSOFT_UWP
-        auto pathlen = DWORD{256};
-        auto fullpath = std::wstring(pathlen, L'\0');
-        auto len = GetModuleFileNameW(nullptr, fullpath.data(), pathlen);
-        while(len == fullpath.size())
-        {
-            pathlen <<= 1;
-            if(pathlen == 0)
-            {
-                /* pathlen overflow (more than 4 billion characters??) */
-                len = 0;
-                break;
-            }
-            fullpath.resize(pathlen);
-            len = GetModuleFileNameW(nullptr, fullpath.data(), pathlen);
-        }
-        if(len == 0)
-        {
-            ERR("Failed to get process name: error {}", GetLastError());
-            return PathNamePair{};
-        }
-
-        fullpath.resize(len);
-#else
-        if(__argc < 1 || !__wargv)
-        {
-            ERR("Failed to get process name: __argc = {}, __wargv = {}", __argc,
-                static_cast<void*>(__wargv));
-            return PathNamePair{};
-        }
-        const auto *exePath = __wargv[0];
-        if(!exePath)
-        {
-            ERR("Failed to get process name: __wargv[0] == nullptr");
-            return PathNamePair{};
-        }
-        auto fullpath = std::wstring{exePath};
-#endif
-        std::ranges::replace(fullpath, L'/', L'\\');
-
-        auto res = PathNamePair{};
-        if(auto seppos = fullpath.rfind(L'\\'); seppos < fullpath.size())
-        {
-            res.path = wstr_to_utf8(std::wstring_view{fullpath}.substr(0, seppos));
-            res.fname = wstr_to_utf8(std::wstring_view{fullpath}.substr(seppos+1));
-        }
-        else
-            res.fname = wstr_to_utf8(fullpath);
-
-        TRACE("Got binary: {}, {}", res.path, res.fname);
-        return res;
-    });
+    // mew4g: never probe the host executable name. Runtime-supplied guest
+    // identity is not needed by OpenAL, whose config/backend paths are fixed.
+    static const auto procbin = PathNamePair{};
     return procbin;
 }
 
@@ -234,82 +183,9 @@ void SetRTPriority()
 
 auto GetProcBinary() -> const PathNamePair&
 {
-    static const auto procbin = std::invoke([]() -> PathNamePair
-    {
-        auto pathname = std::string{};
-#ifdef __FreeBSD__
-        auto pathlen = size_t{};
-        auto mib = std::array<int,4>{{CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1}};
-        if(sysctl(mib.data(), mib.size(), nullptr, &pathlen, nullptr, 0) == -1)
-            WARN("Failed to sysctl kern.proc.pathname: {}",
-                std::generic_category().message(errno));
-        else
-        {
-            auto procpath = std::vector<char>(pathlen+1, '\0');
-            sysctl(mib.data(), mib.size(), procpath.data(), &pathlen, nullptr, 0);
-            pathname = procpath.data();
-        }
-#endif
-#ifdef HAVE_PROC_PIDPATH
-        if(pathname.empty())
-        {
-            auto procpath = std::array<char,PROC_PIDPATHINFO_MAXSIZE>{};
-            const auto pid = getpid();
-            if(proc_pidpath(pid, procpath.data(), procpath.size()) < 1)
-                ERR("proc_pidpath({}, ...) failed: {}", pid,
-                    std::generic_category().message(errno));
-            else
-                pathname = procpath.data();
-        }
-#endif
-#ifdef __HAIKU__
-        if(pathname.empty())
-        {
-            auto procpath = std::array<char,PATH_MAX>{};
-            if(find_path(B_APP_IMAGE_SYMBOL, B_FIND_PATH_IMAGE_PATH, NULL, procpath.data(), procpath.size()) == B_OK)
-                pathname = procpath.data();
-        }
-#endif
-#ifndef __SWITCH__
-        if(pathname.empty())
-        {
-            constexpr auto SelfLinkNames = std::array{
-                "/proc/self/exe"sv,
-                "/proc/self/file"sv,
-                "/proc/curproc/exe"sv,
-                "/proc/curproc/file"sv,
-            };
-
-            for(const std::string_view name : SelfLinkNames)
-            {
-                try {
-                    if(!fs::exists(name))
-                        continue;
-                    if(auto path = fs::read_symlink(name); !path.empty())
-                    {
-                        pathname = al::u8_as_char(path.u8string());
-                        break;
-                    }
-                }
-                catch(std::exception& e) {
-                    WARN("Exception getting symlink {}: {}", name, e.what());
-                }
-            }
-        }
-#endif
-
-        auto res = PathNamePair{};
-        if(const auto seppos = pathname.rfind('/'); seppos < pathname.size())
-        {
-            res.path = std::string_view{pathname}.substr(0, seppos);
-            res.fname = std::string_view{pathname}.substr(seppos+1);
-        }
-        else
-            res.fname = pathname;
-
-        TRACE(R"(Got binary: "{}", "{}")", res.path, res.fname);
-        return res;
-    });
+    // mew4g: never probe the host executable name. Runtime-supplied guest
+    // identity is not needed by OpenAL, whose config/backend paths are fixed.
+    static const auto procbin = PathNamePair{};
     return procbin;
 }
 

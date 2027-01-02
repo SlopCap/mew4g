@@ -104,8 +104,10 @@ Graphics:
 | `MEW4G_ENABLE_DXGL` | `ON` | Built-in DXVK-Sarek OpenGL backend (dxgl); requires `MEW4G_ENABLE_DXVK_D3D9` or `MEW4G_ENABLE_DXVK_D3D11` |
 | `MEW4G_ENABLE_LEGACY_DX` | `OFF` | Native DirectDraw (`ddraw_.dll`) core for legacy DirectDraw / D3D3-7; disabling leaves `ddraw.dll` without a proxied backend (stub behavior) |
 
-The DXVK shader compilation method is set in `src/config.h`
-(`MEW4G_DXVK_SHADER_COMPILATION`).
+The DXVK shader compilation method and options are set in `src/config.h`
+(`MEW4G_DXVK_SHADER_COMPILATION`, `MEW4G_DXVK_CONFIG`) and passed to DXVK at
+startup; DXVK does not read its options from the host environment or a
+`dxvk.conf` file.
 
 ### Capturing Vulkan pipelines
 

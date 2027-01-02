@@ -5,6 +5,7 @@
 #include "core/profiler.h"
 #include "core/teb.h"
 #include "core/time.h"
+#include "mew4g_dxvk.h"
 #include "module/module.h"
 #include "generated/mew4g_exports.h"
 #include "loader/asi_loader.h"
@@ -91,9 +92,6 @@ extern "C" u32 MEW4GAPI GetModuleFileNameA(u32 hModule, char* buf, u32 size);
 extern "C" const unsigned char mew4g_embedded_pso[];
 extern "C" const unsigned char mew4g_embedded_pso_end[];
 #endif
-#ifndef MEW4G_DISABLE_DXVK
-extern "C" void mew4g_dxvk_pso_configure(const void*, size_t, const char*);
-#endif
 
 #include <SDL3/SDL.h>
 
@@ -127,6 +125,11 @@ static bool mkdir_p(const char* path) {
     if (mkdir(tmp, 0755) != 0 && errno != EEXIST)
         return false;
     return true;
+}
+
+static const char* basename_of(const char* path) {
+    const char* slash = strrchr(path, '/');
+    return slash ? slash + 1 : path;
 }
 
 static void dirname_of(const char* path, char* out, usize cap) {
@@ -453,12 +456,22 @@ int main(int argc, char** argv) {
     char prefix_abs[PATH_MAX];
     if (realpath(prefix_path, prefix_abs))
         memcpy(prefix_path, prefix_abs, strlen(prefix_abs) + 1);
-    if (setenv("DXVK_LOG_PATH", prefix_path, 1) ||
-        setenv("DXVK_STATE_CACHE_PATH", prefix_path, 1)) {
-        LOG_ERROR("prefix: cannot configure DXVK paths");
-        return 1;
-    }
     LOG_INFO("prefix: %s", prefix_path);
+
+    // Must run before d3d_init() registers the built-in D3D modules: the
+    // OpenGL fallback makes the loader pick the WineD3D d3d9.dll instead.
+    gfx_backend_init(exe);
+    // The WineD3D fallback can boot a different executable
+    // (MEW4G_GL_FALLBACK_EXE, for games whose DX9 and DX10/11 builds are
+    // separate files). Everything below uses `exe`, so switch here, before the
+    // VFS and the loader see it.
+    if (const char* fallback_exe = gfx_backend_alternate_exe()) {
+        snprintf(pe_exe_path, sizeof(pe_exe_path), "%s", fallback_exe);
+        exe = pe_exe_path;
+        configured_args = mew4g_configured_gl_exe.args;
+        dirname_of(exe, exe_dir, sizeof(exe_dir));
+        LOG_INFO("booting the OpenGL fallback executable %s", exe);
+    }
 
 #ifndef MEW4G_DISABLE_DXVK
     const void* pso_data = nullptr;
@@ -476,23 +489,20 @@ int main(int argc, char** argv) {
         return 1;
     }
 #endif
-    mew4g_dxvk_pso_configure(pso_data, pso_size, pso_capture_path);
+    Mew4gDxvkConfig dxvk_config = {};
+    dxvk_config.size = sizeof(dxvk_config);
+    dxvk_config.exe_name = basename_of(exe);
+    dxvk_config.exe_path = exe;
+    dxvk_config.log_path = prefix_path;
+    dxvk_config.state_cache_path = prefix_path;
+    dxvk_config.config = MEW4G_DXVK_CONFIG;
+    dxvk_config.shader_compilation = MEW4G_DXVK_SHADER_COMPILATION;
+    dxvk_config.pso_data = pso_data;
+    dxvk_config.pso_size = pso_size;
+    dxvk_config.pso_capture_path =
+        pso_capture_path[0] ? pso_capture_path : nullptr;
+    mew4g_dxvk_configure(&dxvk_config);
 #endif
-
-    // Must run before d3d_init() registers the built-in D3D modules: the
-    // OpenGL fallback makes the loader pick the WineD3D d3d9.dll instead.
-    gfx_backend_init(exe);
-    // The WineD3D fallback can boot a different executable
-    // (MEW4G_GL_FALLBACK_EXE, for games whose DX9 and DX10/11 builds are
-    // separate files). Everything below uses `exe`, so switch here, before the
-    // VFS and the loader see it.
-    if (const char* fallback_exe = gfx_backend_alternate_exe()) {
-        snprintf(pe_exe_path, sizeof(pe_exe_path), "%s", fallback_exe);
-        exe = pe_exe_path;
-        configured_args = mew4g_configured_gl_exe.args;
-        dirname_of(exe, exe_dir, sizeof(exe_dir));
-        LOG_INFO("booting the OpenGL fallback executable %s", exe);
-    }
     // The Windows command line must start with the guest executable path.
     // Passing the host argv[0] made Chrome Engine derive its root directory
     // from a Linux path and abort engine creation.

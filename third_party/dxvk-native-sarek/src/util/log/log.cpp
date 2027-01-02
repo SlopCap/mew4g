@@ -3,6 +3,7 @@
 #include "log.h"
 
 #include "../util_env.h"
+#include "../util_mew4g.h"
 
 namespace dxvk {
 
@@ -95,7 +96,7 @@ namespace dxvk {
 
 
   std::string Logger::getFileName(const std::string& base) {
-    std::string path = env::getEnvVar("DXVK_LOG_PATH");
+    std::string path = mew4g::logPath();
 
     // The runtime installs its prefix during startup. Never create a log in
     // the working directory if a message arrives before that point.
@@ -111,29 +112,12 @@ namespace dxvk {
     if (!path.empty() && *path.rbegin() != '/')
       path += '/';
 
-    std::string exeName = env::getExeBaseName();
-    path += exeName + "_" + base;
+    path += base;
     return path;
   }
 
 
   LogLevel Logger::getMinLogLevel() {
-    const std::array<std::pair<const char*, LogLevel>, 6> logLevels = {{
-      { "trace", LogLevel::Trace },
-      { "debug", LogLevel::Debug },
-      { "info",  LogLevel::Info  },
-      { "warn",  LogLevel::Warn  },
-      { "error", LogLevel::Error },
-      { "none",  LogLevel::None  },
-    }};
-
-    const std::string logLevelStr = env::getEnvVar("DXVK_LOG_LEVEL");
-
-    for (const auto& pair : logLevels) {
-      if (logLevelStr == pair.first)
-        return pair.second;
-    }
-
     return LogLevel::Info;
   }
 

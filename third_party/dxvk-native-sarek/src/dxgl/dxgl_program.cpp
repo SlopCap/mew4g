@@ -2,6 +2,7 @@
 #include <sstream>
 
 #include "../dxvk/dxvk_spec_const.h"
+#include "../util/util_mew4g.h"
 
 #include "dxgl_device.h"
 #include "dxgl_program.h"
@@ -42,20 +43,19 @@ namespace dxvk {
 
   GlProgramCache::GlProgramCache(DxvkDevice* device)
   : m_device(device) {
-    std::string path = env::getEnvVar("DXVK_STATE_CACHE_PATH");
+    std::string path = mew4g::stateCachePath();
 
     if (path.empty())
       path = m_device->config().stateCachePath;
 
     if (!m_device->config().enableStateCache
-     || env::getEnvVar("DXVK_STATE_CACHE") == "0"
      || !m_device->gl().features.programBinary)
       return;
 
     if (!path.empty() && path.back() != '/' && path.back() != '\\')
       path += '/';
 
-    m_cacheDir = path + env::getExeBaseName() + ".dxgl_cache/";
+    m_cacheDir = path + "dxgl_cache/";
     env::createDirectory(m_cacheDir);
   }
 

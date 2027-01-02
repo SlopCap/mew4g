@@ -814,6 +814,7 @@ endif()
 
 target_include_directories(mew4g PRIVATE
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/third_party/dxvk-native-sarek/include
     ${CMAKE_SOURCE_DIR}/third_party/mini-yaml
     ${MEW4G_WMV_INCLUDE_DIRS}
     ${CMAKE_SOURCE_DIR}/third_party/openal-soft/include

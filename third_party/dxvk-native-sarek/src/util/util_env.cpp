@@ -1,6 +1,4 @@
 #include <array>
-#include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <numeric>
 
@@ -11,81 +9,27 @@
 #endif
 
 #include "util_env.h"
+#include "util_mew4g.h"
 
 #include "./com/com_include.h"
 
 namespace dxvk::env {
 
-  std::string getEnvVar(const char* name) {
-    // mew4g sets these two paths to its resolved userfiles prefix before
-    // DXVK starts. An explicitly set shader compilation method still overrides
-    // the build-time default. Other DXVK options remain build-time
-    // configuration.
-    if (std::strcmp(name, "DXVK_LOG_PATH") &&
-        std::strcmp(name, "DXVK_STATE_CACHE_PATH") &&
-        std::strcmp(name, "DXVK_SHADER_COMPILATION_METHOD"))
-      return "";
-    const char* value = std::getenv(name);
-    return value ? value : "";
-  }
-
-
-  size_t matchFileExtension(const std::string& name, const char* ext) {
-    auto pos = name.find_last_of('.');
-
-    if (pos == std::string::npos)
-      return pos;
-
-    bool matches = std::accumulate(name.begin() + pos + 1, name.end(), true,
-      [&ext] (bool current, char a) {
-        if (a >= 'A' && a <= 'Z')
-          a += 'a' - 'A';
-        return current && *ext && a == *(ext++);
-      });
-
-    return matches ? pos : std::string::npos;
-  }
-
-
   std::string getExeName() {
-    std::string fullPath = getExePath();
-    auto n = fullPath.find_last_of(env::PlatformDirSlash);
-    
+    if (!mew4g::exeName().empty())
+      return mew4g::exeName();
+
+    const std::string& fullPath = mew4g::exePath();
+    auto n = fullPath.find_last_of("/\\");
+
     return (n != std::string::npos)
       ? fullPath.substr(n + 1)
       : fullPath;
   }
 
 
-  std::string getExeBaseName() {
-    auto exeName = getExeName();
-#ifdef _WIN32
-    auto extp = matchFileExtension(exeName, "exe");
-
-    if (extp != std::string::npos)
-      exeName.erase(extp);
-#endif
-
-    return exeName;
-  }
-
-
   std::string getExePath() {
-#if defined(_WIN32)
-    std::vector<WCHAR> exePath;
-    exePath.resize(MAX_PATH + 1);
-
-    DWORD len = ::GetModuleFileNameW(NULL, exePath.data(), MAX_PATH);
-    exePath.resize(len);
-
-    return str::fromws(exePath.data());
-#elif defined(__linux__)
-    std::array<char, PATH_MAX> exePath = {};
-
-    size_t count = readlink("/proc/self/exe", exePath.data(), exePath.size());
-
-    return std::string(exePath.begin(), exePath.begin() + count);
-#endif
+    return mew4g::exePath();
   }
   
   

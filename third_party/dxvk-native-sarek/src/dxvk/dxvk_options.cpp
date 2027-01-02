@@ -7,7 +7,6 @@
 #include "dxvk_sampler.h"
 
 #include "../util/log/log.h"
-#include "../util/util_env.h"
 
 namespace dxvk {
 
@@ -67,15 +66,6 @@ namespace dxvk {
     deviceFilter          = config.getOption<std::string>("dxvk.deviceFilter",        "");
     strictMode            = config.getOption<bool>    ("dxvk.strictMode",             false);
     shaderDumpPath        = config.getOption<std::string>("dxvk.shaderDumpPath",      "");
-
-    // The environment variables take precedence
-    if (env::getEnvVar("DXVK_SAREK_STRICT") == "1")
-      strictMode = true;
-
-    std::string dumpPath = env::getEnvVar("DXVK_SHADER_DUMP_PATH");
-
-    if (!dumpPath.empty())
-      shaderDumpPath = dumpPath;
 
     tilerMode             = config.getOption<Tristate>("dxvk.tilerMode",              Tristate::Auto);
     zeroMappedMemory      = config.getOption<bool>("dxvk.zeroMappedMemory", false);
@@ -161,7 +151,7 @@ namespace dxvk {
     if (allowFse)
       Logger::warn("GL: Exclusive fullscreen is not available on OpenGL, ignoring dxvk.allowFse");
 
-    if (!deviceFilter.empty() || !env::getEnvVar("DXVK_FILTER_DEVICE_NAME").empty())
+    if (!deviceFilter.empty())
       Logger::warn("GL: Device filter is not available on OpenGL, use DRI_PRIME to pick the GPU");
 #endif
   }

@@ -30,19 +30,6 @@ DXVK_D3D9=$(on MEW4G_ENABLE_DXVK_D3D9)
 DXVK_D3D8=$(on MEW4G_ENABLE_DXVK_D3D8)
 DXVK_DDRAW=$(on MEW4G_ENABLE_DXVK_DDRAW)
 DXVK_DXGL=$(on MEW4G_ENABLE_DXGL)
-DXVK_SHADER_COMPILATION=$(sed -n \
-    's/^[[:space:]]*#define[[:space:]][[:space:]]*MEW4G_DXVK_SHADER_COMPILATION[[:space:]][[:space:]]*"\([^"]*\)".*/\1/p' \
-    "$ROOT/src/config.h" | head -n 1)
-if [ -z "$DXVK_SHADER_COMPILATION" ]; then
-    echo "build_dxvk: MEW4G_DXVK_SHADER_COMPILATION is missing from src/config.h" >&2
-    exit 1
-fi
-case "$DXVK_SHADER_COMPILATION" in
-    dyasync|async|none) ;;
-    *)
-        echo "build_dxvk: MEW4G_DXVK_SHADER_COMPILATION must be dyasync, async or none (got '$DXVK_SHADER_COMPILATION')" >&2
-        exit 1 ;;
-esac
 DXVK_LTO=false
 if [ -n "${MEW4G_ENABLE_LTO:-}" ]; then DXVK_LTO=$(on MEW4G_ENABLE_LTO); fi
 
@@ -107,6 +94,16 @@ prefix_dxgl_archives() {
         $DXGL_TARGETS
 }
 
+# Drop cached CLI options for features that moved to runtime plumbing, so
+# existing Meson build directories can reconfigure without a wipe.
+drop_obsolete_options() {
+    cmdline="$BUILD_DIR/meson-private/cmd_line.txt"
+    if [ -f "$cmdline" ] &&
+        grep -q '^mew4g_shader_compilation[[:space:]]*=' "$cmdline"; then
+        sed -i '/^mew4g_shader_compilation[[:space:]]*=/d' "$cmdline"
+    fi
+}
+
 if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
     # Static i386 musl + libc++ build, consumed by CMake's MEW4G_STATIC_MUSL
     # mode. The flags mirror cmake/i386-musl.cmake so the archives compile
@@ -125,6 +122,7 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
         --sysroot=$MUSL_SYSROOT -B$MUSL_SYSROOT/lib
         -idirafter /usr/include -idirafter /usr/include/x86_64-linux-gnu"
     BUILD_DIR=build32-musl
+    drop_obsolete_options
     # Meson only imports CFLAGS/CXXFLAGS from the environment on initial setup;
     # a --reconfigure keeps the old argv, silently dropping -m32 and caching
     # sizeof(void*) == 8, which skips the 32-bit-only DDRAW layer. Pass the
@@ -141,7 +139,6 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
             -Denable_d3d8=$DXVK_D3D8 -Denable_ddraw=$DXVK_DDRAW \
             -Denable_gl=$DXVK_DXGL \
             -Dmew4g_static=true -Ddefault_library=static \
-            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     }
@@ -160,6 +157,7 @@ if [ -n "${MEW4G_STATIC_MUSL:-}" ] && [ "$(on MEW4G_STATIC_MUSL)" = true ]; then
     prefix_dxgl_archives
 else
     BUILD_DIR=build32
+    drop_obsolete_options
     # Meson imports CFLAGS/CXXFLAGS/LDFLAGS from the environment on initial
     # setup only, and cmake -E env passes none of them. Reconfiguring an
     # existing build32 therefore dropped -m32: the tree became 64-bit, which
@@ -187,13 +185,11 @@ else
         # explicitly so later reconfigures keep it.
         CFLAGS="$C_FLAGS" CXXFLAGS="$CXX_FLAGS" LDFLAGS='-m32' \
         meson setup build32 -Doptimization=s -Db_lto=$DXVK_LTO $CONFIGURE_ARGS \
-            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     else
         meson setup --reconfigure build32 -Doptimization=s -Db_lto=$DXVK_LTO \
             $CONFIGURE_ARGS \
-            -Dmew4g_shader_compilation=$DXVK_SHADER_COMPILATION \
             "-Dc_args=$C_FLAGS" "-Dcpp_args=$CXX_FLAGS" \
             -Dc_link_args=-m32 -Dcpp_link_args=-m32
     fi

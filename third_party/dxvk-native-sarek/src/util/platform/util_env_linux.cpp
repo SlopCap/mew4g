@@ -1,18 +1,13 @@
 #include "util_env.h"
 
- #include <array>
 #include <filesystem>
-#include <unistd.h>
-#include <limits.h>
+
+#include "../util_mew4g.h"
 
 namespace dxvk::env {
 
   std::string getExePath() {
-    std::array<char, PATH_MAX> exePath = {};
-
-    size_t count = readlink("/proc/self/exe", exePath.data(), exePath.size());
-
-    return std::string(exePath.begin(), exePath.begin() + count);
+    return mew4g::exePath();
   }
   
   

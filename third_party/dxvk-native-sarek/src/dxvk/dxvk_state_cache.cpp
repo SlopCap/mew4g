@@ -1,6 +1,7 @@
 #include "dxvk_device.h"
 #include "dxvk_pipemanager.h"
 #include "dxvk_state_cache.h"
+#include "../util/util_mew4g.h"
 
 namespace dxvk {
 
@@ -1058,8 +1059,7 @@ namespace dxvk {
     if (!path.empty() && *path.rbegin() != '/')
       path += '/';
 
-    std::string exeName = env::getExeBaseName();
-    path += exeName + ".dxvk-cache";
+    path += "dxvk-cache";
 
 #ifdef _WIN32
     return str::tows(path.c_str());
@@ -1075,34 +1075,15 @@ namespace dxvk {
       return std::string();
     if (*dir.rbegin() != '/')
       dir += '/';
-    return dir + env::getExeBaseName() + ".mew4g-warm";
+    return dir + "mew4g-warm";
   }
 
 
   std::string DxvkStateCache::getCacheDir() const {
-    std::string cachePath = env::getEnvVar("DXVK_STATE_CACHE_PATH");
+    std::string cachePath = mew4g::stateCachePath();
 
     if (cachePath.empty())
       cachePath = m_device->config().stateCachePath;
-
-    if (cachePath.empty()) {
-#ifdef _WIN32
-      cachePath = env::getEnvVar("LOCALAPPDATA");
-#endif
-
-      if (cachePath.empty())
-        cachePath = env::getEnvVar("XDG_CACHE_HOME");
-
-      if (cachePath.empty()) {
-        cachePath = env::getEnvVar("HOME");
-
-        if (!cachePath.empty())
-          cachePath += "/.cache";
-      }
-
-      if (!cachePath.empty())
-        cachePath += "/dxvk";
-    }
 
     return cachePath;
   }

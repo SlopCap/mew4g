@@ -6,7 +6,6 @@
 #include <thread>
 
 #include "../../util/log/log.h"
-#include "../../util/util_env.h"
 #include "../../util/util_string.h"
 
 #include "../dxvk_options.h"
@@ -14,8 +13,6 @@
 namespace dxvk {
 
   namespace {
-
-    constexpr const char* FRAME_PACE_ENV_VAR = "DXVK_FRAME_PACE";
 
     constexpr uint32_t MIN_FRAME_LATENCY = 1u;
 
@@ -87,9 +84,7 @@ namespace dxvk {
 
   FramePacer::FramePacer(const DxvkOptions& options, uint64_t firstFrameId)
   : m_lowLatencyOffsetUs(clamp_low_latency_offset(options.lowLatencyOffset)) {
-    auto envValue = env::getEnvVar(FRAME_PACE_ENV_VAR);
-
-    m_mode = parse_frame_pace(envValue.empty() ? options.framePace : envValue);
+    m_mode = parse_frame_pace(options.framePace);
     m_stats->mode = m_mode;
 
     switch (m_mode) {

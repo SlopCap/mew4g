@@ -1000,6 +1000,20 @@ and `SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED` is distinct from logical resize. The
 source tree is the result of merging DXVK-Sarek v1.14.1 onto the DXVK Native platform layer. DXVK-Sarek's D3D9/D3D11/DXGI/D3D8/DDRAW code, timeline fences,
 frame pacer, and shader compiler are built as native ELF modules.
 
+All runtime configuration handed to DXVK goes through
+`mew4g_dxvk_configure()` from `include/mew4g_dxvk.h`: the userfiles prefix
+paths, `MEW4G_DXVK_CONFIG` options, shader compilation method, guest executable
+name, and PSO data are passed in one `Mew4gDxvkConfig` before any DXVK object
+is created. **Do not use `setenv()` or host environment variables to pass
+flags to DXVK** (or other embedded libraries); configuration must be plumbed
+explicitly through runtime hooks/structs. DXVK does not read its options from
+the host environment. **Do not probe the host executable** (`/proc/self/exe`,
+host `GetModuleFileNameW(NULL)`, etc.) to derive a game name or config path:
+the runtime supplies the guest executable identity explicitly. Log files
+(`<api>.log`), the Vulkan state cache (`dxvk-cache`), the PSO warm marker
+(`mew4g-warm`) and the dxgl program cache (`dxgl_cache/`) do not include an
+executable name in their file names.
+
 DXVK-Sarek's OpenGL backend is enabled by `MEW4G_ENABLE_DXGL` (default `ON`)
 and built as additional static archives (`libdxgl.a`, `libdxbc_gl.a`,
 `libdxso_gl.a`, `libdxvk_dxgi_gl_static.a`, `libdxvk_d3d9_gl_static.a` and

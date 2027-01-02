@@ -2,6 +2,7 @@ util_src = files([
   'util_env.cpp',
   'util_fps_limiter.cpp',
   'util_matrix.cpp',
+  'util_mew4g.cpp',
   'util_shared_res.cpp',
   'thread.cpp',
   'util_luid.cpp',

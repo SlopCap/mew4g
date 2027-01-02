@@ -11,6 +11,7 @@
 #endif
 
 #include "../util/thread.h"
+#include "../util/util_mew4g.h"
 #include "dxvk_asynccompiler.h"
 #include "dxvk_device.h"
 #include "dxvk_pipecompiler.h"
@@ -20,16 +21,7 @@
 namespace dxvk {
 
   namespace {
-    const unsigned char* g_psoData = nullptr;
-    size_t g_psoSize = 0;
-    std::string g_psoCapturePath;
     dxvk::mutex g_psoFileMutex;
-  }
-
-  extern "C" void mew4g_dxvk_pso_configure(const void* data, size_t size, const char* path) {
-    g_psoData = static_cast<const unsigned char*>(data);
-    g_psoSize = size;
-    g_psoCapturePath = path ? path : "";
   }
 
   namespace {
@@ -268,9 +260,9 @@ namespace dxvk {
   public:
     explicit Mew4gPsoCapture(const DxvkDevice* device)
     : m_revision(psoRevision()), m_flags(psoCaptureFlags(device)),
-      m_file(g_psoCapturePath, std::ios::binary | std::ios::app) {
+      m_file(mew4g::psoCapturePath(), std::ios::binary | std::ios::app) {
       if (!m_file)
-        Logger::err(str::format("PSO capture: cannot open ", g_psoCapturePath));
+        Logger::err(str::format("PSO capture: cannot open ", mew4g::psoCapturePath()));
       else
         loadExisting();
     }
@@ -301,7 +293,7 @@ namespace dxvk {
     // Preload records from earlier runs so appended captures do not repeat
     // shaders or pipelines that are already in the file.
     void loadExisting() {
-      std::ifstream file(g_psoCapturePath, std::ios::binary);
+      std::ifstream file(mew4g::psoCapturePath(), std::ios::binary);
       if (!file)
         return;
       std::vector<unsigned char> payload;
@@ -389,20 +381,16 @@ namespace dxvk {
       return fallback;
     }
 
-    // The environment variable wins over the configuration file. A name
-    // neither of them recognizes falls through to the next source rather
-    // than silently disabling background compilation.
+    // An unrecognized method falls back to background compilation instead of
+    // silently disabling it.
     DxvkShaderCompileMethod resolve_compile_method(const DxvkDevice* device) {
       return method_from_name(
-        env::getEnvVar("DXVK_SHADER_COMPILATION_METHOD"),
-        method_from_name(
-          device->config().shaderCompilationMethod,
-          DxvkShaderCompileMethod::Dyasync));
+        device->config().shaderCompilationMethod,
+        DxvkShaderCompileMethod::Dyasync);
     }
 
     bool is_state_cache_enabled(const DxvkDevice* device) {
-      return env::getEnvVar("DXVK_STATE_CACHE") != "0"
-          && device->config().enableStateCache;
+      return device->config().enableStateCache;
     }
 
   }
@@ -448,13 +436,16 @@ namespace dxvk {
   }
 
   void DxvkPipelineManager::warmEmbeddedPipelines() {
-    if (!g_psoCapturePath.empty()) {
+    const std::string& capturePath = mew4g::psoCapturePath();
+    if (!capturePath.empty()) {
       m_psoCapture.reset(new Mew4gPsoCapture(m_device));
-      Logger::info(str::format("PSO capture: recording to ", g_psoCapturePath));
+      Logger::info(str::format("PSO capture: recording to ", capturePath));
       // Capture the current playthrough rather than pre-populating it from a bake.
       return;
     }
-    if (!g_psoData || !g_psoSize) return;
+    const unsigned char* psoData = static_cast<const unsigned char*>(mew4g::psoData());
+    size_t psoSize = psoData ? mew4g::psoSize() : 0;
+    if (!psoData || !psoSize) return;
 
     // Warm-up writes every pipeline it compiles to the DXVK state cache and
     // then leaves a marker naming the capture. When the marker matches this
@@ -465,7 +456,7 @@ namespace dxvk {
     std::string warmId;
     if (m_stateCache != nullptr) {
       warmMarker = m_stateCache->warmMarkerPath();
-      Sha1Hash blobHash = Sha1Hash::compute(g_psoData, g_psoSize);
+      Sha1Hash blobHash = Sha1Hash::compute(psoData, psoSize);
       Sha1Digest rev = psoRevision();
       const auto& props = m_device->adapter()->deviceProperties();
       struct WarmDeviceId {
@@ -511,26 +502,26 @@ namespace dxvk {
     std::vector<Record> records;
     Sha1Digest current = psoRevision();
     size_t offset = 0, skipped = 0;
-    while (offset < g_psoSize) {
-      if (g_psoSize - offset < sizeof(PsoHeader)) {
+    while (offset < psoSize) {
+      if (psoSize - offset < sizeof(PsoHeader)) {
         Logger::warn("PSO warmup: truncated record header; ignoring the rest of the capture");
         break;
       }
       PsoHeader h;
-      std::memcpy(&h, g_psoData + offset, sizeof(h));
+      std::memcpy(&h, psoData + offset, sizeof(h));
       offset += sizeof(h);
       if (h.magic != PsoMagic || h.version != PsoVersion || h.size > PsoMaxRecord
-       || h.size > g_psoSize - offset) {
+       || h.size > psoSize - offset) {
         Logger::warn("PSO warmup: incompatible or truncated record; ignoring the rest of the capture");
         break;
       }
-      Sha1Hash actual = Sha1Hash::compute(g_psoData + offset, h.size);
+      Sha1Hash actual = Sha1Hash::compute(psoData + offset, h.size);
       if (std::memcmp(h.checksum.data(), actual.digest(), h.checksum.size())) {
         Logger::warn("PSO warmup: corrupt capture record; ignoring the rest of the capture");
         break;
       }
       if (h.revision == current)
-        records.push_back({ h.type, h.flags, g_psoData + offset, h.size, h.checksum });
+        records.push_back({ h.type, h.flags, psoData + offset, h.size, h.checksum });
       else
         skipped++;
       offset += h.size;

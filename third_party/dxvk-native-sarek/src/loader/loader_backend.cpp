@@ -134,11 +134,6 @@ namespace dxvk {
 
 
   LoaderBackend LoaderBackendSelector::selectBackend() const {
-    std::string envValue = env::getEnvVar("DXVK_SAREK_BACKEND");
-
-    if (!envValue.empty())
-      return parseBackend(envValue);
-
     Config config = Config::getUserConfig();
     config.merge(Config::getAppConfig(env::getExePath()));
 
@@ -152,11 +147,6 @@ namespace dxvk {
 
 
   std::string LoaderBackendSelector::deviceFilter() {
-    std::string envValue = env::getEnvVar("DXVK_FILTER_DEVICE_NAME");
-
-    if (!envValue.empty())
-      return envValue;
-
     Config config = Config::getUserConfig();
     config.merge(Config::getAppConfig(env::getExePath()));
     return config.getOption<std::string>("dxvk.deviceFilter", "");

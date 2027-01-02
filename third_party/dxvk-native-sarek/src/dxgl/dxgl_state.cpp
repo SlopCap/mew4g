@@ -324,11 +324,7 @@ namespace dxvk {
     if (!format || !::SetPixelFormat(m_dc, format, &pfd))
       throw DxvkError("GL: Failed to set pixel format");
 
-    std::string debugValue = env::getEnvVar("DXVK_SAREK_GL_DEBUG");
-
-    bool debug = debugValue.empty()
-      ? device->instance()->config().getOption<bool>("dxvk.glDebug", false)
-      : debugValue == "1";
+    bool debug = device->instance()->config().getOption<bool>("dxvk.glDebug", false);
 
     if (gl.mode == gl::Mode::Main && gl.wglCreateContextAttribsARB) {
       // Vulkan devices run with robust buffer access, which makes out of
